@@ -59,6 +59,10 @@ Determine, with reproducible evidence:
 
 The task metadata and stack tables contain 48 task slots, but do not contain task entrypoint pointers. The generic create wrapper at `0x100A0248` receives the task index and entry pointer separately. Eleven direct create callsites have been mapped; the target head-tracking and MTS task entrypoints remain unresolved. See `research/2026-12-05-task-create-wrapper-correction.md`.
 
+## Model-based predictor simulation
+
+A PC-side JSON harness is available: `tools/simulate_rotation_predictor.py`. It simulates only the recovered four-sample component-wise least-squares extrapolation and normalization; it does not emulate the IMU driver, AHRS, DSP, Bluetooth transport, or phone consumer. See `research/2026-12-05-predictor-simulation.md`.
+
 ## Reproducibility and distribution
 
 The original vendor archive and extracted proprietary payloads remain local and are not committed here. This repository contains derived notes, offsets, tools, and tests only. Do not upload firmware binaries, signing material, device secrets, or personal data without authorization.

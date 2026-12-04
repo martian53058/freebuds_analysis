@@ -13,7 +13,7 @@ SPEC.loader.exec_module(probe)
 
 class ProbeTests(unittest.TestCase):
     def test_signed_integer_response(self):
-        self.assertEqual(probe.parse_line(b'^TSENSOR:1,"123,-456,0"\\r\\n'),
+        self.assertEqual(probe.parse_line(b'^TSENSOR:1,"123,-456,0"\r\n'),
                          probe.Sample(1, 123, -456, 0))
 
     def test_second_sensor_response(self):
@@ -26,8 +26,8 @@ class ProbeTests(unittest.TestCase):
 
     def test_exact_read_only_commands(self):
         self.assertEqual(probe.COMMANDS, {
-            "sensor_type_1": b"AT^TSENSOR=1,3,-1\\r",
-            "sensor_type_2": b"AT^TSENSOR=2,3,-1\\r",
+            "sensor_type_1": b"AT^TSENSOR=1,3,-1\r",
+            "sensor_type_2": b"AT^TSENSOR=2,3,-1\r",
         })
 
     def test_cli_dry_run(self):

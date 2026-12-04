@@ -169,3 +169,13 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-028 | audio_manager ancht_set_param packs three bytes and calls 0x1019F764 | CONFIRMED_STATIC | p1/p2/p3 meanings unresolved |
 | CMD-029 | AT^HT response uses external veneer 0x101CECB8 → 0x8ACD5 | CONFIRMED_STATIC | physical response device/transport unresolved |
 | CMD-030 | MTS UART service task is the AT command ingress | UNKNOWN | no direct call to AudioCmdProcess found in its current static call path |
+
+
+## Predictor simulation
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| SIM-001 | Host reference implements four-component least-squares extrapolation and normalization | CONFIRMED_RUNTIME_HOST | mathematical model, not bit-exact firmware emulation |
+| SIM-002 | JSON simulator accepts four timestamped four-component samples and returns normalized output | CONFIRMED_RUNTIME_HOST | synthetic input only; no hardware data |
+| SIM-003 | Dynamic tests cover identity, small constant-axis rotation, model-only label and degenerate timestamps | CONFIRMED_RUNTIME_HOST | does not validate AHRS or transport |
+| SIM-004 | Full end-to-end head tracking can be simulated on PC | UNKNOWN | sensor scaling, coordinate frames, state transitions and output packet not recovered |

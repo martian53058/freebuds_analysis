@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — audio_manager / ancht_set_param command candidate
+- Found the audio_manager module descriptor and its 52-entry command table.
+- Confirmed ancht_set_param is registered with handler 0x101A0BFC; it parses three numeric fields and calls shared ANCHT state setter 0x1019F764.
+- Recorded candidate AT^AUDIO=audio_manager,ancht_set_param,p1,p2,p3 syntax, with hardware/transport validation still pending.
+- Updated status, evidence ledger, open questions and research state.
+
 ## 2026-12-04 — AT^AUDIO dispatcher and HT downlink table
 - Recovered the generic AT^AUDIO dispatcher: CR line split, comma field split, module/subcommand lookup and function-pointer dispatch.
 - Confirmed the cc0401_aha AT^AUDIO module currently exposes only filter_dump; did not claim set_ht_dl is externally callable through that module.

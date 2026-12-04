@@ -1,8 +1,8 @@
 # FreeBuds Pro 3 Head-Tracking Firmware Research
 
-Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focused on the IMU/AHRS pipeline, quaternion rotation prediction, sensor readout paths, and the unresolved phone-side head-tracking control path.
+Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focused on the IMU/AHRS pipeline, quaternion rotation prediction, the external head-tracking command path, and the phone-side output path.
 
-> Independent research archive; not an official Huawei document.
+> Independent research archive; not an official Huawei document. All binary-derived claims are tied to the firmware hashes in the manifest. Hardware behavior is not claimed unless explicitly marked.
 
 ## Project identity
 
@@ -10,8 +10,8 @@ Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focu
 - Firmware SKU: BTFT0018
 - Firmware: HarmonyOS 5.0.0.232 (F003H003C00)
 - Source ZIP SHA-256: `d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520`
-- Main head-tracking candidate: component 05
-- Current status: source archive and seven component payloads revalidated; static analysis recovered; task entrypoints, phone control path, physical MTS UART route and hardware behavior remain open.
+- Component 05: raw ARM Thumb firmware image (not a native ELF)
+- Current priority: trace the newly discovered `AT^HT` command registration and handler to determine whether it enables/disables head tracking, then trace the resulting output path.
 
 ## Start here
 
@@ -20,30 +20,43 @@ Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focu
 3. [docs/EVIDENCE_LEDGER.md](docs/EVIDENCE_LEDGER.md) — confirmed vs inferred facts.
 4. [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) — unresolved work.
 5. [docs/firmware/manifest.md](docs/firmware/manifest.md) — verified package and component hashes.
-6. [docs/reverse-engineering/head-tracking-component-05.md](docs/reverse-engineering/head-tracking-component-05.md) — core findings.
-7. [docs/liteai-module.md](docs/liteai-module.md) — module descriptor and callback cluster.
-8. [docs/interfaces/at-tsensor-uart.md](docs/interfaces/at-tsensor-uart.md) — sensor query and UART boundary.
+6. [docs/reverse-engineering/head-tracking-component-05.md](docs/reverse-engineering/head-tracking-component-05.md) — core firmware findings.
+7. [docs/interfaces/at-tsensor-uart.md](docs/interfaces/at-tsensor-uart.md) — raw sensor read command and UART limits.
+8. [research/2026-12-04-headtracking-command-candidate.md](research/2026-12-04-headtracking-command-candidate.md) — `AT^HT` registration and first-pass handler evidence.
 
 Machine-readable status: [docs/research-state.json](docs/research-state.json).
 
-## Main findings
+## Verified milestones
 
-- Component 05 is ARM ELF32 little-endian Thumb code mapped at `0x10090000`.
-- Task/debug strings include `sensors_data_task`, `rotation_perdict_task`, `mts_upload_data_task`, `mts_uart_service_task`, and `LiteAIRotationPredict`.
-- The routine at payload offset `0x53B4C` performs four-sample, four-component least-squares extrapolation and normalization. Quaternion interpretation is strongly supported by adjacent quaternion helpers.
-- Component 05 contains the `AT^TSENSOR` registration/handler and two recorded read-only vector-read branches.
-- Component 07 is LittleFS v2.0 (4096-byte blocks, 190 blocks).
-- The apparent anomalous `9C F1 11 CB` pattern is a valid SBC audio-frame header, not encryption or model weights. CRC-valid sample runs decode with FFmpeg.
-- Component 09 FSB Debug UART startup sets device/channel ID **4**, opens `/sss`, and uses 115200 baud. This does not prove MTS uses the same port.
+- All eight package-table component records (01, 03, 04, 05, 06, 07, 09, 0A) have been extracted locally and their SHA-256 values match the package table.
+- Component 07 is LittleFS v2.0 (4096-byte blocks, 190 blocks). Its root directory contains 17 SBC prompt resources. All 17 files were reconstructed, re-extracted with matching hashes, and decoded by FFmpeg (17/17).
+- Component 05 is a raw ARM Thumb image. A synthetic ELF wrapper is used only to feed the bytes to LLVM's ARM disassembler; it is not the firmware's native format.
+- Component 05 contains a four-sample, four-component least-squares predictor at payload offset `0x53B4C`, with quaternion math nearby.
+- The `AT^TSENSOR` registration and read-only sensor branches are statically present. This is raw sensor access, not yet proof of head-tracking activation.
+- A new `AT^HT` command is registered in `AUDIO_AT_CMDS`. Its command-table entry points to handler Thumb pointer `0x101AAB6D` (code at `0x101AAB6C`). The handler appears to parse a parameter and access/update state, but exact semantics and accepted values remain under analysis.
+- Component 04 has an `HIF:` header, HiFi3z/HIFI4 audio strings, and Xtensa Compiler 12.0.5 build strings. It is a separate DSP/audio image; its exact relation to head tracking is not yet proven.
+- Component 09 FSB Debug UART startup uses device/channel ID 4, path `/sss`, and 115200 baud. This does not establish the MTS UART binding.
 
-## Verified component inventory
+## Runtime-address caution
 
-Components 03, 04, 05, 06, 07, 09 and 0A have been extracted and their SHA-256 values match the package table. Component 01 has not yet been extracted.
+Component 05's startup code copies two regions:
+- source `0x10094650` to destination `0x00080188`, length `0x52AB8`;
+- source `0x100901E0` to destination `0x20001000`, length `0x4470`.
+
+It also fills `0x20000000..0x20001000` with `0xDEADBEEF` and clears `0x20005500..0x2000F818`. Therefore source-image addresses, copied execution addresses, data RAM addresses, and Thumb function pointers must be kept distinct. The previous provisional `0x20054xxx` runtime mapping for predictor functions was incorrect and is superseded by the copy-table-derived addresses in the status document.
+
+## Final objective
+
+Determine, with reproducible evidence:
+
+1. the external command/API and exact parameter values that enable/disable head tracking;
+2. required earbud, phone, Bluetooth, and session conditions;
+3. whether the complete pipeline can be simulated, and which parts require hardware;
+4. the complete IMU → AHRS → predictor → transport → phone-consumer data flow;
+5. a safe, reproducible external program that invokes the feature and receives its output, if the protocol allows it.
 
 ## Reproducibility and distribution
 
-The original vendor archive and extracted proprietary payloads remain local and are not committed here. This repository contains derived notes, offsets, tools and tests only. Do not upload firmware binaries, signing material, device secrets or personal data without authorization.
+The original vendor archive and extracted proprietary payloads remain local and are not committed here. This repository contains derived notes, offsets, tools, and tests only. Do not upload firmware binaries, signing material, device secrets, or personal data without authorization.
 
-All offsets such as `0x53B4C` are component-05 payload offsets unless explicitly stated otherwise. Runtime addresses, Thumb pointers and RAM/global addresses are separate spaces.
-
-Host-side tests and FFmpeg decoding do not constitute real-earbud hardware validation. The physical MTS UART pads, voltage, route and live response remain unverified.
+Host-side parsing and FFmpeg tests do not constitute real-earbud hardware validation. Physical MTS UART pads, voltage, route, live response, BLE control semantics, and phone-side output are still unverified.

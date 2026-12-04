@@ -86,3 +86,10 @@ The `SENSOR_CMD` group contains `AT^TSENSOR`. The two previously recovered read-
 3. Decode the task-name pointer tables and find the task-create consumer.
 4. Trace the predicted quaternion into MTS/Bluetooth/DSP output.
 5. Determine the phone-side control and consumption protocol.
+
+
+## Task-table correction (2026-12-05)
+
+The previous interpretation of the table at payload offset 0x31B0 as a four-entry [name, stack, entry pointer] table is withdrawn. The actual arrays are metadata at 0x2FF4 (48 × 12 bytes), stack sizes at 0x3234 (48 × 8 bytes), and runtime handle/state at 0x318 (48 × 16 bytes). None stores the task entrypoint. The generic create wrapper at 0x100A0248 receives the task index in r0, the entry Thumb pointer in r1, and an additional argument/attributes pointer in r2.
+
+The task-name/stack associations are confirmed (including index 47's mismatch: metadata name mts_uart_service_task, stack-table name mts_uart_service). Direct create callsites have been mapped for indices 0,1,2,3,5,9,10,13,16,19,28. The four target indices 15,37,44,47 still have no proven entrypoint. Accordingly, 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 must be treated as code-analysis leads, not task entrypoints.

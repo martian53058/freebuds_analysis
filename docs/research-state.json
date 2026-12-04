@@ -120,6 +120,35 @@
               "p3": "narrowed to byte; parser upper bound unknown"
             },
             "shared_state_setter": "0x1019F764"
+          },
+          "cc0401": {
+            "descriptor_payload_offset": "0x5BFA8",
+            "command_table": "0x10125904",
+            "command_count": 14,
+            "command": "set_ht_dl",
+            "command_entry_payload_offset": "0x959A0",
+            "handler_thumb_pointer": "0x101BBE85",
+            "handler_instruction_address": "0x101BBE84",
+            "accepted_values": [
+              0,
+              1
+            ],
+            "global_state_address": "0x5837B8B8",
+            "register_address": "0x5837B380",
+            "register_mask": "0x8000",
+            "candidate_invocations": [
+              "AT^AUDIO=cc0401,set_ht_dl,1",
+              "AT^AUDIO=cc0401,set_ht_dl,0"
+            ],
+            "hardware_validated": false
+          },
+          "cc0401_aha": {
+            "descriptor_payload_offset": "0x5BFC4",
+            "command_table": "0x10128FF0",
+            "command_count": 1,
+            "commands": [
+              "filter_dump"
+            ]
           }
         },
         "candidate_invocation": "AT^AUDIO=audio_manager,ancht_set_param,<p1>,<p2>,<p3>\\r"
@@ -167,6 +196,12 @@
       "register_mask": "0x8000",
       "consumer": "unknown",
       "external_AT_AUDIO_exposure": "not proven"
+    },
+    "module_registry": {
+      "modules_found": 19,
+      "parser_tool": "tools/inspect_audio_modules.py",
+      "integration_test": "tests/test_audio_module_registry.py",
+      "verified_local_test": "passed"
     }
   },
   "component_04": {
@@ -219,7 +254,9 @@
     "MTS UART ingress to the AT command dispatcher",
     "whether HT downlink gate carries head-pose data or only audio routing",
     "semantic meaning of ancht_set_param p1/p2/p3",
-    "external AT command ingress path for AT^AUDIO"
+    "external AT command ingress path for AT^AUDIO",
+    "whether cc0401 set_ht_dl bit 15 controls pose-data downlink or only audio routing",
+    "physical transport/ingress for AT^AUDIO"
   ],
   "read_first": [
     "AGENTS.md",

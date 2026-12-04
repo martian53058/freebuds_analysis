@@ -101,6 +101,14 @@ The recovered `cc0401_aha` module descriptor at 0x5BFC4 points to table 0x10128F
 
 A separate low-level function table at payload offset 0x95930 contains `set_ht_dl` → handler 0x101BBE84. The handler parses 0/1, stores the value at global 0x5837B8B8, and updates mask 0x8000 at register address 0x5837B380 (base 0x2380 plus literal offset 0x58379000). This is strong evidence of an HT downlink gate, but the table's consumer and its relation to the phone-facing pose output remain unknown.
 
+
+
+## audio_manager / ancht_set_param external command candidate (2026-12-04)
+
+A runtime module descriptor at payload offset 0x5B118 registers module `audio_manager`, points to command table 0x10123FD8, and declares 0x34 (52) commands. Its table entry at payload offset 0x93FF0 registers `ancht_set_param` with handler Thumb pointer 0x101A0BFD (code at 0x101A0BFC). The handler splits and parses three comma-separated numeric parameters, validates the first <=5 and second <=10, narrows the third to a byte, and calls shared state setter 0x1019F764.
+
+Combined with the AT^AUDIO dispatcher, the candidate external syntax is `AT^AUDIO=audio_manager,ancht_set_param,<p1>,<p2>,<p3>\\r`. This is a static-analysis-derived command candidate, not hardware-verified. AT^HT also reaches 0x1019F764 through a different wrapper, supporting a relationship between the two control paths.
+
 ## Component 07 LittleFS resources
 
 Component 07 is LittleFS v2.0, block size 4096, block count 190. A read-only root-directory/CTZ reconstruction recovered 17 root-level SBC prompt files. Re-running the extractor reproduced all 17 file names, sizes and SHA-256 values exactly. FFmpeg 7.1.5 decoded all 17 files successfully (17/17). This confirms the recovered resources are valid SBC streams; it does not imply they are related to head tracking.

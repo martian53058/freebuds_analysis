@@ -290,7 +290,6 @@
     "whether AT^HT directly invokes ANCHT module",
     "whether set_ht_dl is DSP IPC, Bluetooth transport, or phone-facing orientation output",
     "ANChT parameter structure and semantics",
-    "consumer/registration of the separate set_ht_dl function table at 0x95930",
     "MTS UART ingress to the AT command dispatcher",
     "whether HT downlink gate carries head-pose data or only audio routing",
     "semantic meaning of ancht_set_param p1/p2/p3",
@@ -299,7 +298,9 @@
     "physical transport/ingress for AT^AUDIO",
     "task descriptor consumer and actual runtime task creation",
     "meaning of three auxiliary task configuration fields",
-    "whether task entry functions execute from source addresses or copied aliases"
+    "whether task entry functions execute from source addresses or copied aliases",
+    "runtime service/transport that invokes the cc0401 set_ht_dl command",
+    "whether cc0401 set_ht_dl bit gates pose-data output or another audio route"
   ],
   "read_first": [
     "AGENTS.md",

@@ -1,51 +1,109 @@
-# Research checkpoint — 2026-12-04: RTOS task descriptor table
+# Research checkpoint — 2026-12-05: task metadata and task-create wrapper revalidation
 
-## Discovery
+## Critical correction
 
-Component 05 contains a task descriptor array at payload offset 0x31B0. Each 12-byte record is:
+The earlier claim that the 12-byte records at payload offset 0x31B0 contained four task entry pointers was incorrect. Re-reading the raw component-05 image and tracing the actual consumer shows that:
+- 0x31B0 is one record inside a 48-entry task metadata array;
+- the metadata records contain a name pointer and two numeric fields, not a function pointer;
+- a separate 48-entry stack-size array contains name pointers and stack sizes;
+- the task entrypoint is supplied separately by callers to the task-create wrapper.
 
-~~~text
-name pointer (RAM address)
-stack size (bytes)
-entry function pointer (Thumb; bit 0 set)
-~~~
+The previous task-entry mappings for sensors_data_task, rotation_perdict_task, mts_upload_data_task and mts_uart_service_task are **withdrawn**. Their function entrypoints are not yet proven.
 
-The names point into the initialized-data region copied from source 0x100901E0 to destination 0x20001000. The entry pointers are stored as source-image addresses; do not replace them with copy-derived aliases unless runtime relocation is proven.
+## Recovered tables
 
-## Four recovered task entries
+All addresses below are component-05 payload offsets unless stated otherwise.
 
-| Task | Descriptor offset | Stack size | Entry Thumb pointer | Entry code address | Component-05 payload offset |
-|---|---:|---:|---:|---:|---:|
-| sensors_data_task | 0x31B0 | 0x600 (1536 B) | 0x100E3951 | 0x100E3950 | 0x53950 |
-| rotation_perdict_task | 0x31BC | 0x640 (1600 B) | 0x100E3B4D | 0x100E3B4C | 0x53B4C |
-| mts_upload_data_task | 0x31C8 | 0x800 (2048 B) | 0x10188289 | 0x10188288 | 0xF8288 |
-| mts_uart_service_task | 0x31D4 | 0x800 (2048 B) | 0x101885C9 | 0x101885C8 | 0xF85C8 |
+| Table | Payload offset | Runtime RAM base | Entries | Stride | Layout |
+|---|---:|---:|---:|---:|---|
+| Task metadata | 0x2FF4 | 0x20003E14 | 48 | 12 | name RAM pointer, field_a, field_b |
+| Task stack sizes | 0x3234 | 0x20004054 | 48 | 8 | name RAM pointer, stack bytes |
+| Task handle/state | 0x0318 | 0x20001138 | 48 | 16 | four 32-bit runtime words |
 
-This confirms the static task-name-to-entrypoint mapping and stack sizes. It does not yet prove that the runtime scheduler actually creates or starts every entry under every firmware mode.
+The name pointers reference strings in the initialized-data copy at source 0x100901E0 → destination 0x20001000. The two numeric metadata fields and the four handle/state words have not been assigned business semantics.
 
-## Auxiliary task configuration table
+## Key task rows
 
-A second table begins at payload offset 0x2F88. Four 16-byte records associate the same task-name RAM pointers with three numeric fields:
+| Index | Metadata name | field_a | field_b | Stack-table name | Stack bytes |
+|---:|---|---:|---:|---|---:|
+| 0 | app_task | 15 | 16 | app_task | 768 |
+| 1 | forward_task | 125 | 8 | forward_task | 1024 |
+| 2 | commu_task | 50 | 8 | commu_task | 1536 |
+| 3 | device_misc_task | 5 | 12 | device_misc_task | 2048 |
+| 5 | power_task | 40 | 44 | power_task | 2048 |
+| 9 | manufacture_task | 30 | 44 | manufacture_task | 4096 |
+| 10 | mass_data | 20 | 8 | mass_data | 1280 |
+| 13 | wear_task | 60 | 44 | wear_task | 1600 |
+| 15 | sensors_data_task | 30 | 44 | sensors_data_task | 1536 |
+| 16 | press_task | 30 | 44 | press_task | 2048 |
+| 19 | hall_task | 0 | 44 | hall_task | 0 |
+| 28 | sys_task | 10 | 12 | sys_task | 4096 |
+| 37 | rotation_perdict_task | 60 | 44 | rotation_perdict_task | 1600 |
+| 44 | mts_upload_data_task | 10 | 3 | mts_upload_data_task | 2048 |
+| 47 | mts_uart_service_task | 20 | 44 | mts_uart_service | 2048 |
 
-- sensors_data_task: 0x1E, 0x2C, 0x0A;
-- rotation_perdict_task: 0x3C, 0x2C, 0x14;
-- mts_upload_data_task: 0x0A, 0x03, 0x14;
-- mts_uart_service_task: 0x14, 0x2C, 0x08.
+Index 47 is a real mismatch between the metadata name mts_uart_service_task and stack-table name mts_uart_service; preserve it rather than silently normalizing the names.
 
-The meanings of these fields are unresolved. Do not label them priority, affinity, queue length, period, or flags without locating the consumer.
+## Actual task-create wrapper
 
-## Important address-space correction
+The code at source address 0x100A0248 (payload offset 0x10248) is a generic task-create wrapper. Static data flow shows:
+- r0 = task index;
+- r1 = entry Thumb pointer;
+- r2 = additional argument/attributes.
 
-The task table stores source-image Thumb pointers such as 0x100E3B4D, not the previously computed copy-derived addresses such as 0x000CF685. The startup copy table is real, but the relationship between that copied region and task entry execution has not been proven. Keep:
-- source-image entry pointer;
-- copy-derived alias;
-- live runtime PC;
-as three separate facts.
+The wrapper indexes:
+- metadata RAM table 0x20003E14 using 12-byte records;
+- stack-size RAM table 0x20004054 using 8-byte records;
+- handle/state RAM table 0x20001138 using 16-byte records.
 
-## Immediate next steps
+It builds a task-create attribute structure and calls internal wrapper 0x100B5184. That wrapper constructs a CMSIS-task-like structure and calls 0x100B8664. The exact OS kernel boundary behind 0x100B8664 is still being traced.
 
-1. Inspect task entry code at 0x100E3950, 0x100E3B4C, 0x10188288 and 0x101885C8.
-2. Trace the task-table consumer and determine which API creates the tasks.
-3. Resolve the auxiliary table's three numeric fields.
-4. Trace the MTS UART service task to the command parser and physical transport.
-5. Revalidate whether 0x53B4C is a task orchestrator and which subroutine contains the precise least-squares math.
+This proves that the entrypoint is not stored in the metadata/stack tables; it is passed in r1 by the caller. The actual caller-to-task mapping must be recovered from callsites.
+
+## Task creation callsites recovered so far
+
+Direct callers of 0x100A0248 have been identified for these task indices and entry pointers:
+
+| Task index | Task name | Entry Thumb pointer | Entry target address | Callsite |
+|---:|---|---:|---:|---:|
+| 0 | app_task | 0x000803BD | 0x000803BC | 0x10094984 |
+| 1 | forward_task | 0x00083331 | 0x00083330 | 0x10097A8E |
+| 2 | commu_task | 0x00080F5D | 0x00080F5C | 0x100956FA |
+| 3 | device_misc_task | 0x00082D65 | 0x00082D64 | 0x1009774E |
+| 5 | power_task | 0x000BFD79 | 0x000BFD78 | 0x100D3F36 |
+| 9 | manufacture_task | 0x0008B105 | 0x0008B104 | 0x1009F75A |
+| 10 | mass_data | 0x000C8505 | 0x000C8504 | 0x100DCA5A |
+| 13 | wear_task | 0x000B2189 | 0x000B2188 | 0x100C627E |
+| 16 | press_task | 0x000B7D81 | 0x000B7D80 | 0x100CCD82 |
+| 19 | hall_task | 0x000BF2A5 | 0x000BF2A4 | 0x100D3902 |
+| 28 | sys_task | 0x0008B939 | 0x0008B938 | 0x1009FD0C |
+
+The 0x80xxx pointers fall within component09 when loaded at 0x80000. The 0xBxxxx/0xCxxxx pointers disassemble as valid Thumb code in component03 when using candidate load base 0xB0000; keep that component-base mapping labelled as a candidate until the package loader mapping is independently proven.
+
+## Still unresolved
+
+No task-create callsite has yet been mapped for:
+- index 15 sensors_data_task;
+- index 37 rotation_perdict_task;
+- index 44 mts_upload_data_task;
+- index 47 mts_uart_service_task.
+
+The functions at component-05 offsets 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 are relevant sensor/predictor/MTS routines, but they are **not confirmed task entrypoints** from the task-create caller evidence so far. In particular, 0xF8288 is called from the service loop at 0xF85C8, so treating it as a separate task entry was not justified.
+
+## Reproducible parser and tests
+
+tools/inspect_task_registry.py now parses the three arrays without claiming entrypoints. Synthetic and real-image tests verify:
+- task metadata and stack-size arrays have 48 records;
+- sensors_data_task index 15 stack size is 0x600;
+- rotation_perdict_task index 37 stack size is 0x640;
+- mts_upload_data_task index 44 stack size is 0x800;
+- index 47 metadata/stack-name mismatch is preserved;
+- no entrypoint pointer is fabricated from these arrays.
+
+## Next steps
+
+1. Trace all callsites to 0x100A0248 and identify task indices/entry pointers.
+2. Search other task-creation wrappers and cross-component init paths for indices 15, 37, 44 and 47.
+3. Trace the exact OS/kernel boundary behind 0x100B8664.
+4. Determine whether the MTS service task is actually started and whether it dispatches AT^AUDIO commands.
+5. Continue tracing AT^HT and set_ht_dl state changes into the predictor and phone-facing output.

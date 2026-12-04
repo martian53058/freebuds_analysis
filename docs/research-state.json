@@ -204,40 +204,131 @@
       "verified_local_test": "passed"
     },
     "tasks": {
-      "descriptor_table_payload_offset": "0x31B0",
-      "record_layout": [
-        "name_ram_pointer",
-        "stack_size_bytes",
-        "entry_thumb_pointer"
-      ],
-      "entries": [
+      "count": 48,
+      "metadata_table": {
+        "payload_offset": "0x2FF4",
+        "ram_base": "0x20003E14",
+        "stride": 12,
+        "layout": [
+          "name_ram_pointer",
+          "field_a",
+          "field_b"
+        ],
+        "field_semantics": "unknown"
+      },
+      "stack_table": {
+        "payload_offset": "0x3234",
+        "ram_base": "0x20004054",
+        "stride": 8,
+        "layout": [
+          "name_ram_pointer",
+          "stack_size_bytes"
+        ]
+      },
+      "handle_state_table": {
+        "payload_offset": "0x318",
+        "ram_base": "0x20001138",
+        "stride": 16,
+        "layout": [
+          "word0",
+          "word1",
+          "word2",
+          "word3"
+        ],
+        "semantics": "not fully resolved"
+      },
+      "create_wrapper": {
+        "payload_offset": "0x10248",
+        "source_address": "0x100A0248",
+        "arguments": [
+          "r0=task_index",
+          "r1=entry_thumb_pointer",
+          "r2=additional_argument_or_attributes"
+        ],
+        "internal_wrapper": "0x100B5184",
+        "cmsis_task_object_create_candidate": "0x100B8664"
+      },
+      "direct_create_callsites": [
         {
-          "name": "sensors_data_task",
-          "stack_size": 1536,
-          "entry_thumb_pointer": "0x100E3951",
-          "entry_payload_offset": "0x53950"
+          "index": 0,
+          "name": "app_task",
+          "entry_thumb_pointer": "0x000803BD",
+          "callsite": "0x10094984"
         },
         {
-          "name": "rotation_perdict_task",
-          "stack_size": 1600,
-          "entry_thumb_pointer": "0x100E3B4D",
-          "entry_payload_offset": "0x53B4C"
+          "index": 1,
+          "name": "forward_task",
+          "entry_thumb_pointer": "0x00083331",
+          "callsite": "0x10097A8E"
         },
         {
-          "name": "mts_upload_data_task",
-          "stack_size": 2048,
-          "entry_thumb_pointer": "0x10188289",
-          "entry_payload_offset": "0xF8288"
+          "index": 2,
+          "name": "commu_task",
+          "entry_thumb_pointer": "0x00080F5D",
+          "callsite": "0x100956FA"
         },
         {
-          "name": "mts_uart_service_task",
-          "stack_size": 2048,
-          "entry_thumb_pointer": "0x101885C9",
-          "entry_payload_offset": "0xF85C8"
+          "index": 3,
+          "name": "device_misc_task",
+          "entry_thumb_pointer": "0x00082D65",
+          "callsite": "0x1009774E"
+        },
+        {
+          "index": 5,
+          "name": "power_task",
+          "entry_thumb_pointer": "0x000BFD79",
+          "callsite": "0x100D3F36"
+        },
+        {
+          "index": 9,
+          "name": "manufacture_task",
+          "entry_thumb_pointer": "0x0008B105",
+          "callsite": "0x1009F75A"
+        },
+        {
+          "index": 10,
+          "name": "mass_data",
+          "entry_thumb_pointer": "0x000C8505",
+          "callsite": "0x100DCA5A"
+        },
+        {
+          "index": 13,
+          "name": "wear_task",
+          "entry_thumb_pointer": "0x000B2189",
+          "callsite": "0x100C627E"
+        },
+        {
+          "index": 16,
+          "name": "press_task",
+          "entry_thumb_pointer": "0x000B7D81",
+          "callsite": "0x100CCD82"
+        },
+        {
+          "index": 19,
+          "name": "hall_task",
+          "entry_thumb_pointer": "0x000BF2A5",
+          "callsite": "0x100D3902"
+        },
+        {
+          "index": 28,
+          "name": "sys_task",
+          "entry_thumb_pointer": "0x0008B939",
+          "callsite": "0x1009FD0C"
         }
       ],
-      "auxiliary_table_payload_offset": "0x2F88",
-      "auxiliary_fields_semantics": "unknown"
+      "unresolved_entry_indices": [
+        15,
+        37,
+        44,
+        47
+      ],
+      "withdrawn_previous_entry_assignments": [
+        "0x100E3951",
+        "0x100E3B4D",
+        "0x10188289",
+        "0x101885C9"
+      ],
+      "note": "Function offsets 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 remain code-analysis leads, not proven task entrypoints. Index 47 metadata name is mts_uart_service_task but stack table name is mts_uart_service."
     },
     "predictor_task_entry": "0x53B4C",
     "predictor_math_helper_candidate": "0x53D7C",
@@ -296,15 +387,15 @@
     "external AT command ingress path for AT^AUDIO",
     "whether cc0401 set_ht_dl bit 15 controls pose-data downlink or only audio routing",
     "physical transport/ingress for AT^AUDIO",
-    "task descriptor consumer and actual runtime task creation",
-    "meaning of three auxiliary task configuration fields",
-    "whether task entry functions execute from source addresses or copied aliases",
     "runtime service/transport that invokes the cc0401 set_ht_dl command",
     "whether cc0401 set_ht_dl bit gates pose-data output or another audio route",
     "sensor-to-phone pose output packet and consumer",
     "MTS task to AT^AUDIO dispatcher call path",
     "physical MTS UART device, baud, pads and voltage",
-    "whether set_ht_dl gates pose data or audio route"
+    "whether set_ht_dl gates pose data or audio route",
+    "entrypoint pointers for task indices 15,37,44,47",
+    "exact OS/kernel API behind 0x100B8664",
+    "whether MTS UART service task is created in this image and whether it feeds AT^AUDIO"
   ],
   "read_first": [
     "AGENTS.md",

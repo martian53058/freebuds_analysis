@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — RTOS task descriptor table
+- Recovered four task descriptors with stack sizes and Thumb entry pointers for sensors_data_task, rotation_perdict_task, mts_upload_data_task and mts_uart_service_task.
+- Identified the separate auxiliary task-configuration values but left their meanings unresolved.
+- Added inspect_task_registry.py and an integration test against the local verified component-05 payload.
+- Corrected address-space guidance: task table stores source-image pointers; copy-derived aliases are not proven runtime PCs.
+
 ## 2026-12-04 — cc0401 set_ht_dl module registration
 - Parsed all 19 component-05 AT^AUDIO module descriptors.
 - Identified cc0401 (not cc0401_aha) as the module with 14 commands including set_ht_dl.

@@ -140,3 +140,15 @@ A string is not proof of execution. A command table entry is not proof of its se
 | TASK-005 | mts_uart_service_task stack 0x800, entry 0x101885C9 | CONFIRMED_STATIC | physical UART ingress and runtime start unverified |
 | TASK-006 | Auxiliary table at 0x2F88 has three numeric fields per task | CONFIRMED_STATIC | field meanings UNKNOWN |
 | TASK-007 | Source-image task entry pointers execute at their source addresses rather than copy aliases | UNKNOWN | runtime PC/relocation behavior not measured |
+
+
+## External invocation and simulation
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| SIM-001 | AT^AUDIO=cc0401,set_ht_dl,1/0 resolves to the cc0401 registered set_ht_dl handler | CONFIRMED_STATIC | command not sent to hardware |
+| SIM-002 | audio_manager exposes ancht_set_param via AT^AUDIO module registry | CONFIRMED_STATIC | parameter meanings unknown |
+| SIM-003 | AT^HT parses 0/1 and selects distinct internal state paths | CONFIRMED_STATIC | user-visible enable/disable semantics not hardware-verified |
+| SIM-004 | MTS UART task entry exists at 0x101885C8 | CONFIRMED_STATIC | physical ingress and command parser call path unknown |
+| SIM-005 | Full sensor-to-phone pose output path | UNKNOWN | DSP/BT/phone consumer not identified |
+| SIM-006 | Host-side command resolver and algorithm simulation | CONFIRMED_RUNTIME_HOST when tests pass | does not validate physical earbud behavior |

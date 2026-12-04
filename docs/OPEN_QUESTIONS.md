@@ -10,6 +10,16 @@
 - [ ] Establish the exact external command bytes and required connection/session state only after handler semantics are proven.
 - [ ] Determine whether the command is exposed through MTS UART, a Bluetooth AT tunnel, or an internal diagnostic channel.
 
+
+
+## P0 — ANCHT and HT downlink
+- [ ] Trace handler-like pointer 0x101A0BFD for ancht_set_param.
+- [ ] Trace handler-like pointer 0x101BBE85 for set_ht_dl.
+- [ ] Decode the callback-like functions in the ANCHT registration tables (0x10125510, 0x1012554C, 0x10125798).
+- [ ] Find direct callers of these table entries and of AT^HT handler 0x101AAB6C.
+- [ ] Determine whether set_ht_dl targets DSP IPC, Bluetooth transport, or an internal audio path.
+- [ ] Recover payload structure, state semantics and directionality before describing this as the head-pose output channel.
+
 ## P1 — task creation and data flow
 - [ ] Decode the initialized-data tables containing pointers to sensors_data_task, rotation_perdict_task, mts_upload_data_task, and mts_uart_service_task.
 - [ ] Find the code consumer of those tables.

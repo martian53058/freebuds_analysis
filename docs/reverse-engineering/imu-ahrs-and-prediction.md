@@ -64,3 +64,8 @@ A plausible reimplementation is not proof of matching firmware behavior. Compare
 ## Current next step
 
 Trace task creation and buffer ownership before attempting to rewrite the predictor. The root uncertainty is no longer the existence of the predictor arithmetic; it is how the RTOS tasks feed and consume it.
+
+
+## Task-entry distinction (2026-12-05)
+
+The routine at payload offset 0x53B4C is confirmed by disassembly as the four-sample, four-component least-squares predictor. It is **not** confirmed as the RTOS entrypoint for the task named rotation_perdict_task. The 48-entry task metadata and stack tables do not store entrypoint pointers; the entrypoint is passed separately by callers to the generic task-create wrapper at 0x100A0248. No caller mapping for task index 37 has yet been found. Treat the function at 0x53B4C as the predictor routine, not as a proven task entry.

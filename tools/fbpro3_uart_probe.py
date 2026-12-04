@@ -17,10 +17,10 @@ try:
 except ImportError:
     serial = None
 
-RESPONSE = re.compile(rb'^\\^TSENSOR:([12]),"(-?\\d+),(-?\\d+),(-?\\d+)"$')
+RESPONSE = re.compile(rb'^\^TSENSOR:([12]),"(-?\d+),(-?\d+),(-?\d+)"$')
 COMMANDS = {
-    "sensor_type_1": b"AT^TSENSOR=1,3,-1\\r",
-    "sensor_type_2": b"AT^TSENSOR=2,3,-1\\r",
+    "sensor_type_1": b"AT^TSENSOR=1,3,-1\r",
+    "sensor_type_2": b"AT^TSENSOR=2,3,-1\r",
 }
 
 @dataclass(frozen=True)
@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
         port.reset_input_buffer()
         for name, command in COMMANDS.items():
             expected = 1 if name == "sensor_type_1" else 2
-            print(f"\\n--- {name} ---")
+            print(f"\n--- {name} ---")
             port.write(command)
             port.flush()
             sample = read_response(port, expected, args.timeout)

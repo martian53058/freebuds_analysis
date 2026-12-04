@@ -115,3 +115,15 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-015 | Handler parses three comma-separated numeric parameters, checks p1<=5 and p2<=10, narrows p3 to byte, then calls 0x1019F764 | CONFIRMED_STATIC | parser helper semantics and p3 bounds unresolved |
 | CMD-016 | Candidate syntax AT^AUDIO=audio_manager,ancht_set_param,p1,p2,p3\r | INFERRED_STRONG | derived from dispatcher and registry; no hardware invocation |
 | HT-019 | AT^HT and ancht_set_param both reach shared state setter 0x1019F764 | CONFIRMED_STATIC | exact feature semantics of the state record remain unknown |
+
+
+## Full module registry and cc0401 HT downlink
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| CMD-017 | Module descriptor at 0x5BFA8 registers cc0401, table 0x10125904, count 14 | CONFIRMED_STATIC | physical AT ingress unknown |
+| CMD-018 | cc0401 command table includes set_ht_dl at payload offset 0x959A0, handler 0x101BBE85 | CONFIRMED_STATIC | command execution not hardware-tested |
+| CMD-019 | cc0401_aha is separate and exposes only filter_dump | CONFIRMED_STATIC | not the owner of set_ht_dl |
+| CMD-020 | set_ht_dl accepts 0/1, stores global 0x5837B8B8, updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | active-low bit's business meaning unknown |
+| CMD-021 | Candidate command AT^AUDIO=cc0401,set_ht_dl,1 or 0 | INFERRED_STRONG | derived from dispatcher + module table; no physical command sent |
+| CMD-022 | A 19-module registry parser and integration test pass on the local verified component-05 binary | CONFIRMED_RUNTIME_HOST | does not validate physical earbud ingress |

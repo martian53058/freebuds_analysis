@@ -91,6 +91,16 @@ Pointer references to these names exist in the copied data region. Their contain
 
 Component 05 contains an ANCHT-related registration cluster: `audio_fx_ancht_cs` (string 0x6554F, table reference 0x5B360), `audio_fx_ancht_scene_rec` (0x65536, table reference 0x5B384), and `audio_fx_ancht_hal` (0x65C8F, table reference 0x5BF70). A separate function table contains `ancht_set_param` at string offset 0x6277C with handler-like pointer 0x101A0BFD, and `set_ht_dl` at string offset 0x661E2 with handler-like pointer 0x101BBE85. These are confirmed names/table words; the callbacks' semantics and direct relationship to AT^HT are not yet proven. The leading hypothesis is that AT^HT configures an ANCHT audio subsystem and set_ht_dl participates in an HT downlink path. It is not yet known whether that path is DSP IPC, Bluetooth transport, or phone-facing output.
 
+
+
+## AT^AUDIO command dispatcher and HT downlink (2026-12-04)
+
+The `AT^AUDIO` command-table entry at payload offset 0x95124 points to handler 0x101AB454, which tail-branches to generic dispatcher 0x101AB168. The dispatcher splits the input line on CR and fields on comma, matches a module name, looks up a subcommand, and calls its handler pointer. This supports an inferred external command shape `AT^AUDIO=<module>,<subcommand>,<parameters>\\r`.
+
+The recovered `cc0401_aha` module descriptor at 0x5BFC4 points to table 0x10128FF0 with count 1; that table exposes only `filter_dump`. Therefore `set_ht_dl` is **not** proven reachable as `AT^AUDIO=cc0401_aha,set_ht_dl,...`.
+
+A separate low-level function table at payload offset 0x95930 contains `set_ht_dl` → handler 0x101BBE84. The handler parses 0/1, stores the value at global 0x5837B8B8, and updates mask 0x8000 at register address 0x5837B380 (base 0x2380 plus literal offset 0x58379000). This is strong evidence of an HT downlink gate, but the table's consumer and its relation to the phone-facing pose output remain unknown.
+
 ## Component 07 LittleFS resources
 
 Component 07 is LittleFS v2.0, block size 4096, block count 190. A read-only root-directory/CTZ reconstruction recovered 17 root-level SBC prompt files. Re-running the extractor reproduced all 17 file names, sizes and SHA-256 values exactly. FFmpeg 7.1.5 decoded all 17 files successfully (17/17). This confirms the recovered resources are valid SBC streams; it does not imply they are related to head tracking.

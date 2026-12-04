@@ -187,3 +187,10 @@ AT^HT responses are sent through external veneer 0x101CECB8 (target 0x8ACD5). Th
 ## PC-side predictor simulation (2026-12-05)
 
 A model-based host simulator is now available at `tools/simulate_rotation_predictor.py`, backed by `tools/predictor_reference.py`. It accepts four timestamped four-component samples and returns a normalized four-component prediction. Dynamic tests cover identity orientation, small constant-axis rotation, output labeling as model-only, and degenerate timestamps. This validates the mathematical reference only; exact VFP behavior, component order, timebase, horizon, sensor calibration/AHRS, DSP and Bluetooth output remain unresolved.
+
+
+## MTS service vs AT command ingress (2026-12-05)
+
+The service-loop candidate at source address 0x101885C8 (payload offset 0xF85C8) initializes through 0x1018A7E8, waits via veneer 0x101CE638, processes MTS records and invokes helper 0x10188288. The helper is called by the service loop and is not a proven separate task entry. Earlier packet analysis identified a 0xF1 ring/slot stride and 32-byte header with record-type branches 0x2B and 0x5A; exact packet fields remain unresolved.
+
+No direct call from the disassembled MTS service loop to AudioCmdProcess at 0x101AB168 has been found. The MTS UART service is therefore not yet proven to be the ingress for AT^AUDIO/AT^HT/AT^TSENSOR. AT^HT responses use veneer 0x101CECB8 → component09 address 0x8ACD5, but its backing device/transport is not identified. Do not assume MTS UART, FSB Debug UART and AT command transport are the same interface.

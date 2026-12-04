@@ -37,6 +37,8 @@ Machine-readable status: [docs/research-state.json](docs/research-state.json).
 - Component 04 has an `HIF:` header, HiFi3z/HIFI4 audio strings, and Xtensa Compiler 12.0.5 build strings. It is a separate DSP/audio image; its exact relation to head tracking is not yet proven.
 - Component 09 FSB Debug UART startup uses device/channel ID 4, path `/sss`, and 115200 baud. This does not establish the MTS UART binding.
 
+A full module-registry parse found `cc0401` with 14 commands, including `set_ht_dl`. Candidate invocations are `AT^AUDIO=cc0401,set_ht_dl,1\\r` and `AT^AUDIO=cc0401,set_ht_dl,0\\r`; the handler updates global 0x5837B8B8 and mask 0x8000 at 0x5837B380. This is static evidence only; transport and business semantics are still open. The `audio_manager` module also exposes `ancht_set_param`.
+
 ## Runtime-address caution
 
 Component 05's startup code copies two regions:

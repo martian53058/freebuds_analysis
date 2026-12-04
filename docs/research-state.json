@@ -202,6 +202,42 @@
       "parser_tool": "tools/inspect_audio_modules.py",
       "integration_test": "tests/test_audio_module_registry.py",
       "verified_local_test": "passed"
+    },
+    "tasks": {
+      "descriptor_table_payload_offset": "0x31B0",
+      "record_layout": [
+        "name_ram_pointer",
+        "stack_size_bytes",
+        "entry_thumb_pointer"
+      ],
+      "entries": [
+        {
+          "name": "sensors_data_task",
+          "stack_size": 1536,
+          "entry_thumb_pointer": "0x100E3951",
+          "entry_payload_offset": "0x53950"
+        },
+        {
+          "name": "rotation_perdict_task",
+          "stack_size": 1600,
+          "entry_thumb_pointer": "0x100E3B4D",
+          "entry_payload_offset": "0x53B4C"
+        },
+        {
+          "name": "mts_upload_data_task",
+          "stack_size": 2048,
+          "entry_thumb_pointer": "0x10188289",
+          "entry_payload_offset": "0xF8288"
+        },
+        {
+          "name": "mts_uart_service_task",
+          "stack_size": 2048,
+          "entry_thumb_pointer": "0x101885C9",
+          "entry_payload_offset": "0xF85C8"
+        }
+      ],
+      "auxiliary_table_payload_offset": "0x2F88",
+      "auxiliary_fields_semantics": "unknown"
     }
   },
   "component_04": {
@@ -256,7 +292,10 @@
     "semantic meaning of ancht_set_param p1/p2/p3",
     "external AT command ingress path for AT^AUDIO",
     "whether cc0401 set_ht_dl bit 15 controls pose-data downlink or only audio routing",
-    "physical transport/ingress for AT^AUDIO"
+    "physical transport/ingress for AT^AUDIO",
+    "task descriptor consumer and actual runtime task creation",
+    "meaning of three auxiliary task configuration fields",
+    "whether task entry functions execute from source addresses or copied aliases"
   ],
   "read_first": [
     "AGENTS.md",
@@ -266,6 +305,7 @@
     "research/2026-12-04-headtracking-command-candidate.md"
   ],
   "next_actions": [
+    "trace task descriptor consumer and MTS UART service task entrypoint",
     "trace ancht_set_param and set_ht_dl callback targets and callers"
   ]
 }

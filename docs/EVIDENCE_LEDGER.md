@@ -127,3 +127,16 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-020 | set_ht_dl accepts 0/1, stores global 0x5837B8B8, updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | active-low bit's business meaning unknown |
 | CMD-021 | Candidate command AT^AUDIO=cc0401,set_ht_dl,1 or 0 | INFERRED_STRONG | derived from dispatcher + module table; no physical command sent |
 | CMD-022 | A 19-module registry parser and integration test pass on the local verified component-05 binary | CONFIRMED_RUNTIME_HOST | does not validate physical earbud ingress |
+
+
+## RTOS task descriptors
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| TASK-001 | Descriptor array at payload offset 0x31B0 uses [name RAM pointer, stack size, entry Thumb pointer] | CONFIRMED_STATIC | runtime consumer not yet located |
+| TASK-002 | sensors_data_task stack 0x600, entry 0x100E3951 | CONFIRMED_STATIC | runtime start not verified |
+| TASK-003 | rotation_perdict_task stack 0x640, entry 0x100E3B4D | CONFIRMED_STATIC | runtime start not verified; internal math/task-loop split under review |
+| TASK-004 | mts_upload_data_task stack 0x800, entry 0x10188289 | CONFIRMED_STATIC | transport and runtime start unverified |
+| TASK-005 | mts_uart_service_task stack 0x800, entry 0x101885C9 | CONFIRMED_STATIC | physical UART ingress and runtime start unverified |
+| TASK-006 | Auxiliary table at 0x2F88 has three numeric fields per task | CONFIRMED_STATIC | field meanings UNKNOWN |
+| TASK-007 | Source-image task entry pointers execute at their source addresses rather than copy aliases | UNKNOWN | runtime PC/relocation behavior not measured |

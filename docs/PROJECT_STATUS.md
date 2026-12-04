@@ -135,6 +135,14 @@ Component 07 is LittleFS v2.0, block size 4096, block count 190. A read-only roo
 
 Component 09 FSB Debug UART startup uses device/channel ID 4, opens `/sss`, and passes baud `0x1C200` (115200). This is **not** proof that the MTS service uses the same UART, baud, or physical pins. No USB-TTL wiring is authorized from this evidence alone.
 
+
+
+## External invocation and simulation plan (2026-12-04)
+
+The strongest statically resolved command candidate is `AT^AUDIO=cc0401,set_ht_dl,1\\r` (and 0 to reverse), because module cc0401's registered 14-entry table contains set_ht_dl and its handler updates a global flag plus a masked hardware register bit. The `audio_manager` module also exposes `ancht_set_param`; `AT^HT` is a separate 0/1 high-level state command. None has been sent to hardware. The MTS UART ingress, physical pads, voltage, device index and baud remain unresolved.
+
+Simulation is feasible in layers: command/table resolution and host-side parser tests now; Python algorithm simulation after predictor helper revalidation; isolated ARM Thumb emulation with Unicorn/QEMU and mocked ROM/MMIO calls; full earbud+HiFi DSP+Bluetooth emulation is not yet established.
+
 ## Immediate next steps
 
 ### P0 — resolve AT^HT semantics

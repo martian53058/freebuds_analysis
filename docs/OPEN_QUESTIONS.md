@@ -20,6 +20,16 @@
 - [ ] Determine whether set_ht_dl targets DSP IPC, Bluetooth transport, or an internal audio path.
 - [ ] Recover payload structure, state semantics and directionality before describing this as the head-pose output channel.
 
+
+
+## P0 — AT^AUDIO and set_ht_dl dispatch
+- [ ] Find the registration/consumer of the separate function table at payload offset 0x95930.
+- [ ] Determine which module/service owns the set_ht_dl function table.
+- [ ] Do not assume set_ht_dl is callable through the cc0401_aha AT^AUDIO module: its currently recovered module table exposes only filter_dump.
+- [ ] Confirm exact AT^AUDIO parameter grammar from dispatcher and command parser.
+- [ ] Trace the MTS UART ingress to the AT command dispatcher.
+- [ ] Establish whether the HT downlink gate is part of head-pose output or only an audio routing control.
+
 ## P1 — task creation and data flow
 - [ ] Decode the initialized-data tables containing pointers to sensors_data_task, rotation_perdict_task, mts_upload_data_task, and mts_uart_service_task.
 - [ ] Find the code consumer of those tables.

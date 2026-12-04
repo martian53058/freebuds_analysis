@@ -104,3 +104,14 @@ A string is not proof of execution. A command table entry is not proof of its se
 | HT-016 | Separate table at 0x95930 contains set_ht_dl with handler Thumb pointer 0x101BBE85 | CONFIRMED_STATIC | table consumer/registration unresolved |
 | HT-017 | set_ht_dl accepts 0/1, stores value at 0x5837B8B8 and updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | logical polarity and relationship to pose output unresolved |
 | HT-018 | set_ht_dl is reachable through AT^AUDIO=cc0401_aha,set_ht_dl,... | UNKNOWN / NOT SUPPORTED BY CURRENT MODULE TABLE | cc0401_aha descriptor currently exposes only filter_dump |
+
+
+## audio_manager / ancht_set_param
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| CMD-013 | Module descriptor at 0x5B118 registers audio_manager, table 0x10123FD8, count 0x34 | CONFIRMED_STATIC | exact external ingress not yet established |
+| CMD-014 | Table entry at 0x93FF0 registers ancht_set_param with handler 0x101A0BFD | CONFIRMED_STATIC | semantic names of parameters unknown |
+| CMD-015 | Handler parses three comma-separated numeric parameters, checks p1<=5 and p2<=10, narrows p3 to byte, then calls 0x1019F764 | CONFIRMED_STATIC | parser helper semantics and p3 bounds unresolved |
+| CMD-016 | Candidate syntax AT^AUDIO=audio_manager,ancht_set_param,p1,p2,p3\r | INFERRED_STRONG | derived from dispatcher and registry; no hardware invocation |
+| HT-019 | AT^HT and ancht_set_param both reach shared state setter 0x1019F764 | CONFIRMED_STATIC | exact feature semantics of the state record remain unknown |

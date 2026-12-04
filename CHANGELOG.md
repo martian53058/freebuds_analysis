@@ -1,3 +1,9 @@
+## 2026-12-05 — MTS/AT transport boundary
+- Recorded the MTS service-loop and upload-helper call relationship.
+- Preserved the 0xF1 slot stride, 32-byte header and record-type leads 0x2B/0x5A as static findings with field semantics unresolved.
+- Confirmed no direct AudioCmdProcess call in the current MTS service-loop disassembly; physical AT ingress and response transport remain unknown.
+- Added an explicit warning not to equate MTS UART, FSB Debug UART and AT command transport.
+
 ## 2026-12-05 — PC predictor simulation harness
 - Added a JSON-driven host simulator for the recovered four-sample, four-component predictor model.
 - Added dynamic tests for identity, small constant-axis rotation, model-only labeling and degenerate timestamps.

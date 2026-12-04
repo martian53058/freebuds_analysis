@@ -1,84 +1,88 @@
 # Component 05 — head-tracking findings
 
-**Evidence status:** component-05 bytes have now been extracted from the exact firmware and their SHA-256 matches the package table. The static findings below are reproducible against this firmware revision. Task execution and end-to-end runtime behavior remain unproven.
+**Firmware identity:** exact BTFT0018 archive and component-05 payload hashes have been revalidated. Static facts below are tied to this revision. Task execution and end-to-end hardware behavior remain unproven.
 
-## Verified image identity
+## Native image and startup mapping
 
-- Firmware: HUAWEI FreeBuds Pro 3, BTFT0018, HarmonyOS 5.0.0.232 (F003H003C00).
-- Component ID: 05.
-- Extracted size: 1,307,384 bytes.
+Component 05 is a raw ARM Thumb image, not a native ELF. A synthetic ELF wrapper is used only for disassembly tooling.
+
+- Component-05 payload size: 1,307,384 bytes.
 - SHA-256: 7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9.
-- Format: ARM ELF32 little-endian, Thumb code.
-- .text load/runtime base: 0x10090000.
-- .text size: 0x13F2F8.
+- Source-image mapping used by the disassembler: 0x10090000.
+- Startup Thumb pointer at payload offset 0x4: 0x101CE131; code begins 0x101CE130.
 
-## Candidate task and module strings (CONFIRMED_STATIC)
+Startup copy table:
+- 0x10094650 → 0x00080188, length 0x52AB8 (copied code region).
+- 0x100901E0 → 0x20001000, length 0x4470 (initialized data).
+- BSS clear: 0x20005500..0x2000F818.
 
-| String | Component-05 payload offset | Interpretation limit |
-|---|---:|---|
-| sensors_data_task | 0x1D03 | String exists; task creation still needs xref/call-chain proof |
-| rotation_perdict_task | 0x1DF3 | Firmware spelling preserved; task creation still needs proof |
-| mts_upload_data_task | 0x1E5D | Task-name string; active scheduling not yet proven |
-| mts_uart_service_task | 0x1E8C | Task-name string; active scheduling not yet proven |
-| mts_uart_service | 0x1EA2 | Service-name string |
-| LiteAIRotationPredict | 0x621B1 | Descriptor name; does not prove a neural-network implementation |
+The predictor code is inside the copied code region. Copy-derived execution addresses (not runtime-PC verified):
+- payload 0x53950 → 0x000CF488;
+- payload 0x53B4C → 0x000CF684;
+- payload 0x53F14 → 0x000CFA4C;
+- payload 0x4EAA8 → 0x000CA5E0;
+- payload 0x53D7C → 0x000CF8B4;
+- payload 0x549F8 → 0x000D0530.
 
-## LiteAIRotationPredict descriptor
+Do not reuse the earlier provisional 0x20054xxx mapping; it was based on misreading the BSS-clear literal as a code-copy destination.
 
-- Descriptor candidate: payload offset 0x93D48.
-- First word: 0x100F21B1, pointing to the name string at runtime address 0x100F21B1.
-- Callback-like Thumb pointers are stored at descriptor offsets +0x18 through +0x30.
-- Callback cluster maps near runtime 0x1015A5D4–0x1015A668.
-- Descriptor details are documented in liteai-module.md.
+## Task and module strings
 
-The descriptor associates this record with a rotation-prediction module, but does not prove that the implementation is a neural network.
+| String | Payload offset | RAM address after initialized-data copy |
+|---|---:|---:|
+| sensors_data_task | 0x1D03 | 0x20002B23 |
+| rotation_perdict_task | 0x1DF3 | 0x20002C13 |
+| mts_upload_data_task | 0x1E5D | 0x20002C7D |
+| mts_uart_service_task | 0x1E8C | 0x20002CAC |
+| mts_uart_service | 0x1EA2 | 0x20002CC2 |
+| LiteAIRotationPredict | 0x621B1 | source-image string |
 
-## Predictor routine at payload offset 0x53B4C
+Pointer references to these names exist in the copied initialized-data region at payload offsets 0x30A8, 0x32AC, 0x31B0, 0x335C, 0x3204, 0x3394, 0x3228 and 0x33AC. The surrounding tables contain additional numeric fields. Their structure and task-creation consumer have not yet been proven.
 
-Static disassembly shows:
-1. Four historical samples are read.
-2. Four values per sample are processed.
-3. Each component is extrapolated with a linear least-squares calculation.
-4. The resulting four-component vector is normalized.
+## Predictor and AHRS
 
-Quaternion interpretation is strongly supported by the adjacent quaternion multiply, norm/normalization and interpolation helper cluster around payload offsets 0x5435C–0x5472C.
+- Sensor ingestion/processing candidate: payload offset 0x53950.
+- Four-sample predictor: payload offset 0x53B4C.
+- Sensor filtering: payload offset 0x53F14.
+- Postprocess: payload offset 0x53D7C.
+- Correction/relocalization candidate: payload offset 0x549F8.
 
-Still unresolved:
-- exact timestamp units and sample spacing;
-- whether the regression uses sample indices or real timestamps;
-- prediction horizon and target timestamp;
-- quaternion sign continuity (q and -q);
-- invalid/stale-history fallback and near-zero norm handling;
-- frame convention and multiplication order;
-- which consumer receives the predicted orientation.
+The wrapper at payload offset 0x4EAA8 calls 0x53B4C, then branches to 0x53D7C. The predictor reads four historical four-component samples, fits each component by linear least squares, and normalizes the result. Quaternion interpretation is strongly supported by the adjacent multiply, norm, normalization and interpolation helper cluster around 0x5435C–0x5472C.
 
-## Other relevant routines
+Unknowns: timebase, sample spacing, horizon, q/-q sign handling, invalid-history fallback, axis convention, and the final output consumer.
 
-| Payload offset | Current interpretation | Confidence / remaining work |
-|---:|---|---|
-| 0x53950 | attitude update path | static lead; recover complete caller/callee context |
-| 0x53B4C | four-sample least-squares predictor | CONFIRMED_STATIC arithmetic; quaternion semantics strongly supported |
-| 0x53F14 | sensor filtering path with history/threshold logic | CONFIRMED_STATIC; physical units unresolved |
-| 0x549F8 | reference/static/relocalization candidate | INFERRED; exact state semantics and callers remain open |
-| 0x14EB28 | coordinate/side transform candidate | address space still unresolved |
+## Newly discovered external command candidate: AT^HT
 
-## Historical data-region leads
+The `AUDIO_AT_CMDS` group descriptor at payload offset 0x66B20 points to a command table beginning at payload offset 0x9519C.
 
-| Address | Historical interpretation | Status |
-|---:|---|---|
-| 0x2C9420 | attitude history buffer | UNVERIFIED; address space unknown |
-| 0x2C94E0 | predicted attitude buffer | UNVERIFIED; address space unknown |
-| 0x2C9560 | bias region | UNVERIFIED; address space unknown |
-| 0x2A5484 | prediction target parameter | UNVERIFIED; address space unknown |
-| 0x2A0348 | time coordinate | UNVERIFIED; address space unknown |
+The `AT^HT` entry at payload offset 0x95130 is:
 
-Do not use these as absolute RAM addresses until memory mapping and relocation are recovered.
+| Field | Value |
+|---|---|
+| command-name pointer | 0x100F3A0D |
+| command string | `AT^HT` at payload offset 0x63A0D |
+| type field | 2 |
+| handler Thumb pointer | 0x101AAB6D |
+| handler instruction address | 0x101AAB6C |
+
+First-pass handler behavior:
+- rejects a null input;
+- calls parser/helper at 0x101CE718;
+- branches based on a return value of 0 or 1;
+- on the value-1 path builds a three-byte record `[1,0,0]` and calls state/property helper 0x101C03C8;
+- on the value-0 path calls helper 0x101C042C;
+- generic `\r\nERROR\r\n` and `\r\nOK\r\n` response strings are present in the handler's control paths.
+
+This is a high-priority candidate for the external head-tracking control interface, but the command name alone does not prove that interpretation. The exact accepted syntax, semantics of 0/1, property key, persistence, and downstream effects are unresolved.
+
+## Separate raw sensor command
+
+The `SENSOR_CMD` group contains `AT^TSENSOR`. The two previously recovered read-only combinations return three signed 32-bit integers. This is raw sensor access, not proof that the head-tracking feature is enabled or that the predicted orientation is exported.
 
 ## Next analysis
 
-1. Find xrefs to each task string and trace to task-create/registration wrappers.
-2. Recover entry function, stack size, priority, parameters and schedule/period.
-3. Trace sensor acquisition producer → filter/AHRS → timestamped history → predictor.
-4. Recover predictor timebase, horizon, sign handling and fallback behavior.
-5. Trace predictor output to the MTS/Bluetooth/phone consumer.
-6. Keep phone-side control evidence separate from earbud firmware facts.
+1. Resolve AT^HT parser/helper and property/state helpers.
+2. Trace AT^HT side effects into the predictor task and output pipeline.
+3. Decode the task-name pointer tables and find the task-create consumer.
+4. Trace the predicted quaternion into MTS/Bluetooth/DSP output.
+5. Determine the phone-side control and consumption protocol.

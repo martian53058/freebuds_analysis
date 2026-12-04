@@ -182,3 +182,8 @@ The `AT^HT` handler parses 0/1. Value 1 packs command code [1,0,0] and calls wra
 The `audio_manager,ancht_set_param` handler packs three parsed bytes into a 24-bit scalar and calls the same state function 0x1019F764. The `cc0401,set_ht_dl` handler independently toggles global 0x5837B8B8 and mask 0x8000 at register 0x5837B380. These are separate control paths; the relationship between the high-level ANCHT state and the low-level HT downlink bit is not yet proven.
 
 AT^HT responses are sent through external veneer 0x101CECB8 (target 0x8ACD5). The physical ingress/egress transport is still unresolved. No evidence yet proves that the MTS UART service task is the AT command ingress; its loop appears to process MTS event/upload work and has no direct call to AudioCmdProcess in the current static call graph.
+
+
+## PC-side predictor simulation (2026-12-05)
+
+A model-based host simulator is now available at `tools/simulate_rotation_predictor.py`, backed by `tools/predictor_reference.py`. It accepts four timestamped four-component samples and returns a normalized four-component prediction. Dynamic tests cover identity orientation, small constant-axis rotation, output labeling as model-only, and degenerate timestamps. This validates the mathematical reference only; exact VFP behavior, component order, timebase, horizon, sensor calibration/AHRS, DSP and Bluetooth output remain unresolved.

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-12-04",
+  "source_zip": {
+    "member": "data/accessory/firmware/para_data/firmware/btft0018/updatepkg.bin",
+    "size_bytes": 3243813,
+    "sha256": "d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520"
+  },
+  "firmware_metadata": {
+    "version": "HarmonyOS 5.0.0.232(F003H003C00)",
+    "type": "BTFT0018",
+    "subtype": "generic",
+    "compatibleVersion": 1,
+    "date_file": "Sat Dec  7 15:53:39 CST 2024",
+    "embedded_package_date": "2024-11-22",
+    "embedded_package_time": "12:16:14"
+  },
+  "updatepkg": {
+    "size_bytes": 3639735,
+    "sha256": "4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77",
+    "big_endian_u32_at_offset_0": "0x10088",
+    "candidate_payload_start": "0x10088",
+    "candidate_payload_start_semantics_verified": false
+  },
+  "standard_component_records": [
+    {"id": 3, "record_offset": "0xE4", "field0": "0xCA", "field1": "0x91C65", "field2": "0xDFD42", "candidate_start": "0x10088", "candidate_end": "0xA1CED", "candidate_slice_sha256_matches_digest_field": false, "hwcompress_marker_file_offset": "0x10764", "hwcompress_marker_relative_offset": "0x6DC", "embedded_output_size": "0xDFB40", "field2_minus_embedded_size": "0x202"},
+    {"id": 4, "record_offset": "0x114", "field0": "0xCA", "field1": "0xCB3DB", "field2": "0x135462", "candidate_start": "0xA1CED", "candidate_end": "0x16D0C8", "candidate_slice_sha256_matches_digest_field": false, "hwcompress_marker_file_offset": "0xA23C9", "hwcompress_marker_relative_offset": "0x1CDC", "embedded_output_size": "0x135260", "field2_minus_embedded_size": "0x202"},
+    {"id": 5, "record_offset": "0x144", "field0": "0xCA", "field1": "0xAAE2C", "field2": "0x13F4FA", "candidate_start": "0x16D0C8", "candidate_end": "0x217EF4", "candidate_slice_sha256_matches_digest_field": false, "hwcompress_marker_file_offset": "0x16D7A4", "hwcompress_marker_relative_offset": "0x6DC", "embedded_output_size": "0x13F2F8", "field2_minus_embedded_size": "0x202"},
+    {"id": 6, "record_offset": "0x174", "field0": "0xAC", "field1": "0x0", "field2": "0x56599", "candidate_start": "0x217EF4", "candidate_end": "0x26E48D", "candidate_slice_sha256_matches_digest_field": false},
+    {"id": 7, "record_offset": "0x1A4", "field0": "0xAC", "field1": "0x0", "field2": "0xBE202", "candidate_start": "0x26E48D", "candidate_end": "0x32C68F", "candidate_slice_sha256_matches_digest_field": false},
+    {"id": 9, "record_offset": "0x1D4", "field0": "0xAC", "field1": "0x0", "field2": "0xDEEA", "candidate_start": "0x32C68F", "candidate_end": "0x33A579", "candidate_slice_sha256_matches_digest_field": false},
+    {"id": 10, "record_offset": "0x204", "field0": "0xAC", "field1": "0x0", "field2": "0x3DD82", "candidate_start": "0x33A579", "candidate_end": "0x3782FB", "candidate_slice_sha256_matches_digest_field": false}
+  ],
+  "special_records": {
+    "record_0xB0": {"component_id": 5, "flags": "0x0180", "field_a": "0x10000", "field_b": "0xAC", "field_c": "0x0", "semantics": "unknown"},
+    "component8_descriptor_0x234": {"component_id": 8, "field16": "0x0046", "model_string": "MXD2670x04", "semantics": "partially decoded"}
+  },
+  "candidate_layout_remainder": {
+    "start": "0x3782FB",
+    "end": "0x3789B7",
+    "length_bytes": 1724,
+    "hex_length": "0x6BC",
+    "assignment": "unknown"
+  },
+  "critical_limitations": [
+    "Candidate sequential ranges are not confirmed because no candidate stored-slice SHA-256 matches the record digest field.",
+    "The HWC magic and embedded size fields are observed; the compression stream has not been decoded.",
+    "The historical head-tracking strings and function offsets have not yet been revalidated against a decoded component-05 image."
+  ]
+}

@@ -34,13 +34,16 @@
 
 
 
-## P0 — RTOS task creation and MTS ingress
-- [ ] Find the consumer of task descriptor array at 0x31B0 and the API that creates/starts the four tasks.
-- [ ] Resolve the three auxiliary values per task in the table at 0x2F88.
-- [ ] Disassemble task entrypoints and identify the actual sensor, prediction, MTS upload and MTS UART loops.
-- [ ] Trace mts_uart_service_task (0x101885C8) to the command parser and UART driver open/configuration.
-- [ ] Establish whether AT^AUDIO and AT^HT are reachable through this MTS UART path.
-- [ ] Determine whether task entrypoints execute from source-image addresses or copied aliases.
+
+
+## P0 — finish task creation call graph (corrected 2026-12-05)
+- [x] Correct the task metadata, stack-size and handle/state table layouts.
+- [x] Identify generic task-create wrapper 0x100A0248 and its r0/r1/r2 arguments.
+- [x] Map direct create-wrapper callsites for task indices 0,1,2,3,5,9,10,13,16,19,28.
+- [ ] Find how task indices 15 sensors_data_task, 37 rotation_perdict_task, 44 mts_upload_data_task, and 47 mts_uart_service_task receive their entrypoint pointers.
+- [ ] Trace the exact OS/kernel boundary behind 0x100B8664.
+- [ ] Determine whether MTS UART service is actually started and whether it feeds AT^AUDIO parser.
+- [ ] Do not treat 0x53950, 0x53B4C, 0xF8288, or 0xF85C8 as confirmed task entrypoints until their create callers are found.
 
 ## P0 — cc0401 set_ht_dl invocation and effect
 - [ ] Confirm AT^AUDIO=cc0401,set_ht_dl,0/1 parameter polarity from downstream state and register semantics.

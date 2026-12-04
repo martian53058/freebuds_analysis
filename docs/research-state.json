@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "FreeBuds Pro 3 head-tracking firmware reverse engineering",
+  "repository": "https://github.com/martian53058/freebuds_analysis",
+  "updated": "2026-12-04",
+  "device": "HUAWEI FreeBuds Pro 3",
+  "firmware": {
+    "sku": "BTFT0018",
+    "reported_version": "5.0.0.232",
+    "archive_name": "update_accessory_fw.zip",
+    "reported_zip_sha256": "d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520",
+    "reported_component_05_payload_size": 1307384,
+    "revalidated_in_this_session": false
+  },
+  "status": "historical static-analysis findings recovered; original binary revalidation and hardware validation pending",
+  "evidence_labels": ["CONFIRMED_STATIC", "CONFIRMED_RUNTIME", "INFERRED", "UNVERIFIED", "UNKNOWN", "CONFLICT"],
+  "findings": [
+    {"id":"HT-001","claim":"sensors_data_task at component-05 payload offset 0x1D03","status":"UNVERIFIED"},
+    {"id":"HT-002","claim":"rotation_perdict_task at component-05 payload offset 0x1DF3; spelling preserved","status":"UNVERIFIED"},
+    {"id":"HT-003","claim":"LiteAIRotationPredict at component-05 payload offset 0x621B1","status":"UNVERIFIED"},
+    {"id":"HT-004","claim":"0x53B4C reportedly extrapolates four quaternion samples component-wise by linear least squares then normalizes","status":"UNVERIFIED"},
+    {"id":"HT-005","claim":"candidate attitude/AHRS/reference functions at 0x53950, 0x53F14, 0x549F8","status":"UNVERIFIED"},
+    {"id":"HT-006","claim":"coordinate/side transform candidate at 0x14EB28; address space unresolved","status":"UNVERIFIED"},
+    {"id":"IO-001","claim":"AT^TSENSOR handler and vector-read branches at reported offsets 0xF8C4C, 0xF8B68, 0xF8A64","status":"UNVERIFIED"},
+    {"id":"IO-002","claim":"component-09 FSB Debug UART reportedly index 0 at 115200 baud; MTS binding unknown","status":"UNVERIFIED"}
+  ],
+  "confirmed_runtime": [],
+  "unknowns": [
+    "exact package table and component hashes",
+    "task creation and scheduling",
+    "sensor-to-AHRS data flow",
+    "predictor time base and horizon",
+    "address mapping for historical globals and 0x14EB28",
+    "MTS UART binding, physical pads, voltage, baud and framing",
+    "AT^TSENSOR live response and physical units",
+    "phone-side head-tracking control protocol",
+    "end-to-end transport of predicted rotation"
+  ],
+  "next_actions": [
+    "reacquire exact update_accessory_fw.zip and verify SHA-256",
+    "reproduce package extraction and component-05 disassembly",
+    "xref task strings and prove task creation",
+    "recover exact predictor math and call graph",
+    "trace phone-side control and transport",
+    "perform safe hardware validation only after electrical pinout is established"
+  ],
+  "read_first": [
+    "AGENTS.md",
+    "docs/PROJECT_STATUS.md",
+    "docs/EVIDENCE_LEDGER.md",
+    "docs/OPEN_QUESTIONS.md"
+  ]
+}

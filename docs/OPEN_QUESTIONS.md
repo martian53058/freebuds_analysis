@@ -141,3 +141,12 @@
 - [ ] Prove whether the MTS UART service task is connected to the AT command parser.
 - [ ] Trace state operation 1 through callbacks into ANCHT modules and predictor activation.
 - [ ] Establish whether set_ht_dl is necessary/sufficient for pose-data output.
+
+
+## P0 — prove AT and MTS physical transport
+- [ ] Identify component09 target 0x8502C behind veneer 0x101CE678 and determine its API contract.
+- [ ] Identify component09 target 0x8ACD4 behind veneer 0x101CECB8 and trace its output handle.
+- [ ] Trace MTS service initialization and establish actual UART index, baud, framing and direction.
+- [ ] Locate the top-level AT command byte receiver and map it to UART, Bluetooth SPP, BLE or another transport.
+- [ ] Do not treat MTS service as the AT command ingress without a direct or indirect call/data-flow proof.
+- [ ] Reconstruct MTS packet fields and map record types 0x2B/0x5A to raw sensor or predicted orientation data.

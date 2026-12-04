@@ -93,6 +93,18 @@ Component 05 contains an ANCHT-related registration cluster: `audio_fx_ancht_cs`
 
 
 
+## RTOS task entry table recovered (2026-12-04)
+
+## RTOS task entry table recovered (2026-12-04)
+
+A 12-byte task descriptor array at payload offset 0x31B0 stores [name RAM pointer, stack size, Thumb entry pointer]. Four entries are now statically mapped:
+- sensors_data_task: stack 0x600, entry 0x100E3951 (code 0x100E3950, payload offset 0x53950);
+- rotation_perdict_task: stack 0x640, entry 0x100E3B4D (code 0x100E3B4C, payload offset 0x53B4C);
+- mts_upload_data_task: stack 0x800, entry 0x10188289 (code 0x10188288, payload offset 0xF8288);
+- mts_uart_service_task: stack 0x800, entry 0x101885C9 (code 0x101885C8, payload offset 0xF85C8).
+
+This confirms static task descriptor/entrypoint mapping, not runtime task creation or scheduling. The task table stores source-image pointers; do not substitute copy-derived aliases as live runtime addresses. A separate table at 0x2F88 associates the same tasks with three unexplained numeric fields each.
+
 ## Confirmed cc0401 module registration for set_ht_dl (2026-12-04)
 
 A full scan of 19 module descriptors found module `cc0401` at payload offset 0x5BFA8, command table 0x10125904, count 14. Its table includes `set_ht_dl` at payload offset 0x959A0 with handler Thumb pointer 0x101BBE85 (code at 0x101BBE84). The handler accepts 0/1, stores the value at global 0x5837B8B8, and updates mask 0x8000 at register address 0x5837B380. This supports candidate invocations `AT^AUDIO=cc0401,set_ht_dl,1\\r` and `AT^AUDIO=cc0401,set_ht_dl,0\\r`. This is statically confirmed registration/handler behavior; transport and whether the bit gates pose data are not yet confirmed.

@@ -1,3 +1,12 @@
+
+
+## 2026-12-05 — Task registry correction and task-create wrapper
+- Re-examined raw component-05 bytes and corrected the previous false task-entry table interpretation.
+- Identified 48-entry metadata, stack-size and handle/state arrays at payload offsets 0x2FF4, 0x3234 and 0x318.
+- Recovered generic task-create wrapper 0x100A0248 and its arguments (index, entry pointer, extra argument/attributes), plus internal wrappers 0x100B5184 and 0x100B8664.
+- Mapped 11 direct task-create callsites to task indices and entry pointers; target task indices 15, 37, 44 and 47 remain unresolved.
+- Withdrawn earlier unsupported assignments of 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 as task entrypoints.
+- Added corrected parser and synthetic/real-image tests; local dynamic tests passed 2/2.
 # Changelog
 
 ## 2026-12-04 — RTOS task descriptor table

@@ -1,15 +1,15 @@
 # AT^TSENSOR and UART interface notes
 
-**Status:** inherited static-analysis findings; physical interface and live hardware behavior are unverified.
-
 ## Component-05 command handler
-Historical findings:
-- Component-05 load base reported as 0x10090000.
-- SENSOR_CMD string at payload offset 0x605D0.
-- AT^TSENSOR string at payload offset 0x605DB.
-- Handler Thumb pointer 0x10188C4D; reported payload offset 0xF8C4C.
+
+The exact firmware archive was recovered and the component-05 payload SHA-256 matches the package table. The following command path is supported by the current component-05 disassembly:
+
+- Component-05 load base: 0x10090000.
+- SENSOR_CMD string: payload offset 0x605D0.
+- AT^TSENSOR string: payload offset 0x605DB.
+- Handler: payload offset 0xF8C4C; runtime Thumb pointer 0x10188C4D.
 - Handler parses sensor_type, oper_type, then a third integer.
-- Input terminator reported as CR; comma separates arguments.
+- Parser input terminator is CR; comma separates arguments.
 
 Recorded read-only invocations:
 
@@ -25,25 +25,32 @@ Expected data lines:
 ^TSENSOR:2,"x,y,z"
 ~~~
 
-Both are reported as three signed 32-bit integers. The helper path has no identified unit conversion; physical scale and units are unknown.
+Both branches format three signed 32-bit integers. The helper path has no identified unit conversion; physical scale and units remain unknown.
 
-## Historical dispatch summary
+## Dispatch and object lookup
 
-| Parameters | Reported helper | Payload offset | Historical behavior |
-|---|---|---:|---|
-| sensor_type=1, oper_type=3, arg=-1 | 0x10188B68 | 0xF8B68 | Reads sensor object ID 2 and formats three integers |
-| sensor_type=2, oper_type=3, arg=-1 | 0x10188A64 | 0xF8A64 | Obtains objects 2 and 4; formats vector from object 4 |
+| Parameters | Helper payload offset | Runtime Thumb pointer | Object behavior |
+|---|---:|---:|---|
+| sensor_type=1, oper_type=3, arg=-1 | 0xF8B68 | 0x10188B69 | reads sensor object ID 2 |
+| sensor_type=2, oper_type=3, arg=-1 | 0xF8A64 | 0x10188A65 | obtains objects 2 and 4; formats vector from object 4 |
 
-Do not assume sensor type 1/2 means accelerometer/gyroscope until object constructors and registration table prove the mapping.
+The command handler and object lookup are static firmware facts. Do not label sensor_type 1/2 as accelerometer/gyroscope without validating the sensor-object registration/constructor mapping. The command itself is read-only; do not generalize this to other AT^TSENSOR parameter combinations.
 
 ## UART distinction — critical
-A separate component-09 startup/FSB path reportedly initializes a Debug UART with device index 0 and baud 115200.
 
-The firmware reportedly also contains task/service strings mts_uart_service_task, mts_uart_service, and MTS upload-task names. This does **not** prove MTS uses the same UART device or baud. No physical pads, pinout, I/O voltage, or live MTS UART response has been established.
+Component 09 FSB Debug UART startup is now rechecked in the local disassembly:
 
-Do not connect a 3.3 V or 5 V USB-TTL adapter based only on software notes. Establish ground, pads, signal voltage and tolerance using reliable board evidence and measurement first.
+- device/channel identifier: 4
+- device path: /sss
+- baud constant: 0x1C200 = 115200
+- success log string: FSB|Debug uart init succ
+
+This corrects an earlier provisional device-index-0 note.
+
+The presence of component-05 task/service strings (mts_uart_service_task, mts_uart_service, mts_upload_data_task) does **not** prove MTS uses the component-09 FSB Debug UART. MTS device index, baud, framing, physical pads, I/O voltage and live response remain UNKNOWN.
+
+Do not connect a USB-TTL adapter until actual pads, ground, I/O voltage and tolerance are independently established.
 
 ## Probe script
-See tools/fbpro3_uart_probe.py. It formats the two recorded read-only commands and parses the expected three-integer response. Default 115200 is a first test setting based on the FSB Debug UART observation, not a proven MTS setting.
 
-Host-side tests do not establish that the command is reachable over a physical UART.
+See tools/fbpro3_uart_probe.py. It sends only the two recorded read-only commands and parses the expected three-integer response. Its 115200 default is based on the FSB Debug UART observation only; it is not a proven MTS setting.

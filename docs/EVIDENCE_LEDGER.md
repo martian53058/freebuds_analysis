@@ -155,3 +155,17 @@ A string is not proof of execution. A command table entry is not proof of its se
 | SIM-004 | MTS UART task entry exists at 0x101885C8 | CONFIRMED_STATIC | physical ingress and command parser call path unknown |
 | SIM-005 | Full sensor-to-phone pose output path | UNKNOWN | DSP/BT/phone consumer not identified |
 | SIM-006 | Host-side command resolver and algorithm simulation | CONFIRMED_RUNTIME_HOST when tests pass | does not validate physical earbud behavior |
+
+
+## AT^HT command state and transport
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| CMD-023 | Top-level command table at 0x95124 registers AT^AUDIO and AT^HT | CONFIRMED_STATIC | physical ingress unknown |
+| CMD-024 | AT^AUDIO handler 0x101AB454 enters AudioCmdProcess 0x101AB168 | CONFIRMED_STATIC | no hardware invocation |
+| CMD-025 | AudioCmdProcess splits input on CR and comma, resolves module/subcommand and calls handler | CONFIRMED_STATIC | transport not identified |
+| CMD-026 | AT^HT handler 0x101AAB6C parses 0/1; value1 packs [1,0,0] and calls 0x101C03C8; value0 calls 0x101C042C | CONFIRMED_STATIC | feature semantics/persistence unverified |
+| CMD-027 | 0x101C03C8 passes packed value 1 to 0x1019F764 | CONFIRMED_STATIC | state operation semantics unresolved |
+| CMD-028 | audio_manager ancht_set_param packs three bytes and calls 0x1019F764 | CONFIRMED_STATIC | p1/p2/p3 meanings unresolved |
+| CMD-029 | AT^HT response uses external veneer 0x101CECB8 → 0x8ACD5 | CONFIRMED_STATIC | physical response device/transport unresolved |
+| CMD-030 | MTS UART service task is the AT command ingress | UNKNOWN | no direct call to AudioCmdProcess found in its current static call path |

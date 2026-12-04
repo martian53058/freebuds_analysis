@@ -85,6 +85,12 @@ Pointer references to these names exist in the copied data region. Their contain
 6. First-pass handler analysis shows a non-null parameter check, a parser/helper call, a branch on the result value 0/1, a three-byte state record construction on the value-1 path, and calls to state/property helpers. It emits generic ERROR/OK response strings. **The accepted parameter syntax, actual feature meaning, persistence, and downstream side effects are not yet proven.**
 7. Component 04 has an `HIF:` header, `CA FE D0 0D` magic, `B270` marker, `iMedia Audio 8.0 HiFi3z Histen Mini Version 2.1.3`, `iMedia Audio AHA CS HIFI4 3.0`, IPC API strings, and repeated `Xtensa Compiler Version 12.0.5` build records. This supports a separate HiFi/Xtensa audio-DSP image; whether it participates in head tracking remains unresolved.
 
+
+
+## New ANCHT / HT downlink candidate (2026-12-04)
+
+Component 05 contains an ANCHT-related registration cluster: `audio_fx_ancht_cs` (string 0x6554F, table reference 0x5B360), `audio_fx_ancht_scene_rec` (0x65536, table reference 0x5B384), and `audio_fx_ancht_hal` (0x65C8F, table reference 0x5BF70). A separate function table contains `ancht_set_param` at string offset 0x6277C with handler-like pointer 0x101A0BFD, and `set_ht_dl` at string offset 0x661E2 with handler-like pointer 0x101BBE85. These are confirmed names/table words; the callbacks' semantics and direct relationship to AT^HT are not yet proven. The leading hypothesis is that AT^HT configures an ANCHT audio subsystem and set_ht_dl participates in an HT downlink path. It is not yet known whether that path is DSP IPC, Bluetooth transport, or phone-facing output.
+
 ## Component 07 LittleFS resources
 
 Component 07 is LittleFS v2.0, block size 4096, block count 190. A read-only root-directory/CTZ reconstruction recovered 17 root-level SBC prompt files. Re-running the extractor reproduced all 17 file names, sizes and SHA-256 values exactly. FFmpeg 7.1.5 decoded all 17 files successfully (17/17). This confirms the recovered resources are valid SBC streams; it does not imply they are related to head tracking.

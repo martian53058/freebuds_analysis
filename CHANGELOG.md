@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 — ANCHT module and HT downlink candidates
+- Recorded ANCHT audio-feature strings and registration-table entries.
+- Found ancht_set_param and set_ht_dl function-table names with handler-like pointers; exact semantics and transport remain unresolved.
+- Updated status, evidence ledger, open questions and machine-readable research state.
+
 ## 2026-12-04 — AT^HT command candidate and startup-map correction
 - Revalidated all eight standard package components (01, 03, 04, 05, 06, 07, 09, 0A) against the package-table SHA-256 digests.
 - Reconstructed 17 root-level component-07 LittleFS SBC resources; repeated extraction reproduced all file hashes and FFmpeg 7.1.5 decoded all 17/17.

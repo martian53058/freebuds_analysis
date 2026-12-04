@@ -76,6 +76,14 @@
 - [ ] Trace sensor producer → filter/AHRS → four-sample quaternion history → predictor → transport consumer.
 
 ## P2 — predictor correctness
+- [x] Build a model-based PC reference and JSON harness for the four-sample predictor.
+- [x] Add dynamic tests for identity, small constant-axis rotation, model-only output and degenerate timestamps.
+- [ ] Validate reference against exact VFP instructions/precision and determine component order.
+- [ ] Recover timestamp units, sample spacing, horizon and quaternion sign handling.
+- [ ] Add sensor/AHRS simulation only after calibration and coordinate transforms are known.
+- [ ] Add transport simulation only after output packet framing is recovered.
+
+## P2 — predictor correctness
 - [ ] Determine timestamp units, sample spacing and prediction horizon.
 - [ ] Check quaternion sign continuity (q and -q).
 - [ ] Recover clamps, invalid-history fallback and near-zero norm behavior.

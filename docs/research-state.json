@@ -97,6 +97,13 @@
           "AT^TSENSOR=1,3,-1",
           "AT^TSENSOR=2,3,-1"
         ]
+      },
+      "AT^AUDIO": {
+        "group": "AUDIO_AT_CMDS",
+        "table_payload_offset": "0x95124",
+        "handler_thumb_pointer": "0x101AB455",
+        "dispatcher_instruction_address": "0x101AB168",
+        "syntax_candidate": "AT^AUDIO=<module>,<subcommand>,<parameters>\\r"
       }
     },
     "ancht": {
@@ -128,6 +135,19 @@
         }
       },
       "interpretation": "ANCHT audio-feature subsystem and HT downlink/configuration candidate; exact semantics and AT^HT relationship unresolved"
+    },
+    "set_ht_dl": {
+      "table_payload_offset": "0x959A0",
+      "handler_thumb_pointer": "0x101BBE85",
+      "accepted_values": [
+        0,
+        1
+      ],
+      "global_state_address": "0x5837B8B8",
+      "register_address": "0x5837B380",
+      "register_mask": "0x8000",
+      "consumer": "unknown",
+      "external_AT_AUDIO_exposure": "not proven"
     }
   },
   "component_04": {
@@ -175,7 +195,10 @@
     "hardware validation",
     "whether AT^HT directly invokes ANCHT module",
     "whether set_ht_dl is DSP IPC, Bluetooth transport, or phone-facing orientation output",
-    "ANChT parameter structure and semantics"
+    "ANChT parameter structure and semantics",
+    "consumer/registration of the separate set_ht_dl function table at 0x95930",
+    "MTS UART ingress to the AT command dispatcher",
+    "whether HT downlink gate carries head-pose data or only audio routing"
   ],
   "read_first": [
     "AGENTS.md",

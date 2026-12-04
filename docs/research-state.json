@@ -238,7 +238,11 @@
       ],
       "auxiliary_table_payload_offset": "0x2F88",
       "auxiliary_fields_semantics": "unknown"
-    }
+    },
+    "predictor_task_entry": "0x53B4C",
+    "predictor_math_helper_candidate": "0x53D7C",
+    "predictor_summary": "rotation_perdict_task entry at 0x53B4C calls helper 0x53D7C; prior attribution of least-squares math to 0x53B4C is being revalidated",
+    "predictor_quaternion_interpretation": "strongly supported by adjacent quaternion helpers; exact math/task boundary unresolved"
   },
   "component_04": {
     "header": "HIF:",

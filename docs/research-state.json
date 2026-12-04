@@ -409,9 +409,18 @@
     "trace ancht_set_param and set_ht_dl callback targets and callers"
   ],
   "simulation": {
-    "command_resolution": "host-side static registry resolution available",
-    "algorithm_simulation": "possible; exact predictor math/task boundary pending",
-    "isolated_arm_emulation": "potentially feasible with RTOS/ROM/MMIO stubs",
-    "full_firmware_dsp_bluetooth": "not established"
+    "predictor_reference": "tools/predictor_reference.py",
+    "json_harness": "tools/simulate_rotation_predictor.py",
+    "dynamic_tests": "tests/test_predictor_simulation.py",
+    "scope": "four-sample four-component least-squares extrapolation plus normalization only",
+    "full_pipeline_simulation": "not yet possible",
+    "unknowns": [
+      "bit-exact VFP behavior",
+      "quaternion component order",
+      "timestamp units and horizon",
+      "sensor scaling and coordinate transforms",
+      "ANChT state effects",
+      "Bluetooth/output packet format"
+    ]
   }
 }

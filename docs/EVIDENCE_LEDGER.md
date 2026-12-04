@@ -1,57 +1,81 @@
 # Evidence ledger
 
-Updated 2026-12-04 after recovery of the exact source archive. Evidence labels distinguish static facts from runtime and hardware facts.
+Updated 2026-12-04. Evidence labels distinguish package/static facts, host-side runtime validation, inference, and real-device validation.
 
 ## Source and component extraction
 
-| ID | Claim | Level | Evidence |
+| ID | Claim | Level | Evidence / limitation |
 |---|---|---|---|
-| FW-001 | Target is FreeBuds Pro 3, SKU BTFT0018 | CONFIRMED_STATIC | archive path and version metadata |
-| FW-002 | Version is HarmonyOS 5.0.0.232 (F003H003C00) | CONFIRMED_STATIC | extracted version.txt |
-| FW-003 | ZIP SHA-256 is d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520 | CONFIRMED_STATIC | re-hashed local archive |
-| FW-004 | Components 03/04/05 use hwcompress10@ block LZMA1 | CONFIRMED_STATIC | deterministic extraction, exact output sizes and package-table hashes |
-| FW-005 | Components 06/07/09/0A raw payload hashes match package table | CONFIRMED_STATIC | extracted body SHA-256 compared with table |
-| FW-006 | Component 05 is ARM ELF32 little-endian Thumb code at 0x10090000 | CONFIRMED_STATIC | ELF header and .text section |
-| FW-007 | Component 07 is LittleFS v2.0, 4096-byte blocks, 190 blocks | CONFIRMED_STATIC | system file identification of component_07.bin |
-| FW-008 | Component 01 has not yet been extracted/reviewed | UNKNOWN | remaining package-table entry |
+| FW-001 | Target is FreeBuds Pro 3, SKU BTFT0018 | CONFIRMED_STATIC | archive/version metadata |
+| FW-002 | Version is HarmonyOS 5.0.0.232 (F003H003C00) | CONFIRMED_STATIC | version metadata |
+| FW-003 | ZIP SHA-256 is d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520 | CONFIRMED_STATIC | recomputed from exact archive |
+| FW-004 | updatepkg.bin SHA-256 is 4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77 | CONFIRMED_STATIC | recomputed from ZIP member |
+| FW-005 | Components 01,03,04,05,06,07,09,0A extracted and match package-table SHA-256 | CONFIRMED_STATIC | eight independent payload hashes |
+| FW-006 | Component 05 is raw ARM Thumb image, not native ELF | CONFIRMED_STATIC | raw payload begins with 0x00000000 and 0x101CE131; ELF is synthetic analysis wrapper only |
+| FW-007 | Component 07 is LittleFS v2.0, 4096-byte blocks, 190 blocks | CONFIRMED_STATIC | system file identification |
+| FW-008 | Component 04 contains HIF header, CA FE D0 0D magic, B270 marker, HiFi3z/HIFI4 and Xtensa 12.0.5 strings | CONFIRMED_STATIC | raw header and embedded build strings |
+| FW-009 | Component 04 is a HiFi/Xtensa audio-DSP image | INFERRED_STRONG | compiler/build strings and audio IPC symbols; exact image format/ISA and head-tracking role still need decoder validation |
+
+## Component-05 startup and address mapping
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| MAP-001 | Startup routine Thumb pointer at payload offset 0x4 is 0x101CE131; code begins 0x101CE130 | CONFIRMED_STATIC | raw image bytes and disassembly; do not call it a standard vector table without more evidence |
+| MAP-002 | Code region copied 0x10094650 → 0x00080188, length 0x52AB8 | CONFIRMED_STATIC | startup instructions and literal pool |
+| MAP-003 | Initialized data copied 0x100901E0 → 0x20001000, length 0x4470 | CONFIRMED_STATIC | startup instructions and literal pool |
+| MAP-004 | 0x20000000..0x20001000 filled with 0xDEADBEEF; 0x20005500..0x2000F818 cleared | CONFIRMED_STATIC | startup instructions and literal pool |
+| MAP-005 | Predictor copy-derived address is 0x000CF684 | INFERRED_FROM_COPY_TABLE | computed from MAP-002; no live PC observation |
+| MAP-006 | Sensor ingest/filter copy-derived addresses are 0x000CF488 / 0x000CFA4C | INFERRED_FROM_COPY_TABLE | computed from MAP-002; no live PC observation |
+| MAP-007 | Task-name strings map to RAM addresses 0x20002B23, 0x20002C13, 0x20002C7D, 0x20002CAC, 0x20002CC2 | CONFIRMED_STATIC | data-copy mapping plus string offsets |
+| MAP-008 | Pointer references to those names exist in init-data tables | CONFIRMED_STATIC | exact pointer words at payload offsets 0x30A8,0x32AC,0x31B0,0x335C,0x3204,0x3394,0x3228,0x33AC; consumer semantics unknown |
 
 ## Head tracking and AHRS
 
 | ID | Claim | Level | Limitation |
 |---|---|---|---|
 | HT-001 | sensors_data_task at payload offset 0x1D03 | CONFIRMED_STATIC | string exists; task creation not proven |
-| HT-002 | rotation_perdict_task at payload offset 0x1DF3 | CONFIRMED_STATIC | firmware spelling preserved; task creation not proven |
-| HT-003 | LiteAIRotationPredict at payload offset 0x621B1 | CONFIRMED_STATIC | name string and descriptor candidate; not proof of neural network |
-| HT-004 | 0x53B4C performs four-sample component-wise least-squares extrapolation and normalization | CONFIRMED_STATIC | disassembly arithmetic; quaternion meaning strongly supported by adjacent quaternion helpers |
-| HT-005 | 0x53F14 is a sensor filtering routine | CONFIRMED_STATIC | disassembly shows multi-sample history and thresholds; physical units unresolved |
-| HT-006 | quaternion multiply, normalization and interpolation helpers exist near 0x5435C–0x5472C | CONFIRMED_STATIC | disassembly |
-| HT-007 | 0x549F8 performs reference/relocalization correction | INFERRED | exact semantics and callers still being mapped |
-| HT-008 | 0x14EB28 is a sensor coordinate/side transform | UNVERIFIED | historical address space unresolved |
-| HT-009 | 0x2C9420, 0x2C94E0, 0x2C9560, 0x2A5484, 0x2A0348 are relevant data regions | UNVERIFIED | memory map not established |
+| HT-002 | rotation_perdict_task at payload offset 0x1DF3 | CONFIRMED_STATIC | spelling preserved; task creation not proven |
+| HT-003 | LiteAIRotationPredict at payload offset 0x621B1 | CONFIRMED_STATIC | descriptor/name does not prove neural-network implementation |
+| HT-004 | 0x53B4C performs four-sample, four-component least-squares extrapolation and normalization | CONFIRMED_STATIC | disassembly arithmetic |
+| HT-005 | predictor wrapper at 0x4EAA8 calls 0x53B4C and then 0x53D7C | CONFIRMED_STATIC | direct BL/B.W call sequence |
+| HT-006 | 0x53F14 is sensor filtering logic | CONFIRMED_STATIC | history and threshold operations; physical units unresolved |
+| HT-007 | quaternion multiply/normalize/interpolation helper cluster near 0x5435C–0x5472C | CONFIRMED_STATIC | disassembly |
+| HT-008 | 0x549F8 is a reference/relocalization correction candidate | INFERRED | exact semantics/callers unresolved |
+| HT-009 | end-to-end IMU → predictor → phone output path | UNKNOWN | producer and consumer edges not traced |
 
-## Sensor command and UART
+## External command interface
 
 | ID | Claim | Level | Limitation |
 |---|---|---|---|
-| IO-001 | SENSOR_CMD at 0x605D0 and AT^TSENSOR at 0x605DB | CONFIRMED_STATIC | component-05 string offsets |
-| IO-002 | Handler at payload offset 0xF8C4C / Thumb pointer 0x10188C4D | CONFIRMED_STATIC | component-05 disassembly |
-| IO-003 | sensor_type=1, oper_type=3, arg=-1 dispatches to helper 0xF8B68 and reads object ID 2 | CONFIRMED_STATIC | helper call and object lookup |
-| IO-004 | sensor_type=2, oper_type=3, arg=-1 dispatches to helper 0xF8A64, looks up objects 2 and 4, and formats vector from object 4 | CONFIRMED_STATIC | helper call and object lookup |
-| IO-005 | Both handlers format three signed 32-bit integers; no visible unit conversion in helper | CONFIRMED_STATIC | %d formatting and helper path |
-| IO-006 | Component-09 FSB Debug UART uses device/channel 4 and 115200 baud via /sss | CONFIRMED_STATIC | startup disassembly and log string |
-| IO-007 | MTS UART uses component-09 FSB Debug UART | UNKNOWN | no proven call/registration binding |
-| IO-008 | Physical UART pads, voltage, live response and sensor units | UNKNOWN | no hardware measurements |
+| CMD-001 | AUDIO_AT_CMDS group descriptor points to command table at payload offset 0x9519C | CONFIRMED_STATIC | descriptor data at 0x66B20 |
+| CMD-002 | AT^HT command entry at payload offset 0x95130 has name pointer 0x100F3A0D, type field 2, handler Thumb pointer 0x101AAB6D | CONFIRMED_STATIC | table words and matching string |
+| CMD-003 | AT^HT handler code begins at 0x101AAB6C | CONFIRMED_STATIC | Thumb pointer with bit 0 cleared |
+| CMD-004 | Handler checks non-null input, calls parser/helper 0x101CE718, branches on return 0/1, and constructs a 3-byte [1,0,0] state record on the value-1 path | CONFIRMED_STATIC | disassembly; exact parser semantics and meaning of state are unknown |
+| CMD-005 | Handler has generic ERROR/OK response strings in its control paths | CONFIRMED_STATIC | literals point to "
+ERROR
+" and "
+OK
+" |
+| CMD-006 | AT^HT enables/disables head tracking | UNKNOWN | name is suggestive but semantics not yet established |
+| CMD-007 | AT^TSENSOR command group and read-only branches exist | CONFIRMED_STATIC | handlers at payload offsets 0xF8C4C,0xF8B68,0xF8A64 |
+| CMD-008 | AT^TSENSOR can be reached over the physical MTS UART | UNKNOWN | MTS route/pads/voltage and live response unverified |
 
-## SBC anomaly
+## LittleFS and SBC resources
 
 | ID | Claim | Level | Evidence |
 |---|---|---|---|
-| SBC-001 | 9C F1 11 CB is an SBC header, not encrypted text/model marker | CONFIRMED_STATIC | SBC header fields and CRC-8 |
-| SBC-002 | Frame size is 42 bytes for 48-kHz mono, 16 blocks, 8 subbands, bitpool 17 | CONFIRMED_STATIC | SBC frame-length formula |
-| SBC-003 | 227 CRC-valid candidates in component 05 and 1474 in component 07 | CONFIRMED_STATIC | strict scanner |
-| SBC-004 | Sample contiguous runs decode as SBC audio with FFmpeg | CONFIRMED_RUNTIME (host decoder) | 103-frame and 98-frame runs decode to WAV; this is not earbud runtime evidence |
-| SBC-005 | Component 07 contains named .sbc prompt resources | CONFIRMED_STATIC | LittleFS-related strings; full file reconstruction pending |
+| LFS-001 | Component 07 root directory reconstructs 17 SBC resources | CONFIRMED_STATIC | read-only metadata CRC/CTZ extraction |
+| LFS-002 | Re-extraction reproduces all 17 resource SHA-256 values | CONFIRMED_STATIC | compared against prior local manifest |
+| LFS-003 | All 17 reconstructed SBC files decode with FFmpeg 7.1.5 | CONFIRMED_RUNTIME_HOST | 17/17 exit code 0; not earbud runtime evidence |
+
+## UART and hardware
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| IO-001 | Component-09 FSB Debug UART uses device/channel 4, path /sss, baud 115200 | CONFIRMED_STATIC | startup disassembly; does not prove MTS binding |
+| IO-002 | MTS UART shares FSB Debug UART | UNKNOWN | no proven binding |
+| IO-003 | Physical UART pads, voltage, live response and sensor units | UNKNOWN | no hardware measurements |
 
 ## Promotion criteria
 
-A string is not proof of execution. A function name/descriptor is not proof of semantics. A host decoder test is not hardware validation. For every promoted finding preserve source hash, component hash, address space, tool version/command, supporting bytes/disassembly/xrefs and alternative explanations.
+A string is not proof of execution. A command table entry is not proof of its semantics. A handler is not proof of a physical transport. A copy-table-derived address is not a live PC observation. Host decoding is not hardware validation.

@@ -11,23 +11,61 @@
     "zip_sha256": "d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520",
     "updatepkg_sha256": "4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77",
     "zip_sha256_revalidated": true,
-    "components_hash_matched": ["01", "03", "04", "05", "06", "07", "09", "0A"]
+    "components_hash_matched": [
+      "01",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "09",
+      "0A"
+    ]
   },
   "component_05": {
     "native_format": "raw ARM Thumb image; synthetic ELF wrapper is analysis-only",
     "source_mapping_base": "0x10090000",
     "startup_thumb_pointer_offset_0x4": "0x101CE131",
     "copy_table": [
-      {"source": "0x10094650", "destination": "0x00080188", "length": "0x52AB8", "kind": "code"},
-      {"source": "0x100901E0", "destination": "0x20001000", "length": "0x4470", "kind": "initialized_data"},
-      {"start": "0x20005500", "end": "0x2000F818", "kind": "bss_zero"}
+      {
+        "source": "0x10094650",
+        "destination": "0x00080188",
+        "length": "0x52AB8",
+        "kind": "code"
+      },
+      {
+        "source": "0x100901E0",
+        "destination": "0x20001000",
+        "length": "0x4470",
+        "kind": "initialized_data"
+      },
+      {
+        "start": "0x20005500",
+        "end": "0x2000F818",
+        "kind": "bss_zero"
+      }
     ],
     "task_strings": {
-      "sensors_data_task": {"payload_offset": "0x1D03", "ram_address": "0x20002B23"},
-      "rotation_perdict_task": {"payload_offset": "0x1DF3", "ram_address": "0x20002C13"},
-      "mts_upload_data_task": {"payload_offset": "0x1E5D", "ram_address": "0x20002C7D"},
-      "mts_uart_service_task": {"payload_offset": "0x1E8C", "ram_address": "0x20002CAC"},
-      "mts_uart_service": {"payload_offset": "0x1EA2", "ram_address": "0x20002CC2"}
+      "sensors_data_task": {
+        "payload_offset": "0x1D03",
+        "ram_address": "0x20002B23"
+      },
+      "rotation_perdict_task": {
+        "payload_offset": "0x1DF3",
+        "ram_address": "0x20002C13"
+      },
+      "mts_upload_data_task": {
+        "payload_offset": "0x1E5D",
+        "ram_address": "0x20002C7D"
+      },
+      "mts_uart_service_task": {
+        "payload_offset": "0x1E8C",
+        "ram_address": "0x20002CAC"
+      },
+      "mts_uart_service": {
+        "payload_offset": "0x1EA2",
+        "ram_address": "0x20002CC2"
+      }
     },
     "functions": {
       "sensor_ingest_payload_offset": "0x53950",
@@ -55,15 +93,52 @@
       "AT^TSENSOR": {
         "group": "SENSOR_CMD",
         "table_registration": "confirmed",
-        "read_only_branches": ["AT^TSENSOR=1,3,-1", "AT^TSENSOR=2,3,-1"]
+        "read_only_branches": [
+          "AT^TSENSOR=1,3,-1",
+          "AT^TSENSOR=2,3,-1"
+        ]
       }
+    },
+    "ancht": {
+      "strings": {
+        "audio_fx_ancht_cs": {
+          "payload_offset": "0x6554F",
+          "table_reference": "0x5B360",
+          "callback_like_word": "0x10125510"
+        },
+        "audio_fx_ancht_scene_rec": {
+          "payload_offset": "0x65536",
+          "table_reference": "0x5B384",
+          "callback_like_word": "0x1012554C"
+        },
+        "audio_fx_ancht_hal": {
+          "payload_offset": "0x65C8F",
+          "table_reference": "0x5BF70",
+          "callback_like_word": "0x10125798"
+        },
+        "ancht_set_param": {
+          "payload_offset": "0x6277C",
+          "table_reference": "0x93FF0",
+          "handler_like_pointer": "0x101A0BFD"
+        },
+        "set_ht_dl": {
+          "payload_offset": "0x661E2",
+          "table_reference": "0x959A0",
+          "handler_like_pointer": "0x101BBE85"
+        }
+      },
+      "interpretation": "ANCHT audio-feature subsystem and HT downlink/configuration candidate; exact semantics and AT^HT relationship unresolved"
     }
   },
   "component_04": {
     "header": "HIF:",
     "magic": "CA FE D0 0D",
     "marker": "B270",
-    "strings": ["iMedia Audio 8.0 HiFi3z Histen Mini Version 2.1.3", "iMedia Audio AHA CS HIFI4 3.0", "Xtensa Compiler Version 12.0.5"],
+    "strings": [
+      "iMedia Audio 8.0 HiFi3z Histen Mini Version 2.1.3",
+      "iMedia Audio AHA CS HIFI4 3.0",
+      "Xtensa Compiler Version 12.0.5"
+    ],
     "interpretation": "separate HiFi/Xtensa audio DSP image; head-tracking role unresolved"
   },
   "component_07": {
@@ -97,7 +172,10 @@
     "MTS UART binding and physical route",
     "Bluetooth output packet and phone-side control protocol",
     "component-04 DSP ISA decode and head-tracking relation",
-    "hardware validation"
+    "hardware validation",
+    "whether AT^HT directly invokes ANCHT module",
+    "whether set_ht_dl is DSP IPC, Bluetooth transport, or phone-facing orientation output",
+    "ANChT parameter structure and semantics"
   ],
   "read_first": [
     "AGENTS.md",
@@ -105,5 +183,8 @@
     "docs/EVIDENCE_LEDGER.md",
     "docs/OPEN_QUESTIONS.md",
     "research/2026-12-04-headtracking-command-candidate.md"
+  ],
+  "next_actions": [
+    "trace ancht_set_param and set_ht_dl callback targets and callers"
   ]
 }

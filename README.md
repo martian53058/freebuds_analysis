@@ -37,7 +37,7 @@ Machine-readable status: [docs/research-state.json](docs/research-state.json).
 - Component 04 has an `HIF:` header, HiFi3z/HIFI4 audio strings, and Xtensa Compiler 12.0.5 build strings. It is a separate DSP/audio image; its exact relation to head tracking is not yet proven.
 - Component 09 FSB Debug UART startup uses device/channel ID 4, path `/sss`, and 115200 baud. This does not establish the MTS UART binding.
 
-A full module-registry parse found `cc0401` with 14 commands, including `set_ht_dl`. Candidate invocations are `AT^AUDIO=cc0401,set_ht_dl,1\\r` and `AT^AUDIO=cc0401,set_ht_dl,0\\r`; the handler updates global 0x5837B8B8 and mask 0x8000 at 0x5837B380. This is static evidence only; transport and business semantics are still open. The `audio_manager` module also exposes `ancht_set_param`. A static resolver is available at `tools/resolve_audio_command.py`; it resolves command names to firmware handler pointers without sending anything to the earbud. The task-table and module-table inspectors are `tools/inspect_task_registry.py` and `tools/inspect_audio_modules.py`.
+A full module-registry parse found `cc0401` with 14 commands, including `set_ht_dl`. Candidate invocations are `AT^AUDIO=cc0401,set_ht_dl,1\\r` and `AT^AUDIO=cc0401,set_ht_dl,0\\r`; the handler updates global 0x5837B8B8 and mask 0x8000 at 0x5837B380. This is static evidence only; transport and business semantics are still open. The `audio_manager` module also exposes `ancht_set_param`. A static resolver is available at `tools/resolve_audio_command.py`; it resolves command names to firmware handler pointers without sending anything to the earbud. The task-metadata and module-table inspectors are `tools/inspect_task_registry.py` and `tools/inspect_audio_modules.py`.
 
 ## Runtime-address caution
 
@@ -57,7 +57,7 @@ Determine, with reproducible evidence:
 4. the complete IMU → AHRS → predictor → transport → phone-consumer data flow;
 5. a safe, reproducible external program that invokes the feature and receives its output, if the protocol allows it.
 
-The task registry also maps `sensors_data_task` to `0x53950`, `mts_upload_data_task` to `0xF8288`, and `mts_uart_service_task` to `0xF85C8`. Stack sizes are recorded in `docs/PROJECT_STATUS.md`.
+The task metadata and stack tables contain 48 task slots, but do not contain task entrypoint pointers. The generic create wrapper at `0x100A0248` receives the task index and entry pointer separately. Eleven direct create callsites have been mapped; the target head-tracking and MTS task entrypoints remain unresolved. See `research/2026-12-05-task-create-wrapper-correction.md`.
 
 ## Reproducibility and distribution
 

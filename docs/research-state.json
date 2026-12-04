@@ -6,43 +6,78 @@
   "device": "HUAWEI FreeBuds Pro 3",
   "firmware": {
     "sku": "BTFT0018",
-    "reported_version": "5.0.0.232",
+    "version": "HarmonyOS 5.0.0.232 (F003H003C00)",
     "archive_name": "update_accessory_fw.zip",
-    "reported_zip_sha256": "d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520",
-    "reported_component_05_payload_size": 1307384,
-    "revalidated_in_this_session": false
+    "zip_sha256": "d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520",
+    "zip_sha256_revalidated": true,
+    "component_05_size": 1307384,
+    "component_05_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "component_07_sha256": "fded9550641fbdc427458d145be31d850c9e62e013ff995ab3fdea77c26cab77",
+    "component_09_sha256": "60e924447ce68a21fc3fbc74927fe1bdd4e03eb98bd788682427d8bdb8091fe3",
+    "components_hash_matched": ["03", "04", "05", "06", "07", "09", "0A"],
+    "component_01_status": "not extracted"
   },
-  "status": "historical static-analysis findings recovered; original binary revalidation and hardware validation pending",
-  "evidence_labels": ["CONFIRMED_STATIC", "CONFIRMED_RUNTIME", "INFERRED", "UNVERIFIED", "UNKNOWN", "CONFLICT"],
-  "findings": [
-    {"id":"HT-001","claim":"sensors_data_task at component-05 payload offset 0x1D03","status":"UNVERIFIED"},
-    {"id":"HT-002","claim":"rotation_perdict_task at component-05 payload offset 0x1DF3; spelling preserved","status":"UNVERIFIED"},
-    {"id":"HT-003","claim":"LiteAIRotationPredict at component-05 payload offset 0x621B1","status":"UNVERIFIED"},
-    {"id":"HT-004","claim":"0x53B4C reportedly extrapolates four quaternion samples component-wise by linear least squares then normalizes","status":"UNVERIFIED"},
-    {"id":"HT-005","claim":"candidate attitude/AHRS/reference functions at 0x53950, 0x53F14, 0x549F8","status":"UNVERIFIED"},
-    {"id":"HT-006","claim":"coordinate/side transform candidate at 0x14EB28; address space unresolved","status":"UNVERIFIED"},
-    {"id":"IO-001","claim":"AT^TSENSOR handler and vector-read branches at reported offsets 0xF8C4C, 0xF8B68, 0xF8A64","status":"UNVERIFIED"},
-    {"id":"IO-002","claim":"component-09 FSB Debug UART reportedly index 0 at 115200 baud; MTS binding unknown","status":"UNVERIFIED"}
-  ],
-  "confirmed_runtime": [],
+  "component_05": {
+    "format": "ELF32 little-endian ARM Thumb",
+    "text_base": "0x10090000",
+    "text_size": "0x13F2F8",
+    "strings": {
+      "sensors_data_task": "0x1D03",
+      "rotation_perdict_task": "0x1DF3",
+      "mts_upload_data_task": "0x1E5D",
+      "mts_uart_service_task": "0x1E8C",
+      "mts_uart_service": "0x1EA2",
+      "LiteAIRotationPredict": "0x621B1"
+    },
+    "predictor_offset": "0x53B4C",
+    "predictor_summary": "four-sample, four-component linear least-squares extrapolation followed by normalization",
+    "predictor_quaternion_interpretation": "strongly supported by adjacent quaternion multiply/normalize/interpolation helpers",
+    "liteai_descriptor_offset": "0x93D48",
+    "liteai_name_pointer": "0x100F21B1",
+    "sensor_filter_offset": "0x53F14",
+    "at_tsensor_handler_offset": "0xF8C4C"
+  },
+  "component_07": {
+    "filesystem": "LittleFS v2.0",
+    "block_size": 4096,
+    "block_count": 190,
+    "logical_file_extraction": "pending"
+  },
+  "component_09": {
+    "fsb_debug_uart_device_id": 4,
+    "fsb_debug_uart_baud": 115200,
+    "fsb_debug_uart_path": "/sss",
+    "mts_uart_binding": "unknown"
+  },
+  "sbc_anomaly": {
+    "header_hex": "9cf111cb",
+    "frame_size_bytes": 42,
+    "valid_candidates_component_05": 227,
+    "valid_candidates_component_07": 1474,
+    "largest_contiguous_run_component_05": 103,
+    "largest_contiguous_run_component_07": 98,
+    "ffmpeg_sample_decode": "passed for both components"
+  },
+  "evidence_labels": ["CONFIRMED_STATIC", "CONFIRMED_RUNTIME_HOST", "INFERRED", "UNVERIFIED", "UNKNOWN", "CONFLICT"],
   "unknowns": [
-    "exact package table and component hashes",
-    "task creation and scheduling",
-    "sensor-to-AHRS data flow",
-    "predictor time base and horizon",
-    "address mapping for historical globals and 0x14EB28",
-    "MTS UART binding, physical pads, voltage, baud and framing",
-    "AT^TSENSOR live response and physical units",
+    "RTOS task creation and exact entry-point mapping",
+    "sensor-to-AHRS producer/consumer flow",
+    "predictor timestamp scale, horizon, clamps and fallback",
+    "address space for historical global/data addresses",
+    "MTS UART device, baud, transport and physical route",
+    "AT^TSENSOR live response, sensor units and axis mapping",
     "phone-side head-tracking control protocol",
-    "end-to-end transport of predicted rotation"
+    "logical LittleFS .sbc file reconstruction",
+    "component 01 extraction"
   ],
   "next_actions": [
-    "reacquire exact update_accessory_fw.zip and verify SHA-256",
-    "reproduce package extraction and component-05 disassembly",
-    "xref task strings and prove task creation",
-    "recover exact predictor math and call graph",
-    "trace phone-side control and transport",
-    "perform safe hardware validation only after electrical pinout is established"
+    "reconstruct component-07 LittleFS logical file tree and CTZ chains",
+    "xref candidate task labels and prove task creation",
+    "trace quaternion history producer into predictor and output consumer",
+    "decode predictor timestamp/horizon/fallback and quaternion sign handling",
+    "resolve MTS external-call veneers and UART binding",
+    "trace phone-side BLE/custom head-tracking enablement protocol",
+    "extract component 01 and verify its hash"
   ],
   "read_first": [
     "AGENTS.md",

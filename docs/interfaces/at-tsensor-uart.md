@@ -1,15 +1,13 @@
-# AT^TSENSOR and UART interface notes
+# AT commands and UART interface notes
 
-## Component-05 command handler
+## AT^TSENSOR — raw sensor read candidate
 
-The exact firmware archive was recovered and the component-05 payload SHA-256 matches the package table. The following command path is supported by the current component-05 disassembly:
+Component 05 contains the `SENSOR_CMD` group and `AT^TSENSOR` command registration.
 
-- Component-05 load base: 0x10090000.
-- SENSOR_CMD string: payload offset 0x605D0.
-- AT^TSENSOR string: payload offset 0x605DB.
-- Handler: payload offset 0xF8C4C; runtime Thumb pointer 0x10188C4D.
-- Handler parses sensor_type, oper_type, then a third integer.
-- Parser input terminator is CR; comma separates arguments.
+- command group string: payload offset 0x605D0;
+- command string: payload offset 0x605DB;
+- handler: payload offset 0xF8C4C; Thumb pointer 0x10188C4D;
+- helper 1: payload offset 0xF8B68; helper 2: payload offset 0xF8A64.
 
 Recorded read-only invocations:
 
@@ -25,32 +23,33 @@ Expected data lines:
 ^TSENSOR:2,"x,y,z"
 ~~~
 
-Both branches format three signed 32-bit integers. The helper path has no identified unit conversion; physical scale and units remain unknown.
+Both branches format three signed 32-bit integers. Their physical units, scaling and sensor-object mapping still require validation. This command reads sensor vectors; it does not by itself enable head tracking or return the predicted orientation.
 
-## Dispatch and object lookup
+## AT^HT — new head-tracking control candidate
 
-| Parameters | Helper payload offset | Runtime Thumb pointer | Object behavior |
-|---|---:|---:|---|
-| sensor_type=1, oper_type=3, arg=-1 | 0xF8B68 | 0x10188B69 | reads sensor object ID 2 |
-| sensor_type=2, oper_type=3, arg=-1 | 0xF8A64 | 0x10188A65 | obtains objects 2 and 4; formats vector from object 4 |
+Component 05 also registers an `AUDIO_AT_CMDS` group. Its `AT^HT` entry is at payload offset 0x95130 and points to handler Thumb pointer 0x101AAB6D (instruction address 0x101AAB6C).
 
-The command handler and object lookup are static firmware facts. Do not label sensor_type 1/2 as accelerometer/gyroscope without validating the sensor-object registration/constructor mapping. The command itself is read-only; do not generalize this to other AT^TSENSOR parameter combinations.
+The handler's first-pass disassembly shows:
+- non-null input validation;
+- parser/helper call at 0x101CE718;
+- branch on a 0/1 result;
+- a three-byte `[1,0,0]` state record on the value-1 path, passed to helper 0x101C03C8;
+- helper 0x101C042C on the value-0 path;
+- generic ERROR/OK response strings.
+
+**No command syntax is published as a working invocation yet.** The accepted parameter format, meaning of 0/1, state/property key, persistence, and whether it truly controls head tracking are still unresolved. Do not try guessed parameters on hardware.
 
 ## UART distinction — critical
 
-Component 09 FSB Debug UART startup is now rechecked in the local disassembly:
+Component 09 FSB Debug UART startup uses:
+- device/channel ID 4;
+- device path `/sss`;
+- baud constant 0x1C200 = 115200.
 
-- device/channel identifier: 4
-- device path: /sss
-- baud constant: 0x1C200 = 115200
-- success log string: FSB|Debug uart init succ
-
-This corrects an earlier provisional device-index-0 note.
-
-The presence of component-05 task/service strings (mts_uart_service_task, mts_uart_service, mts_upload_data_task) does **not** prove MTS uses the component-09 FSB Debug UART. MTS device index, baud, framing, physical pads, I/O voltage and live response remain UNKNOWN.
+This does not prove that the MTS UART service in component 05 uses the same device or baud. MTS device index, baud, framing, physical pads, I/O voltage and live response remain UNKNOWN.
 
 Do not connect a USB-TTL adapter until actual pads, ground, I/O voltage and tolerance are independently established.
 
 ## Probe script
 
-See tools/fbpro3_uart_probe.py. It sends only the two recorded read-only commands and parses the expected three-integer response. Its 115200 default is based on the FSB Debug UART observation only; it is not a proven MTS setting.
+See `tools/fbpro3_uart_probe.py`. It sends only the two recorded read-only AT^TSENSOR commands. It is not a probe for AT^HT and must not be used to infer that AT^HT is reachable over the same UART.

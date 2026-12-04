@@ -1,108 +1,95 @@
 #!/usr/bin/env python3
-"""Inspect the recovered component-05 RTOS task descriptor tables.
+"""Inspect component-05 task metadata, stack sizes and runtime handle tables.
 
-The task table is image-specific. The primary records are
-[name_ptr_in_copied_data, stack_size_bytes, entry_thumb_pointer].
-The name pointers refer to the initialized-data region copied from
-0x100901E0 to 0x20001000. This parser is read-only.
+The image does NOT store task entrypoint pointers in these arrays. The entry
+function is passed separately by callers to the task-create wrapper at
+payload offset 0x10248 (source address 0x100A0248).
 """
 from __future__ import annotations
-
-import argparse
-import hashlib
-import json
+import argparse, hashlib, json, struct
 from pathlib import Path
 
-BASE = 0x10090000
-DATA_SOURCE = 0x100901E0
-DATA_DESTINATION = 0x20001000
-TASK_TABLE_OFFSET = 0x31B0
-TASK_COUNT = 4
-TASK_STRIDE = 12
-AUX_TABLE_OFFSET = 0x2F88
-AUX_TASK_COUNT = 4
-AUX_TASK_STRIDE = 16
+BASE=0x10090000
+DATA_RAM_BASE=0x20001000
+DATA_RAM_SIZE=0x4470
+DATA_SOURCE_OFFSET=0x1E0
+TASK_COUNT=48
+META_OFFSET=0x2FF4
+META_STRIDE=12
+STACK_OFFSET=0x3234
+STACK_STRIDE=8
+HANDLE_OFFSET=0x318
+HANDLE_STRIDE=16
 
+def ram_name_to_payload_offset(ptr:int)->int:
+    if not DATA_RAM_BASE <= ptr < DATA_RAM_BASE+DATA_RAM_SIZE:
+        raise ValueError(f"name pointer outside copied init-data RAM: {ptr:#x}")
+    return DATA_SOURCE_OFFSET+(ptr-DATA_RAM_BASE)
 
-def read_cstring(data: bytes, offset: int) -> str:
-    if offset < 0 or offset >= len(data):
-        raise ValueError(f"string offset out of range: {offset:#x}")
-    end = data.find(b"\0", offset, min(len(data), offset + 128))
-    if end < 0:
-        raise ValueError(f"unterminated task name at {offset:#x}")
-    return data[offset:end].decode("ascii")
+def read_name(data:bytes,ptr:int):
+    if ptr==0:return None
+    off=ram_name_to_payload_offset(ptr)
+    end=data.find(b"\0",off,min(len(data),off+128))
+    if end<0:raise ValueError(f"unterminated name at {off:#x}")
+    raw=data[off:end]
+    if not raw or any(x<0x20 or x>0x7e for x in raw):raise ValueError(f"non-ASCII name at {off:#x}")
+    return raw.decode("ascii")
 
-
-def ram_name_to_payload_offset(address: int) -> int:
-    if address < DATA_DESTINATION:
-        raise ValueError(f"task name pointer is not in initialized RAM: {address:#x}")
-    return (DATA_SOURCE - BASE) + (address - DATA_DESTINATION)
-
-
-def parse_tasks(data: bytes) -> dict:
-    tasks = []
+def parse_tasks(data:bytes)->dict:
+    required=max(META_OFFSET+TASK_COUNT*META_STRIDE,STACK_OFFSET+TASK_COUNT*STACK_STRIDE,HANDLE_OFFSET+TASK_COUNT*HANDLE_STRIDE)
+    if len(data)<required:raise ValueError(f"component too short: {len(data):#x} < {required:#x}")
+    rows=[]
     for index in range(TASK_COUNT):
-        off = TASK_TABLE_OFFSET + index * TASK_STRIDE
-        name_ptr, stack_size, entry = (
-            int.from_bytes(data[off + i:off + i + 4], "little")
-            for i in (0, 4, 8)
-        )
-        name_off = ram_name_to_payload_offset(name_ptr)
-        entry_code = entry & ~1
-        tasks.append({
-            "index": index,
-            "descriptor_payload_offset": hex(off),
-            "name": read_cstring(data, name_off),
-            "name_ram_pointer": hex(name_ptr),
-            "name_payload_offset": hex(name_off),
-            "stack_size_bytes": stack_size,
-            "entry_thumb_pointer": hex(entry),
-            "entry_instruction_address": hex(entry_code),
-            "entry_payload_offset": hex(entry_code - BASE),
+        mo=META_OFFSET+index*META_STRIDE
+        name_ptr,field_a,field_b=struct.unpack_from("<III",data,mo)
+        so=STACK_OFFSET+index*STACK_STRIDE
+        stack_ptr,stack_size=struct.unpack_from("<II",data,so)
+        ho=HANDLE_OFFSET+index*HANDLE_STRIDE
+        handle_words=struct.unpack_from("<IIII",data,ho)
+        name=read_name(data,name_ptr)
+        stack_name=read_name(data,stack_ptr)
+        rows.append({
+            "index":index,
+            "metadata_payload_offset":hex(mo),
+            "name":name,
+            "name_ram_pointer":hex(name_ptr) if name_ptr else None,
+            "field_a":field_a,
+            "field_b":field_b,
+            "stack_record_payload_offset":hex(so),
+            "stack_name":stack_name,
+            "stack_name_ram_pointer":hex(stack_ptr) if stack_ptr else None,
+            "stack_size_bytes":stack_size,
+            "name_matches_stack_record":(name==stack_name) if name is not None and stack_name is not None else None,
+            "handle_record_payload_offset":hex(ho),
+            "handle_state_words":[hex(x) for x in handle_words],
+            "entrypoint_pointer":None,
+            "entrypoint_status":"not present in these tables; supplied by task-create caller",
         })
-
-    auxiliary = []
-    for index in range(AUX_TASK_COUNT):
-        off = AUX_TABLE_OFFSET + index * AUX_TASK_STRIDE
-        name_ptr = int.from_bytes(data[off:off + 4], "little")
-        values = [
-            int.from_bytes(data[off + 4 + i * 4:off + 8 + i * 4], "little")
-            for i in range(3)
-        ]
-        name_off = ram_name_to_payload_offset(name_ptr)
-        auxiliary.append({
-            "index": index,
-            "descriptor_payload_offset": hex(off),
-            "name": read_cstring(data, name_off),
-            "name_ram_pointer": hex(name_ptr),
-            "values": values,
-            "values_hex": [hex(value) for value in values],
-            "semantics": "unresolved; do not label as priority/affinity without call-site proof",
-        })
-
-    return {"tasks": tasks, "auxiliary_config": auxiliary}
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("component05", type=Path)
-    parser.add_argument("--json", type=Path)
-    args = parser.parse_args()
-    data = args.component05.read_bytes()
-    parsed = parse_tasks(data)
-    report = {
-        "component_size": len(data),
-        "component_sha256": hashlib.sha256(data).hexdigest(),
-        "task_table_payload_offset": hex(TASK_TABLE_OFFSET),
-        "task_count": len(parsed["tasks"]),
-        **parsed,
+    return {
+        "task_count":TASK_COUNT,
+        "tables":{
+            "metadata":{"payload_offset":hex(META_OFFSET),"stride":META_STRIDE,"layout":["name_ram_pointer","field_a","field_b"],"field_semantics":"unresolved"},
+            "stack_sizes":{"payload_offset":hex(STACK_OFFSET),"stride":STACK_STRIDE,"layout":["name_ram_pointer","stack_size_bytes"]},
+            "handle_state":{"payload_offset":hex(HANDLE_OFFSET),"stride":HANDLE_STRIDE,"layout":["word0","word1","word2","word3"],"semantics":"runtime handle/state; fields not fully resolved"},
+        },
+        "task_create_path":{
+            "wrapper_payload_offset":"0x10248",
+            "wrapper_source_address":"0x100A0248",
+            "arguments":["r0=task_index","r1=entry_thumb_pointer","r2=additional_argument_or_attributes"],
+            "metadata_ram_base":"0x20003E14",
+            "stack_ram_base":"0x20004054",
+            "handle_ram_base":"0x20001138",
+            "internal_create_wrapper":"0x100B5184",
+            "cmsis_task_object_create_candidate":"0x100B8664",
+            "note":"The entrypoint is supplied by callers; it is not stored in the metadata, stack-size, or handle-state arrays."
+        },
+        "tasks":rows,
     }
-    rendered = json.dumps(report, indent=2, ensure_ascii=False)
-    print(rendered)
-    if args.json:
-        args.json.write_text(rendered + "\n", encoding="utf-8")
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("component05",type=Path);ap.add_argument("--json",type=Path);a=ap.parse_args()
+    data=a.component05.read_bytes();r=parse_tasks(data);r["component_size"]=len(data);r["component_sha256"]=hashlib.sha256(data).hexdigest()
+    rendered=json.dumps(r,indent=2,ensure_ascii=False);print(rendered)
+    if a.json:a.json.write_text(rendered+"\n",encoding="utf-8")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__=="__main__":raise SystemExit(main())

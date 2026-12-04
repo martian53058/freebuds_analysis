@@ -30,6 +30,14 @@
 - [ ] Trace the MTS UART ingress to the AT command dispatcher.
 - [ ] Establish whether the HT downlink gate is part of head-pose output or only an audio routing control.
 
+
+
+## P0 — audio_manager / ANCHT command
+- [ ] Resolve the three ancht_set_param parameter meanings and exact accepted ranges.
+- [ ] Determine whether AT^AUDIO=audio_manager,ancht_set_param,p1,p2,p3 is reachable over MTS UART or another AT transport.
+- [ ] Trace the shared state setter 0x1019F764 to the ANCHT module callbacks and any task start/stop behavior.
+- [ ] Determine whether AT^HT is a simple enable/disable wrapper around the same ANCHT state.
+
 ## P1 — task creation and data flow
 - [ ] Decode the initialized-data tables containing pointers to sensors_data_task, rotation_perdict_task, mts_upload_data_task, and mts_uart_service_task.
 - [ ] Find the code consumer of those tables.

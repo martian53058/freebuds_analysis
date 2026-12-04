@@ -103,7 +103,26 @@
         "table_payload_offset": "0x95124",
         "handler_thumb_pointer": "0x101AB455",
         "dispatcher_instruction_address": "0x101AB168",
-        "syntax_candidate": "AT^AUDIO=<module>,<subcommand>,<parameters>\\r"
+        "syntax_candidate": "AT^AUDIO=<module>,<subcommand>,<parameters>\\r",
+        "modules": {
+          "audio_manager": {
+            "descriptor_payload_offset": "0x5B118",
+            "command_table": "0x10123FD8",
+            "command_count": 52,
+            "command": "ancht_set_param",
+            "command_entry_payload_offset": "0x93FF0",
+            "handler_thumb_pointer": "0x101A0BFD",
+            "handler_instruction_address": "0x101A0BFC",
+            "parameter_count": 3,
+            "parameter_checks": {
+              "p1_max": 5,
+              "p2_max": 10,
+              "p3": "narrowed to byte; parser upper bound unknown"
+            },
+            "shared_state_setter": "0x1019F764"
+          }
+        },
+        "candidate_invocation": "AT^AUDIO=audio_manager,ancht_set_param,<p1>,<p2>,<p3>\\r"
       }
     },
     "ancht": {
@@ -198,7 +217,9 @@
     "ANChT parameter structure and semantics",
     "consumer/registration of the separate set_ht_dl function table at 0x95930",
     "MTS UART ingress to the AT command dispatcher",
-    "whether HT downlink gate carries head-pose data or only audio routing"
+    "whether HT downlink gate carries head-pose data or only audio routing",
+    "semantic meaning of ancht_set_param p1/p2/p3",
+    "external AT command ingress path for AT^AUDIO"
   ],
   "read_first": [
     "AGENTS.md",

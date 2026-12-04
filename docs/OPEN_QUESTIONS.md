@@ -54,6 +54,17 @@
 - [ ] Trace the shared state setter 0x1019F764 to the ANCHT module callbacks and any task start/stop behavior.
 - [ ] Determine whether AT^HT is a simple enable/disable wrapper around the same ANCHT state.
 
+
+
+## P0 — End-to-end output and simulation
+- [ ] Trace sensors_data_task into the orientation history and rotation_perdict_task/helper boundary.
+- [ ] Trace predicted quaternion output to ANCHT/audio_fx modules and identify the buffer/IPC boundary.
+- [ ] Determine whether cc0401:set_ht_dl gates pose data or only an audio route.
+- [ ] Trace the MTS UART task to the AT^AUDIO command dispatcher and determine physical UART configuration.
+- [ ] Identify Bluetooth/GATT/custom packet output and the phone-side consumer.
+- [ ] Build a host command-dispatch harness and a synthetic sensor→quaternion simulation; distinguish model results from hardware facts.
+- [ ] Evaluate isolated ARM Thumb emulation with mocked RTOS/ROM/MMIO; do not claim full DSP/BT emulation without a working model.
+
 ## P1 — task creation and data flow
 - [ ] Decode the initialized-data tables containing pointers to sensors_data_task, rotation_perdict_task, mts_upload_data_task, and mts_uart_service_task.
 - [ ] Find the code consumer of those tables.

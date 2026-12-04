@@ -333,7 +333,28 @@
     "predictor_task_entry": "0x53B4C",
     "predictor_math_helper_candidate": "0x53D7C",
     "predictor_summary": "rotation_perdict_task entry at 0x53B4C calls helper 0x53D7C; prior attribution of least-squares math to 0x53B4C is being revalidated",
-    "predictor_quaternion_interpretation": "strongly supported by adjacent quaternion helpers; exact math/task boundary unresolved"
+    "predictor_quaternion_interpretation": "strongly supported by adjacent quaternion helpers; exact math/task boundary unresolved",
+    "mts_service": {
+      "service_loop_candidate": "0x101885C8",
+      "init_candidate": "0x1018A7E8",
+      "event_wait_veneer": "0x101CE638",
+      "upload_helper": "0x10188288",
+      "slot_stride": "0xF1",
+      "header_bytes": 32,
+      "record_type_branches": [
+        "0x2B",
+        "0x5A"
+      ],
+      "direct_audio_cmd_dispatch_call_found": false,
+      "task_entrypoint": "unresolved",
+      "physical_uart": "unknown"
+    },
+    "at_transport": {
+      "response_veneer": "0x101CECB8",
+      "component09_target": "0x8ACD5",
+      "physical_output_device": "unknown",
+      "physical_input_device": "unknown"
+    }
   },
   "component_04": {
     "header": "HIF:",
@@ -395,7 +416,10 @@
     "whether set_ht_dl gates pose data or audio route",
     "entrypoint pointers for task indices 15,37,44,47",
     "exact OS/kernel API behind 0x100B8664",
-    "whether MTS UART service task is created in this image and whether it feeds AT^AUDIO"
+    "whether MTS UART service task is created in this image and whether it feeds AT^AUDIO",
+    "MTS service physical UART device/baud/framing",
+    "AT command input transport and response output device",
+    "MTS packet field semantics and relation to head-pose output"
   ],
   "read_first": [
     "AGENTS.md",

@@ -1,59 +1,66 @@
 # Open questions and investigation plan
 
-## P0 — LittleFS resource reconstruction
-- [ ] Use a read-only LittleFS v2 parser to mount component 07 in a disposable copy.
-- [ ] Recover the logical directory tree and file sizes.
-- [ ] Reconstruct each .sbc file using metadata/CTZ block chains, not physical flash order.
-- [ ] Decode each reconstructed audio file with FFmpeg and correlate it with its path.
-- [ ] Do not write or format the firmware image.
+## P0 — AT^HT command semantics and invocation
+- [ ] Trace handler at 0x101AAB6C end-to-end.
+- [ ] Resolve parser/helper 0x101CE718 and its argument grammar.
+- [ ] Resolve state/property helpers 0x101C03C8 and 0x101C042C.
+- [ ] Determine whether parameter 0/1 means query, disable, enable, or a different mode.
+- [ ] Identify state/property key and whether it is persistent or session-only.
+- [ ] Trace side effects into task creation, predictor state, audio/DSP module state, or BLE output.
+- [ ] Establish the exact external command bytes and required connection/session state only after handler semantics are proven.
+- [ ] Determine whether the command is exposed through MTS UART, a Bluetooth AT tunnel, or an internal diagnostic channel.
 
 ## P1 — task creation and data flow
-- [ ] Find all xrefs to sensors_data_task and rotation_perdict_task.
-- [ ] Trace task registration/creation: entry function pointer, stack, priority, period, parameters.
-- [ ] Determine whether names are active task names or unused strings.
-- [ ] Identify sensor producers, buffers, synchronization, timestamps and units.
-- [ ] Trace sensor producer → AHRS → four-sample history → predictor → transport consumer.
+- [ ] Decode the initialized-data tables containing pointers to sensors_data_task, rotation_perdict_task, mts_upload_data_task, and mts_uart_service_task.
+- [ ] Find the code consumer of those tables.
+- [ ] Trace task registration/creation: entry function pointer, stack size, priority, scheduling, parameters.
+- [ ] Determine whether task names map to the predictor and sensor producer functions.
+- [ ] Trace sensor producer → filter/AHRS → four-sample quaternion history → predictor → transport consumer.
 
-## P2 — quaternion predictor
-- [ ] Reconstruct exact math at payload offset 0x53B4C.
+## P2 — predictor correctness
 - [ ] Determine timestamp units, sample spacing and prediction horizon.
 - [ ] Check quaternion sign continuity (q and -q).
 - [ ] Recover clamps, invalid-history fallback and near-zero norm behavior.
-- [ ] Trace predicted quaternion to Bluetooth/reporting output.
-- [ ] Test recovered algorithm on synthetic quaternion sequences.
+- [ ] Trace predicted quaternion to Bluetooth/DSP/phone reporting.
+- [ ] Build dynamic predictor tests from the exact recovered math.
 
-## P3 — coordinate frames and AHRS
-- [ ] Resolve address space of 0x14EB28.
-- [ ] Identify left/right transforms and axis/sign conventions.
-- [ ] Recover gyro/accelerometer scales, calibration, bias and filtering.
-- [ ] Resolve memory map for historical data addresses.
-- [ ] Resolve exact semantics/callers of 0x549F8.
+## P3 — transport and phone-side control
+- [ ] Identify the Bluetooth service/characteristic or custom message path carrying head-tracking control.
+- [ ] Identify the output packet carrying orientation.
+- [ ] Recover framing, units, coordinate frame, timestamp/sequence fields and update frequency.
+- [ ] Identify phone-side enablement/capability negotiation and data consumer.
+- [ ] Determine whether phone-side control differs from AT^HT.
 
-## P4 — MTS UART and AT^TSENSOR
-- [ ] Locate MTS service task creation and UART driver open/configuration.
-- [ ] Determine whether MTS shares component-09 FSB Debug UART (device 4, 115200, /sss).
-- [ ] Trace MTS upload-task producers/consumers and packet framing.
-- [ ] Reconfirm AT^TSENSOR helper object mapping.
+## P4 — simulation
+- [ ] Simulate the recovered predictor independently with synthetic quaternion histories.
+- [ ] Recover sensor scaling and coordinate transforms before simulating AHRS.
+- [ ] Simulate transport only after packet framing is known.
+- [ ] Explicitly separate host model validation from firmware/hardware validation.
+
+## P5 — UART and hardware
+- [ ] Determine whether MTS service uses component-09 FSB Debug UART (device 4, 115200, /sss).
+- [ ] Recover MTS driver open/configuration and framing.
 - [ ] Identify physical pads, ground, I/O voltage and tolerance from reliable board evidence and measurement.
-- [ ] Only then test read-only commands and log raw TX/RX bytes.
-- [ ] Establish integer scaling and axis mapping with controlled orientations.
+- [ ] Only then test read-only AT^TSENSOR commands and log raw TX/RX.
+- [ ] Do not flash firmware or issue undocumented write commands.
 
-## P5 — phone-side control
-- [ ] Identify Bluetooth service/characteristic or custom message path for head-tracking control.
-- [ ] Trace command registration, parser, dispatch, feature flags and acknowledgements.
-- [ ] Determine whether enablement is persistent, session-based, capability negotiation, or multi-message state.
-- [ ] Correlate phone UI with earbud state using authorized captures.
-- [ ] Keep app-side observations separate from firmware facts.
+## P6 — DSP component 04
+- [ ] Obtain a compatible Xtensa/HiFi disassembler or vendor ISA configuration.
+- [ ] Parse HIF header and image segments.
+- [ ] Identify IPC message IDs, registered handlers, and whether any carry orientation/head-tracking state.
+- [ ] Keep audio DSP findings separate until a direct call/data link to head tracking is demonstrated.
 
-## P6 — package completeness
-- [ ] Extract and identify component 01; compare its hash with the package table.
-- [ ] Confirm whether package signatures/metadata contain additional load addresses or component dependencies.
+## P7 — package completeness
+- [x] Extract component 01 and verify its hash against the package table.
+- [x] Extract components 03/04/05/06/07/09/0A and verify hashes.
+- [ ] Verify any special component-8 descriptor and package dependency semantics.
 
 ## Risks
 - Firmware revisions can move offsets.
 - Thumb pointers may have bit 0 set.
 - Strings can be unused.
-- Quaternion component extrapolation may be sign-discontinuous or numerically unstable.
+- Copy-table-derived addresses are not live PC observations.
+- Command names do not prove command semantics.
 - Debug UART settings do not prove MTS route.
 - Electrical misidentification can damage the earbud or adapter.
 - LittleFS physical block order is not logical file order.

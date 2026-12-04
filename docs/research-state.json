@@ -300,7 +300,11 @@
     "meaning of three auxiliary task configuration fields",
     "whether task entry functions execute from source addresses or copied aliases",
     "runtime service/transport that invokes the cc0401 set_ht_dl command",
-    "whether cc0401 set_ht_dl bit gates pose-data output or another audio route"
+    "whether cc0401 set_ht_dl bit gates pose-data output or another audio route",
+    "sensor-to-phone pose output packet and consumer",
+    "MTS task to AT^AUDIO dispatcher call path",
+    "physical MTS UART device, baud, pads and voltage",
+    "whether set_ht_dl gates pose data or audio route"
   ],
   "read_first": [
     "AGENTS.md",
@@ -312,5 +316,11 @@
   "next_actions": [
     "trace task descriptor consumer and MTS UART service task entrypoint",
     "trace ancht_set_param and set_ht_dl callback targets and callers"
-  ]
+  ],
+  "simulation": {
+    "command_resolution": "host-side static registry resolution available",
+    "algorithm_simulation": "possible; exact predictor math/task boundary pending",
+    "isolated_arm_emulation": "potentially feasible with RTOS/ROM/MMIO stubs",
+    "full_firmware_dsp_bluetooth": "not established"
+  }
 }

@@ -179,3 +179,15 @@ A string is not proof of execution. A command table entry is not proof of its se
 | SIM-002 | JSON simulator accepts four timestamped four-component samples and returns normalized output | CONFIRMED_RUNTIME_HOST | synthetic input only; no hardware data |
 | SIM-003 | Dynamic tests cover identity, small constant-axis rotation, model-only label and degenerate timestamps | CONFIRMED_RUNTIME_HOST | does not validate AHRS or transport |
 | SIM-004 | Full end-to-end head tracking can be simulated on PC | UNKNOWN | sensor scaling, coordinate frames, state transitions and output packet not recovered |
+
+
+## MTS and AT transport boundary
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| IO-009 | MTS service-loop candidate at 0x101885C8 initializes via 0x1018A7E8 and waits via 0x101CE638 | CONFIRMED_STATIC | task entrypoint/creation not proven |
+| IO-010 | MTS helper 0x10188288 is called from the 0x101885C8 service loop | CONFIRMED_STATIC | not proven as separate task entry |
+| IO-011 | MTS upload path uses 0xF1 slot stride and 32-byte header; branches include 0x2B and 0x5A | CONFIRMED_STATIC | field semantics and complete framing unresolved |
+| IO-012 | MTS service loop directly calls AudioCmdProcess 0x101AB168 | NOT FOUND | indirect/shared parser path still possible |
+| IO-013 | AT^HT response veneer 0x101CECB8 targets component09 address 0x8ACD5 | CONFIRMED_STATIC | physical device/transport unknown |
+| IO-014 | MTS UART, FSB Debug UART and AT command channel are the same interface | UNKNOWN | no binding evidence |

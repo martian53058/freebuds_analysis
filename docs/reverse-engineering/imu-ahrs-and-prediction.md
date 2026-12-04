@@ -1,6 +1,6 @@
 # IMU, AHRS and rotation prediction
 
-**Status:** historical reconstruction. All offsets and semantic labels require binary revalidation.
+**Status:** static component-05 disassembly has been revalidated against the exact extracted component payload. The full runtime data path is not yet established.
 
 ## Working pipeline hypothesis
 
@@ -14,47 +14,42 @@ calibration / bias / axis-side transform
 accelerometer + gyroscope preprocessing
         |
         v
-AHRS attitude update and quaternion integration
+sensor filtering / attitude update / AHRS
         |
         v
-timestamped attitude history
+timestamped four-component attitude history
         |
         v
-rotation prediction (reported four-sample least squares)
+four-sample least-squares rotation prediction
         |
         v
 transport/reporting to phone spatial-audio stack
 ~~~
 
-This is a hypothesis to guide call-graph work, not a proven end-to-end architecture. The first and last edges remain open.
+The middle predictor arithmetic is statically identified. The complete first and last edges remain open until task creation, buffer ownership and transport consumers are traced.
 
-## Reported AHRS operations
-Historical notes describe sensor coordinate/left-right transformation, gyro bias handling, accelerometer normalization, gravity-direction feedback, quaternion integration and normalization.
+## Confirmed static leads
 
-Candidate offsets:
-- 0x53950: attitude update.
-- 0x53F14: AHRS fusion.
-- 0x549F8: reference attitude/static/relocalization.
-- 0x14EB28: coordinate/side transform candidate; address space unresolved.
+- Component 05 is ARM ELF32 little-endian Thumb code.
+- Candidate task strings include sensors_data_task and rotation_perdict_task; strings alone do not prove the corresponding tasks are created or scheduled.
+- Predictor routine at payload offset 0x53B4C reads four historical samples, processes four values per sample, performs component-wise linear least-squares extrapolation, and normalizes the result.
+- Quaternion interpretation is strongly supported by nearby quaternion multiply, normalization and interpolation helpers around 0x5435C–0x5472C.
+- Routine at 0x53F14 contains multi-sample history and threshold/filter logic. Its physical input units remain unknown.
+- LiteAIRotationPredict is a descriptor/name at 0x621B1; descriptor callbacks are documented in liteai-module.md. The name does not prove neural-network inference.
 
-Do not label the algorithm Madgwick, Mahony, EKF, or another named filter unless the recovered equations establish it.
+## Predictor questions
 
-## Quaternion predictor
-Historical summary for payload offset 0x53B4C:
-- four historical quaternion samples;
-- component-wise linear least-squares extrapolation;
-- normalization of output quaternion.
-
-Questions:
-1. Are samples uniformly spaced?
+1. Are the four samples uniformly spaced?
 2. Does fitting use timestamps or sample indices?
-3. Is sign continuity enforced before fitting?
-4. Is horizon fixed, adaptive, or consumer-supplied?
+3. Is quaternion sign continuity enforced before fitting?
+4. Is the horizon fixed, adaptive or consumer-supplied?
 5. What happens with incomplete/stale history?
-6. Is near-zero norm handled?
+6. Is near-zero norm handled safely?
 7. Are angular velocity or prediction magnitude clamped?
+8. Which function consumes the predicted orientation?
 
-## Test vectors after exact algorithm recovery
+## Dynamic test vectors after exact behavior is recovered
+
 - constant identity orientation;
 - constant angular velocity around each principal axis;
 - combined-axis rotation;
@@ -64,4 +59,8 @@ Questions:
 - near-zero norm and invalid floats;
 - zero, nominal and maximum prediction horizon.
 
-A plausible implementation is not proof of matching firmware behavior. Compare against recovered instructions with justified floating-point tolerances.
+A plausible reimplementation is not proof of matching firmware behavior. Compare against recovered instructions with justified floating-point tolerances and explicitly test boundary conditions.
+
+## Current next step
+
+Trace task creation and buffer ownership before attempting to rewrite the predictor. The root uncertainty is no longer the existence of the predictor arithmetic; it is how the RTOS tasks feed and consume it.

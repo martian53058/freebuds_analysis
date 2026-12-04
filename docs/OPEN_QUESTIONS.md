@@ -23,8 +23,8 @@
 
 
 ## P0 — AT^AUDIO and set_ht_dl dispatch
-- [ ] Find the registration/consumer of the separate function table at payload offset 0x95930.
-- [ ] Determine which module/service owns the set_ht_dl function table.
+- [x] Resolve set_ht_dl registration: module cc0401, descriptor 0x5BFA8, table 0x10125904, count 14.
+- [ ] Determine which runtime service invokes the registered cc0401 command and how AT^AUDIO reaches it.
 - [ ] Do not assume set_ht_dl is callable through the cc0401_aha AT^AUDIO module: its currently recovered module table exposes only filter_dump.
 - [ ] Confirm exact AT^AUDIO parameter grammar from dispatcher and command parser.
 - [ ] Trace the MTS UART ingress to the AT command dispatcher.

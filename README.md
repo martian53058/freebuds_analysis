@@ -57,6 +57,8 @@ Determine, with reproducible evidence:
 4. the complete IMU → AHRS → predictor → transport → phone-consumer data flow;
 5. a safe, reproducible external program that invokes the feature and receives its output, if the protocol allows it.
 
+The task registry also maps `sensors_data_task` to `0x53950`, `mts_upload_data_task` to `0xF8288`, and `mts_uart_service_task` to `0xF85C8`. Stack sizes are recorded in `docs/PROJECT_STATUS.md`.
+
 ## Reproducibility and distribution
 
 The original vendor archive and extracted proprietary payloads remain local and are not committed here. This repository contains derived notes, offsets, tools, and tests only. Do not upload firmware binaries, signing material, device secrets, or personal data without authorization.

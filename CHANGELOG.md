@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — cc0401 set_ht_dl module registration
+- Parsed all 19 component-05 AT^AUDIO module descriptors.
+- Identified cc0401 (not cc0401_aha) as the module with 14 commands including set_ht_dl.
+- Confirmed set_ht_dl handler 0x101BBE84 accepts 0/1, stores a global flag and updates the masked register bit.
+- Added inspect_audio_modules.py and a real-firmware integration test; the test passed against the verified component-05 payload.
+- Recorded candidate AT^AUDIO=cc0401,set_ht_dl,0/1 syntax; hardware ingress and downstream effect remain unverified.
+
 ## 2026-12-04 — audio_manager / ancht_set_param command candidate
 - Found the audio_manager module descriptor and its 52-entry command table.
 - Confirmed ancht_set_param is registered with handler 0x101A0BFC; it parses three numeric fields and calls shared ANCHT state setter 0x1019F764.

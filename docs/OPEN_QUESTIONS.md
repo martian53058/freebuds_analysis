@@ -32,6 +32,12 @@
 
 
 
+## P0 — cc0401 set_ht_dl invocation and effect
+- [ ] Confirm AT^AUDIO=cc0401,set_ht_dl,0/1 parameter polarity from downstream state and register semantics.
+- [ ] Trace who registers/consumes the cc0401 module and how AT^AUDIO reaches it.
+- [ ] Determine whether register 0x5837B380 bit 15 gates head-pose downlink, audio routing, or another codec function.
+- [ ] Prove whether set_ht_dl is necessary/sufficient for head-tracking output.
+
 ## P0 — audio_manager / ANCHT command
 - [ ] Resolve the three ancht_set_param parameter meanings and exact accepted ranges.
 - [ ] Determine whether AT^AUDIO=audio_manager,ancht_set_param,p1,p2,p3 is reachable over MTS UART or another AT transport.

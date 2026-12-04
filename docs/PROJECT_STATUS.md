@@ -171,3 +171,14 @@ Simulation is feasible in layers: command/table resolution and host-side parser 
 ## Handoff
 
 Read `docs/EVIDENCE_LEDGER.md`, `docs/OPEN_QUESTIONS.md`, and `research/2026-12-04-headtracking-command-candidate.md` first.
+
+
+## AT^HT state path and command candidates (2026-12-05)
+
+The top-level command table at payload offset 0x95124 registers `AT^AUDIO` (handler 0x101AB454) and `AT^HT` (handler 0x101AAB6C). `AT^AUDIO` enters `AudioCmdProcess` at 0x101AB168, which splits on CR and comma, matches a module and subcommand, then calls the registered handler. Candidate syntax: `AT^AUDIO=<module>,<subcommand>,<parameters>\\r`.
+
+The `AT^HT` handler parses 0/1. Value 1 packs command code [1,0,0] and calls wrapper 0x101C03C8, which passes packed value 1 to state function 0x1019F764. Value 0 calls a separate reset/disable wrapper 0x101C042C. Candidate commands are `AT^HT=1\\r` and `AT^HT=0\\r`; semantics/persistence are not yet hardware verified.
+
+The `audio_manager,ancht_set_param` handler packs three parsed bytes into a 24-bit scalar and calls the same state function 0x1019F764. The `cc0401,set_ht_dl` handler independently toggles global 0x5837B8B8 and mask 0x8000 at register 0x5837B380. These are separate control paths; the relationship between the high-level ANCHT state and the low-level HT downlink bit is not yet proven.
+
+AT^HT responses are sent through external veneer 0x101CECB8 (target 0x8ACD5). The physical ingress/egress transport is still unresolved. No evidence yet proves that the MTS UART service task is the AT command ingress; its loop appears to process MTS event/upload work and has no direct call to AudioCmdProcess in the current static call graph.

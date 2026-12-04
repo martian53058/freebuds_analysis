@@ -79,3 +79,15 @@ OK
 ## Promotion criteria
 
 A string is not proof of execution. A command table entry is not proof of its semantics. A handler is not proof of a physical transport. A copy-table-derived address is not a live PC observation. Host decoding is not hardware validation.
+
+
+## ANCHT / HT downlink candidate
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| HT-010 | Component 05 contains strings audio_fx_ancht_cs, audio_fx_ancht_scene_rec and audio_fx_ancht_hal | CONFIRMED_STATIC | string offsets 0x6554F, 0x65536, 0x65C8F |
+| HT-011 | Tables reference these strings at 0x5B360, 0x5B384, 0x5BF70 with callback-like words | CONFIRMED_STATIC | callback semantics not yet decoded |
+| HT-012 | Function table contains ancht_set_param at 0x93FF0 with handler-like pointer 0x101A0BFD | CONFIRMED_STATIC | direct relation to AT^HT unproven |
+| HT-013 | Function table contains set_ht_dl at 0x959A0 with handler-like pointer 0x101BBE85 | CONFIRMED_STATIC | name suggests HT downlink/configuration; not proven Bluetooth output |
+| HT-014 | AT^HT directly invokes ANCHT or set_ht_dl | UNKNOWN | no direct call edge yet |
+| HT-015 | set_ht_dl emits phone-facing orientation packets | UNKNOWN | DSP/BT/phone transport not traced |

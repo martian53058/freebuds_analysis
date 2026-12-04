@@ -91,3 +91,16 @@ A string is not proof of execution. A command table entry is not proof of its se
 | HT-013 | Function table contains set_ht_dl at 0x959A0 with handler-like pointer 0x101BBE85 | CONFIRMED_STATIC | name suggests HT downlink/configuration; not proven Bluetooth output |
 | HT-014 | AT^HT directly invokes ANCHT or set_ht_dl | UNKNOWN | no direct call edge yet |
 | HT-015 | set_ht_dl emits phone-facing orientation packets | UNKNOWN | DSP/BT/phone transport not traced |
+
+
+## AT^AUDIO dispatcher and HT downlink
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| CMD-009 | AT^AUDIO command entry at payload offset 0x95124 points to handler 0x101AB455 | CONFIRMED_STATIC | handler tail-branches to 0x101AB168 |
+| CMD-010 | Generic dispatcher splits line on CR and fields on comma, matches module and subcommand, then calls handler pointer | CONFIRMED_STATIC | escaping and exact command grammar still need validation |
+| CMD-011 | Candidate syntax is AT^AUDIO=<module>,<subcommand>,<parameters>\r | INFERRED | parser passes a module token and subcommand token; no hardware test |
+| CMD-012 | cc0401_aha module descriptor points to table 0x10128FF0 with count 1; table exposes filter_dump | CONFIRMED_STATIC | does not expose set_ht_dl in this table |
+| HT-016 | Separate table at 0x95930 contains set_ht_dl with handler Thumb pointer 0x101BBE85 | CONFIRMED_STATIC | table consumer/registration unresolved |
+| HT-017 | set_ht_dl accepts 0/1, stores value at 0x5837B8B8 and updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | logical polarity and relationship to pose output unresolved |
+| HT-018 | set_ht_dl is reachable through AT^AUDIO=cc0401_aha,set_ht_dl,... | UNKNOWN / NOT SUPPORTED BY CURRENT MODULE TABLE | cc0401_aha descriptor currently exposes only filter_dump |

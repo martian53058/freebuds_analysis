@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — AT^AUDIO dispatcher and HT downlink table
+- Recovered the generic AT^AUDIO dispatcher: CR line split, comma field split, module/subcommand lookup and function-pointer dispatch.
+- Confirmed the cc0401_aha AT^AUDIO module currently exposes only filter_dump; did not claim set_ht_dl is externally callable through that module.
+- Recovered the separate set_ht_dl handler: 0/1 input, global flag at 0x5837B8B8, and active-low bit update at 0x5837B380.
+- Updated status, evidence ledger, open questions and research state.
+
 ## 2026-12-04 — ANCHT module and HT downlink candidates
 - Recorded ANCHT audio-feature strings and registration-table entries.
 - Found ancht_set_param and set_ht_dl function-table names with handler-like pointers; exact semantics and transport remain unresolved.

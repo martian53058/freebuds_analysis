@@ -1,3 +1,8 @@
+## 2026-12-05 — PC predictor simulation harness
+- Added a JSON-driven host simulator for the recovered four-sample, four-component predictor model.
+- Added dynamic tests for identity, small constant-axis rotation, model-only labeling and degenerate timestamps.
+- Explicitly documented that AHRS, sensor calibration, DSP, Bluetooth transport and phone output are not simulated.
+
 
 
 ## 2026-12-05 — Task registry correction and task-create wrapper

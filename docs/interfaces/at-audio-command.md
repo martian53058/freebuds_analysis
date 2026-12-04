@@ -34,14 +34,25 @@ No command has been sent to the physical earbud. The MTS UART ingress and other 
 
 The cc0401 and cc0401_aha modules are distinct. The latter exposes only filter_dump in the recovered module registry.
 
-## Candidate 1: HT downlink gate
+## Candidate 1: HT downlink gate (registered under cc0401)
+
+The full module registry confirms that `cc0401` is a registered module with 14 commands and its table contains `set_ht_dl`. The separate `cc0401_aha` module exposes only `filter_dump`; do not confuse the two.
+
+Candidate invocation:
+
+~~~text
+AT^AUDIO=cc0401,set_ht_dl,1\\r
+AT^AUDIO=cc0401,set_ht_dl,0\\r
+~~~
+
+
 
 The `cc0401` command table contains:
 - `set_ht_dl` at command entry payload offset 0x959A0;
 - handler Thumb pointer 0x101BBE85;
 - handler instruction address 0x101BBE84.
 
-The handler accepts 0/1, stores the input to global address 0x5837B8B8, and calls a bitfield helper to update mask 0x8000 at register address 0x5837B380 (computed from base parameter 0x2380 plus literal offset 0x58379000). Input 1 clears the bit; input 0 sets it. The function name strongly suggests an HT downlink control, but whether this is the pose-data path, an audio routing gate, or a DSP control is not yet proven.
+The handler accepts 0/1, stores the input to global address 0x5837B8B8, and calls a bitfield helper to update mask 0x8000 at register address 0x5837B380 (computed from base parameter 0x2380 plus literal offset 0x58379000). Input 1 clears the bit; input 0 sets it. The function name strongly suggests an HT downlink control. Its registration under cc0401 is confirmed; whether the bit gates pose-data transport, an audio routing gate, or a DSP control is not yet proven.
 
 Candidate invocations:
 
@@ -50,7 +61,7 @@ AT^AUDIO=cc0401,set_ht_dl,1\r
 AT^AUDIO=cc0401,set_ht_dl,0\r
 ~~~
 
-These are statically derived, not hardware-verified. Do not assume the input polarity maps to user-visible enable/disable until the downstream register semantics are understood.
+These are statically derived from the registered module table and handler, not hardware-verified. Input 1 sets the global flag and clears the register bit; input 0 clears the global flag and sets the bit. Do not assume the user-visible effect until downstream semantics are understood.
 
 ## Candidate 2: ANCHT parameter setter
 

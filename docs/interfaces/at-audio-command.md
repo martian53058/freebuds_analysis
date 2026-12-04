@@ -1,0 +1,83 @@
+# AT^AUDIO and head-tracking command candidates
+
+## Dispatcher
+
+Component 05 registers `AT^AUDIO` under `AUDIO_AT_CMDS`:
+- command-table entry payload offset: 0x95124;
+- command string pointer: 0x100F3A04;
+- handler Thumb pointer: 0x101AB455;
+- dispatcher instruction address: 0x101AB168.
+
+The dispatcher copies the input, splits on CR (delimiter byte 0x0D), then splits comma-separated fields. It matches a module name in the runtime module registry, matches a subcommand in that module's command table, and invokes the handler pointer.
+
+Static-analysis-derived command shape:
+
+~~~text
+AT^AUDIO=<module>,<subcommand>,<parameters>\r
+~~~
+
+No command has been sent to the physical earbud. The MTS UART ingress and other possible AT tunnels remain unverified.
+
+## Confirmed module registrations
+
+| Module | Descriptor offset | Command table | Count | Relevant commands |
+|---|---:|---:|---:|---|
+| audio_manager | 0x5B118 | 0x10123FD8 | 52 | ancht_set_param, anc_start, anc_stop |
+| audio_hal | 0x5B12C | 0x101242D8 | 7 | volume and EQ controls |
+| hifi_misc | 0x5B140 | 0x10125020 | 6 | status, power, I2S delay |
+| audio_drv | 0x5B9F8 | 0x10125728 | 5 | power, GPIO, codec |
+| audio_fx_ancht_cs | 0x5B360 | 0x10125510 | 5 | anc_cs_msg_ctrl, set_algo_sw_mask, set_ahd |
+| audio_fx_ancht_scene_rec | 0x5B384 | 0x1012554C | 1 | get_info |
+| audio_fx_ancht_hal | 0x5BF70 | 0x10125798 | 11 | set_anc_param, get_anc_param, pipe/filter controls |
+| cc0401 | 0x5BFA8 | 0x10125904 | 14 | read/write, route gain, set_ht_dl |
+| cc0401_aha | 0x5BFC4 | 0x10128FF0 | 1 | filter_dump |
+
+The cc0401 and cc0401_aha modules are distinct. The latter exposes only filter_dump in the recovered module registry.
+
+## Candidate 1: HT downlink gate
+
+The `cc0401` command table contains:
+- `set_ht_dl` at command entry payload offset 0x959A0;
+- handler Thumb pointer 0x101BBE85;
+- handler instruction address 0x101BBE84.
+
+The handler accepts 0/1, stores the input to global address 0x5837B8B8, and calls a bitfield helper to update mask 0x8000 at register address 0x5837B380 (computed from base parameter 0x2380 plus literal offset 0x58379000). Input 1 clears the bit; input 0 sets it. The function name strongly suggests an HT downlink control, but whether this is the pose-data path, an audio routing gate, or a DSP control is not yet proven.
+
+Candidate invocations:
+
+~~~text
+AT^AUDIO=cc0401,set_ht_dl,1\r
+AT^AUDIO=cc0401,set_ht_dl,0\r
+~~~
+
+These are statically derived, not hardware-verified. Do not assume the input polarity maps to user-visible enable/disable until the downstream register semantics are understood.
+
+## Candidate 2: ANCHT parameter setter
+
+The `audio_manager` module table contains:
+- `ancht_set_param` at payload offset 0x93FF0;
+- handler Thumb pointer 0x101A0BFD;
+- instruction address 0x101A0BFC.
+
+The handler splits and parses three comma-separated numbers. It checks p1 <= 5 and p2 <= 10, narrows p3 to a byte, and passes the resulting three-byte record to shared state setter 0x1019F764.
+
+Candidate invocation:
+
+~~~text
+AT^AUDIO=audio_manager,ancht_set_param,<p1>,<p2>,<p3>\r
+~~~
+
+The meanings of p1/p2/p3 and the external ingress path are unresolved.
+
+## Candidate 3: AT^HT
+
+The `AUDIO_AT_CMDS` table also registers `AT^HT` to handler 0x101AAB6C. It parses a 0/1 value and reaches the same shared state setter through wrappers 0x101C03C8 / 0x101C042C. It may be a higher-level ANCHT feature switch, but exact 0/1 semantics and persistence remain unresolved.
+
+## Distinctions
+
+- `AT^TSENSOR` reads raw sensor vectors; it does not prove head tracking is active.
+- `AT^HT` appears to modify high-level ANCHT state.
+- `AT^AUDIO=audio_manager,ancht_set_param,...` configures a three-byte ANCHT parameter record.
+- `AT^AUDIO=cc0401,set_ht_dl,...` reaches a low-level HT downlink gate in the CC0401 module.
+- None of these commands has been validated over a physical UART or Bluetooth transport.
+- The final phone-facing quaternion output packet and consumer remain unidentified.

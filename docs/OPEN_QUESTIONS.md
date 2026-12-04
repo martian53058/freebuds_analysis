@@ -122,3 +122,14 @@
 - Debug UART settings do not prove MTS route.
 - Electrical misidentification can damage the earbud or adapter.
 - LittleFS physical block order is not logical file order.
+
+
+## P0 — external AT command transport and HT state
+- [x] Confirm AT^AUDIO and AT^HT top-level command registrations and handlers.
+- [x] Confirm AT^AUDIO CR/comma dispatcher behavior and module/subcommand resolution.
+- [x] Confirm AT^HT 0/1 branch and packed state operation path.
+- [ ] Identify which external task/interface receives AT command bytes.
+- [ ] Identify the physical transport/device behind response veneer 0x101CECB8 → 0x8ACD5.
+- [ ] Prove whether the MTS UART service task is connected to the AT command parser.
+- [ ] Trace state operation 1 through callbacks into ANCHT modules and predictor activation.
+- [ ] Establish whether set_ht_dl is necessary/sufficient for pose-data output.

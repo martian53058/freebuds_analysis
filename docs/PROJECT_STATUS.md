@@ -4,65 +4,122 @@ Last updated: 2026-12-04
 
 ## Executive summary
 
-The exact historical source archive has now been recovered locally and re-hashed. The archive SHA-256 matches the value already recorded in the repository. Components 03/04/05 were re-extracted from the Huawei block-compressed format; components 06/07/09/0A were re-extracted from the raw component area. All seven extracted component payloads match the SHA-256 values in the package component table.
+The exact FreeBuds Pro 3 BTFT0018 firmware archive has been recovered and re-hashed. All eight standard component records (01, 03, 04, 05, 06, 07, 09, 0A) are extracted locally and each payload SHA-256 matches its package-table digest.
 
-The component-05 static-analysis findings can now be checked against a reproducible local ELF/disassembly. Component 07 is identified by the system `file` utility as LittleFS v2.0 (4096-byte blocks, 190 blocks). The previously puzzling repeated `9C F1 11 CB` records are SBC audio frames, not encrypted strings or model weights; CRC-validated contiguous runs from components 05 and 07 decode successfully with FFmpeg.
+Component 07's LittleFS v2.0 root directory has been reconstructed read-only. Seventeen named SBC prompt resources were extracted, re-extracted with matching SHA-256 values, and dynamically decoded with FFmpeg (17/17).
 
-**Still unproven:** exact RTOS task-entry mapping, end-to-end head-tracking data flow, phone-side control protocol, MTS UART device binding, physical UART pads/voltage, and live hardware response.
+The highest-value new lead is an `AT^HT` command registered under `AUDIO_AT_CMDS`. Its table entry references handler Thumb pointer `0x101AAB6D` (code at `0x101AAB6C`). The handler accepts a non-null parameter, calls a parser/helper, branches on a value of 0/1, and interacts with a state/property helper. Its exact semantic meaning and whether it is the public head-tracking enable switch remain **unconfirmed**.
+
+**Final goal:** establish the external command/API, runtime preconditions, simulation feasibility, and the complete data path from IMU through AHRS/quaternion prediction and transport to the phone-side consumer.
 
 ## Target identity and verified hashes
 
 | Field | Value | Status |
 |---|---|---|
-| Device | HUAWEI FreeBuds Pro 3 | project target |
+| Device | HUAWEI FreeBuds Pro 3 | package target |
 | Firmware SKU | BTFT0018 | package metadata |
 | Version | HarmonyOS 5.0.0.232 (F003H003C00) | version.txt |
-| ZIP SHA-256 | `d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520` | re-hashed; matches historical value |
-| Component 05 size | 1,307,384 bytes | extracted |
-| Component 05 SHA-256 | `7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9` | package-table match |
-| Component 07 SHA-256 | `fded9550641fbdc427458d145be31d850c9e62e013ff995ab3fdea77c26cab77` | package-table match |
-| Component 09 SHA-256 | `60e924447ce68a21fc3fbc74927fe1bdd4e03eb98bd788682427d8bdb8091fe3` | package-table match |
+| ZIP SHA-256 | `d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520` | re-hashed |
+| updatepkg.bin SHA-256 | `4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77` | re-hashed |
 
-Components 03, 04, 05, 06, 07, 09, and 0A are extracted and package-table hash-matched. Component 01 has not yet been extracted/reviewed.
+All eight component hashes match the package table:
 
-## Confirmed static findings
+| ID | Size | SHA-256 |
+|---:|---:|---|
+| 01 | 65,624 | `946a199607cf670b3aa872931cbc55c81e6b3f50520dae0b8d919e51d1144d51` |
+| 03 | 916,288 | `3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7` |
+| 04 | 1,266,272 | `e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6` |
+| 05 | 1,307,384 | `7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9` |
+| 06 | 353,175 | `076ac121e22c5911bc213c9d80e81371d40cffd45705165eae6c67e470eb27af` |
+| 07 | 778,240 | `fded9550641fbdc427458d145be31d850c9e62e013ff995ab3fdea77c26cab77` |
+| 09 | 56,552 | `60e924447ce68a21fc3fbc74927fe1bdd4e03eb98bd788682427d8bdb8091fe3` |
+| 0A | 252,800 | `f27e321dd3f8348d50f15ba78e350bb4e17434dd9da02457dbfa7fe11f4f6bbc` |
 
-1. Component 05 is an ARM ELF32 little-endian image, Thumb code, with `.text` mapped at `0x10090000`; executable payload size is `0x13F2F8`.
-2. Strings: `sensors_data_task` at payload offset `0x1D03`; `rotation_perdict_task` at `0x1DF3`; `mts_upload_data_task` at `0x1E5D`; `mts_uart_service_task` at `0x1E8C`; `mts_uart_service` at `0x1EA2`; `LiteAIRotationPredict` at `0x621B1`.
-3. The routine at payload offset `0x53B4C` reads four historical four-component samples, performs component-wise linear least-squares extrapolation, and normalizes the output. Quaternion interpretation is strongly supported by the surrounding quaternion math, but sample timebase and horizon remain unresolved.
-4. Component 05 contains quaternion multiplication, norm/normalization and interpolation helpers near payload offsets `0x5435C`–`0x5472C`.
-5. The `AT^TSENSOR` registration/handler and the two recorded read-only command branches are present. Sensor object IDs and output formatting are documented in `docs/interfaces/at-tsensor-uart.md`; physical sensor mapping/units remain unresolved.
-6. Component 07 is LittleFS v2.0, block size 4096, block count 190.
-7. Component 09 FSB Debug UART initialization sets device/channel ID **4**, opens `/sss`, and passes baud `0x1C200` (115200). This does not prove MTS uses the same device.
+## Critical correction: component-05 native format and runtime map
 
-## SBC anomaly resolution
+Component 05 is a **raw ARM Thumb image**, not a native ELF. `components/component_05.elf` was a synthetic ELF wrapper created only to make LLVM's ARM disassembler accept the raw bytes. Do not describe the vendor payload itself as ELF32.
 
-The repeated byte pattern `9C F1 11 CB` is an SBC frame header (sync, 48-kHz/16-block/mono/loudness/8-subband config, bitpool 17, CRC-8). The frame length is 42 bytes. A strict CRC scan found 227 valid candidates in component 05 and 1,474 in component 07. Largest physically contiguous runs were 103 frames in component 05 and 98 frames in component 07. FFmpeg decoded a 103-frame sample from component 05 and a 98-frame sample from component 07. These are audio resource frames, not encrypted text or neural-network weights.
+The startup routine pointer is stored at payload offset `0x4` as Thumb pointer `0x101CE131`; its instruction address is `0x101CE130`. The first word at offset 0 is zero, so this should not be casually described as a conventional Cortex-M vector table/reset vector.
+
+The startup copy/fill code at source address `0x101CE130` uses these literal values:
+
+| Operation | Source / start | Destination | Length / end |
+|---|---:|---:|---:|
+| Copy code region | `0x10094650` | `0x00080188` | `0x52AB8` bytes |
+| Copy initialized data | `0x100901E0` | `0x20001000` | `0x4470` bytes |
+| Fill guard/region | constant `0xDEADBEEF` | `0x20000000` | through `0x20001000` |
+| Clear BSS | zero | `0x20005500` | through `0x2000F818` |
+
+The first code-copy source interval ends at `0x100E7108`. The predictor and sensor/AHRS functions lie inside this copied interval. Assuming the copy is a byte-for-byte relocation, their copy-derived execution addresses are:
+
+| Function | Payload offset | Source address | Copy-derived execution address |
+|---|---:|---:|---:|
+| sensor ingestion | `0x53950` | `0x100E3950` | `0x000CF488` |
+| quaternion predictor | `0x53B4C` | `0x100E3B4C` | `0x000CF684` |
+| sensor filter | `0x53F14` | `0x100E3F14` | `0x000CFA4C` |
+| predictor wrapper | `0x4EAA8` | `0x100DEAA8` | `0x000CA5E0` |
+| predictor postprocess | `0x53D7C` | `0x100E3D7C` | `0x000CF8B4` |
+| correction/relocalization candidate | `0x549F8` | `0x100E49F8` | `0x000D0530` |
+
+These are copy-table-derived addresses, not live PC observations. The prior provisional `0x20054xxx` execution mapping was incorrect and is superseded.
+
+The initialized-data mapping is `0x20001000 + (payload_offset - 0x1E0)`. It maps task-name strings to RAM, e.g.:
+- `sensors_data_task`: `0x20002B23`
+- `rotation_perdict_task`: `0x20002C13`
+- `mts_upload_data_task`: `0x20002C7D`
+- `mts_uart_service_task`: `0x20002CAC`
+- `mts_uart_service`: `0x20002CC2`
+
+Pointer references to these names exist in the copied data region. Their containing tables and task-creation consumers are not yet proven.
+
+## Head-tracking and external-command findings
+
+1. Component-05 task strings include `sensors_data_task`, `rotation_perdict_task`, `mts_upload_data_task`, `mts_uart_service_task`, and `mts_uart_service`. Strings and pointer tables are leads, not proof of task creation.
+2. The routine at payload offset `0x53B4C` performs four-sample, four-component linear least-squares extrapolation and normalization. Quaternion semantics are strongly supported by adjacent quaternion math.
+3. Predictor wrapper source address `0x100DEAA8` calls the predictor at `0x100E3B4C` and then branches to `0x100E3D7C`.
+4. Component 05 registers `AT^TSENSOR` under `SENSOR_CMD`. Its two recorded read-only branches return three signed 32-bit integers; physical units and hardware UART route remain unknown.
+5. **New candidate:** `AT^HT` is listed in the `AUDIO_AT_CMDS` command table. The entry at payload offset `0x95130` contains:
+   - command-name pointer `0x100F3A0D` → string `AT^HT` at payload offset `0x63A0D`;
+   - type field `2`;
+   - handler Thumb pointer `0x101AAB6D`, code at `0x101AAB6C`.
+6. First-pass handler analysis shows a non-null parameter check, a parser/helper call, a branch on the result value 0/1, a three-byte state record construction on the value-1 path, and calls to state/property helpers. It emits generic ERROR/OK response strings. **The accepted parameter syntax, actual feature meaning, persistence, and downstream side effects are not yet proven.**
+7. Component 04 has an `HIF:` header, `CA FE D0 0D` magic, `B270` marker, `iMedia Audio 8.0 HiFi3z Histen Mini Version 2.1.3`, `iMedia Audio AHA CS HIFI4 3.0`, IPC API strings, and repeated `Xtensa Compiler Version 12.0.5` build records. This supports a separate HiFi/Xtensa audio-DSP image; whether it participates in head tracking remains unresolved.
+
+## Component 07 LittleFS resources
+
+Component 07 is LittleFS v2.0, block size 4096, block count 190. A read-only root-directory/CTZ reconstruction recovered 17 root-level SBC prompt files. Re-running the extractor reproduced all 17 file names, sizes and SHA-256 values exactly. FFmpeg 7.1.5 decoded all 17 files successfully (17/17). This confirms the recovered resources are valid SBC streams; it does not imply they are related to head tracking.
+
+## Component 09 UART boundary
+
+Component 09 FSB Debug UART startup uses device/channel ID 4, opens `/sss`, and passes baud `0x1C200` (115200). This is **not** proof that the MTS service uses the same UART, baud, or physical pins. No USB-TTL wiring is authorized from this evidence alone.
 
 ## Immediate next steps
 
-### P0 — finish resource extraction
-- Use a read-only LittleFS parser to reconstruct logical files from component 07 metadata/CTZ chains.
-- Compare reconstructed .sbc resources against their path names; do not concatenate physical flash runs.
+### P0 — resolve AT^HT semantics
+- Trace handler `0x101AAB6C` and helpers `0x101CE718`, `0x101C03C8`, `0x101C042C`, `0x101CECB8`.
+- Recover exact parser contract and accepted values.
+- Identify property keys/state buffers and whether command enables, disables, or queries head tracking.
+- Trace the handler's state changes into predictor-task start/stop or feature flags.
 
-### P1 — prove task entrypoints and data flow
-- Find references to task-name strings and trace registration/task-create wrappers.
-- Recover function pointer, stack, priority, parameters and scheduling.
-- Trace sensor producer → AHRS → history buffer → predictor → transport consumer.
+### P1 — prove task creation
+- Follow references to the task-name pointer tables in the initialized-data region.
+- Find the task-create/registration consumer and recover entry function, stack, priority, scheduling, and parameters.
+- Trace sensor producer → filter/AHRS → quaternion history → predictor → transport consumer.
 
-### P2 — predictor correctness
-- Recover timestamp units, sample spacing, horizon, clamps, invalid-history fallback and quaternion sign-continuity handling.
-- Build dynamic tests from the recovered exact math; compare against instruction-derived behavior.
+### P2 — output and phone protocol
+- Identify the actual BLE/GATT or custom transport message containing head orientation.
+- Recover packet framing, coordinate frame, units, update frequency, sequence/timestamp semantics.
+- Identify phone-side command/feature negotiation and output consumer.
 
-### P3 — MTS / phone control
-- Resolve component-05 external-call veneers and component-09 startup/UART driver functions.
-- Prove the MTS service's actual UART device and baud; do not infer it from FSB debug UART.
-- Trace BLE/custom transport and phone-side enable/control messages.
+### P3 — simulation
+- Build a deterministic PC harness for the recovered predictor and then the full AHRS once input units and coordinate transforms are known.
+- Simulate transport only after the packet format is recovered.
+- Mark all host simulation as model-based; it is not a substitute for real-earbud validation.
 
 ### P4 — hardware
-- No USB-TTL connection until actual pads, ground, I/O voltage and tolerance are independently established.
-- Only then validate read-only AT commands and determine integer scale using controlled orientation measurements.
+- Prove MTS UART binding and physical electrical interface before any connection.
+- Validate only documented read-only commands; do not flash firmware or issue undocumented writes.
 
 ## Handoff
 
-Read `docs/EVIDENCE_LEDGER.md`, then `docs/OPEN_QUESTIONS.md`. The next highest-value firmware task is reconstructing component 07's LittleFS file tree, followed by tracing component-05 task creation and predictor data flow.
+Read `docs/EVIDENCE_LEDGER.md`, `docs/OPEN_QUESTIONS.md`, and `research/2026-12-04-headtracking-command-candidate.md` first.

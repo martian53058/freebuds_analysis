@@ -129,18 +129,21 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-022 | A 19-module registry parser and integration test pass on the local verified component-05 binary | CONFIRMED_RUNTIME_HOST | does not validate physical earbud ingress |
 
 
-## RTOS task descriptors
+
+
+## Task registry and task-create correction (2026-12-05)
 
 | ID | Claim | Level | Limitation |
 |---|---|---|---|
-| TASK-001 | Descriptor array at payload offset 0x31B0 uses [name RAM pointer, stack size, entry Thumb pointer] | CONFIRMED_STATIC | runtime consumer not yet located |
-| TASK-002 | sensors_data_task stack 0x600, entry 0x100E3951 | CONFIRMED_STATIC | runtime start not verified |
-| TASK-003 | rotation_perdict_task stack 0x640, entry 0x100E3B4D | CONFIRMED_STATIC | runtime start not verified; internal math/task-loop split under review |
-| TASK-004 | mts_upload_data_task stack 0x800, entry 0x10188289 | CONFIRMED_STATIC | transport and runtime start unverified |
-| TASK-005 | mts_uart_service_task stack 0x800, entry 0x101885C9 | CONFIRMED_STATIC | physical UART ingress and runtime start unverified |
-| TASK-006 | Auxiliary table at 0x2F88 has three numeric fields per task | CONFIRMED_STATIC | field meanings UNKNOWN |
-| TASK-007 | Source-image task entry pointers execute at their source addresses rather than copy aliases | UNKNOWN | runtime PC/relocation behavior not measured |
-
+| TASK-001 | 48-entry metadata table at 0x2FF4 uses 12-byte [name pointer, field_a, field_b] records | CONFIRMED_STATIC | field semantics unresolved |
+| TASK-002 | 48-entry stack table at 0x3234 uses 8-byte [name pointer, stack size] records | CONFIRMED_STATIC | index 47 name mismatch is preserved |
+| TASK-003 | 48-entry handle/state table at 0x318 uses 16-byte records | CONFIRMED_STATIC | word semantics unresolved |
+| TASK-004 | task-create wrapper at 0x100A0248 takes index in r0, entry pointer in r1, extra argument/attributes in r2 | CONFIRMED_STATIC | runtime invocation not hardware observed |
+| TASK-005 | wrapper 0x100A0248 indexes metadata, stack and handle tables, then calls 0x100B5184 | CONFIRMED_STATIC | exact OS boundary behind 0x100B8664 still being traced |
+| TASK-006 | 0x100B5184 builds a CMSIS-task-like descriptor and calls 0x100B8664 | CONFIRMED_STATIC | exact kernel API name not proven |
+| TASK-007 | direct task-create callsites map indices 0,1,2,3,5,9,10,13,16,19,28 to entry pointers | CONFIRMED_STATIC | component03 load base for 0xBxxxx/0xCxxxx targets remains a candidate |
+| TASK-008 | sensors_data_task index15, rotation_perdict_task index37, mts_upload_data_task index44, mts_uart_service_task index47 entrypoints | UNKNOWN | not found in direct create callsites; prior assignments withdrawn |
+| TASK-009 | function offsets 0x53950, 0x53B4C, 0xF8288, 0xF85C8 are those four task entrypoints | WITHDRAWN | no create-caller proof; 0xF8288 is called from 0xF85C8 service code |
 
 ## External invocation and simulation
 

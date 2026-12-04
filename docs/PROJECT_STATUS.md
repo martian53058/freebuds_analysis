@@ -93,6 +93,12 @@ Component 05 contains an ANCHT-related registration cluster: `audio_fx_ancht_cs`
 
 
 
+## Confirmed cc0401 module registration for set_ht_dl (2026-12-04)
+
+A full scan of 19 module descriptors found module `cc0401` at payload offset 0x5BFA8, command table 0x10125904, count 14. Its table includes `set_ht_dl` at payload offset 0x959A0 with handler Thumb pointer 0x101BBE85 (code at 0x101BBE84). The handler accepts 0/1, stores the value at global 0x5837B8B8, and updates mask 0x8000 at register address 0x5837B380. This supports candidate invocations `AT^AUDIO=cc0401,set_ht_dl,1\\r` and `AT^AUDIO=cc0401,set_ht_dl,0\\r`. This is statically confirmed registration/handler behavior; transport and whether the bit gates pose data are not yet confirmed.
+
+A separate `cc0401_aha` module exposes only `filter_dump`; it must not be confused with `cc0401`.
+
 ## AT^AUDIO command dispatcher and HT downlink (2026-12-04)
 
 The `AT^AUDIO` command-table entry at payload offset 0x95124 points to handler 0x101AB454, which tail-branches to generic dispatcher 0x101AB168. The dispatcher splits the input line on CR and fields on comma, matches a module name, looks up a subcommand, and calls its handler pointer. This supports an inferred external command shape `AT^AUDIO=<module>,<subcommand>,<parameters>\\r`.

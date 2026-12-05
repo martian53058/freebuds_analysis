@@ -104,3 +104,14 @@ The target indices 15 sensors_data_task, 37 rotation_perdict_task, 44 mts_upload
 The MTS service-loop candidate at 0x101885C8 calls upload helper 0x10188288. It also dispatches through external tables at 0x002B4210 and 0x002B3EAC; no direct AudioCmdProcess call is present, but an indirect route cannot be ruled out.
 
 The AT^HT response veneer 0x101CECB8 targets Thumb pointer 0x0008ACD5. Through the component05 copy map this resolves to source 0x1009F19C, which wraps the internal queue writer 0x1009F0D0. The physical transport is unknown. Component09 has a separate image at an overlapping numeric address; do not conflate the two.
+
+
+## AT response output-path correction (2026-12-05)
+
+The response veneer at 0x101CECB8 points to Thumb address 0x0008ACD5, code 0x0008ACD4. This address is inside component-05's startup-copied code region (source 0x10094650 → destination 0x00080188), mapping to source function 0x1009F19C / payload offset 0xF19C. It is not a component-09 function. That function calls the chunked writer at 0x1009F0D0 and output sink 0x1009EFF4. The sink uses runtime selector 0x2000112C and callback table 0x20006138. The channel-0xAA callback registered by commu_task is 0x00080EE5, mapping to source 0x100953AC; it builds a six-byte header plus payload and calls 0x100952C0. The header template at 0x20005520 and active selector remain unknown.
+
+## Cross-component sensor callback
+
+Component03 payload offset 0x92CE8 contains message ID 0x2032 with callback pointer 0x000CF489. Through the component-05 copy map this is source function 0x100E3950, which updates sensor history and calls the filter/quaternion helpers. This is a cross-component callback link; it does not prove that 0x100E3950 is an RTOS task entrypoint.
+
+The function 0x1009F5CC maps to copy destination 0x0008B104 and is task index 9 `manufacture_task`, not `mts_uart_service_task`.

@@ -22,6 +22,8 @@ class HifParserTests(unittest.TestCase):
         struct.pack_into("<II", data, 0x78, 0x90, 2)
         struct.pack_into("<HHIII", data, 0x80, 0, 0x0102, 0x500, 0xE8058000, 0x20)
         struct.pack_into("<HHIII", data, 0x90, 1, 0x0100, 0x500, 0xE8080000, 0x10)
+        metadata = b"HW_CONFIGID0=0xc3b3dbfe\\0HW_CONFIGID1=0x214698fe\\0HW_VERSION=\\\"LX7.0.5\\\"\\0CORE_NAME=\\\"H_3Z_ides\\\"\\0Xtensa Compiler Version 12.0.5\\0"
+        data.extend(metadata)
         return bytes(data)
 
     def test_synthetic_hif_directory(self):
@@ -30,6 +32,8 @@ class HifParserTests(unittest.TestCase):
         self.assertEqual(result["segments"][1]["load_address_candidate"], "0xe8080000")
         self.assertEqual(result["repeated_offset_fields"], {"0x500": 2})
         self.assertEqual(result["xtensa_info"]["CORE_NAME"], "H_3Z_ides")
+        self.assertEqual(result["xtensa_info"]["HW_CONFIGID0"], "0xc3b3dbfe")
+        self.assertEqual(result["xtensa_info"]["HW_CONFIGID1"], "0x214698fe")
         self.assertEqual(result["xtensa_compiler_version"], "12.0.5")
 
     def test_rejects_bad_signature(self):
@@ -52,6 +56,8 @@ class HifParserTests(unittest.TestCase):
         )
         self.assertEqual(result["xtensa_info"]["CORE_NAME"], "H_3Z_ides")
         self.assertEqual(result["xtensa_info"]["HW_VERSION"], "LX7.0.5")
+        self.assertEqual(result["xtensa_info"]["HW_CONFIGID0"], "0xc3b3dbfe")
+        self.assertEqual(result["xtensa_info"]["HW_CONFIGID1"], "0x214698fe")
         self.assertEqual(result["xtensa_compiler_version"], "12.0.5")
 
 

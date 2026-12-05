@@ -218,3 +218,14 @@ Separate direct calls to CMSIS-like wrapper 0x100B5184 create app, rpc and log_t
 The MTS service-loop candidate at 0x101885C8 calls upload helper 0x10188288, but also dispatches through external tables at 0x002B4210 and 0x002B3EAC. No direct call to AudioCmdProcess 0x101AB168 is present; the indirect table contents remain unknown, so MTS ingress is not ruled out.
 
 The AT^HT response veneer 0x101CECB8 points to Thumb address 0x0008ACD5. Under component05's copy map, this resolves to source routine 0x1009F19C, which wraps stream writer 0x1009F0D0 and OS queue/callback helpers. This is an internal response queue path, not proof of a physical UART/Bluetooth transport. Do not attribute the numeric 0x8ACD4 target to component09; the same address exists in a separate image but component05 overwrites that runtime region through its copy table.
+
+
+## AT response output and cross-component sensor path (2026-12-05)
+
+The `AT^HT` response veneer 0x101CECB8 contains Thumb pointer 0x0008ACD5, which targets copied component-05 code at 0x0008ACD4; via startup copy map this is source 0x1009F19C (payload 0xF19C), not component 09. The response writer calls 0x1009F0D0 and sink 0x1009EFF4. The sink selects a callback using RAM selector 0x2000112C and callback table 0x20006138 (slots 0xAA..0xAC).
+
+The `commu_task` initialization registers selector 0xAA callback 0x00080EE5 (source code 0x100953AC) and creates task index 2 with entry pointer 0x00080F5D. The callback copies a six-byte header template from 0x20005520, sets byte 1 to 1, writes payload length at bytes 4–5, appends the payload at offset 6, then calls packet router 0x100952C0. The runtime selector and header template contents are unknown, so the physical output transport is not yet identified.
+
+Component 03 has a static message callback table at payload 0x92CE8. Message ID 0x2032 maps to callback pointers 0x000CFEDD and 0x000CF489. The latter maps through the component-05 copy table to source 0x100E3950, a sensor-ingestion/processing routine that updates history and calls filter/quaternion helpers. This is a static cross-component sensor path, not proof that 0x100E3950 is a task entrypoint.
+
+The function at 0x1009F5CC maps to copied address 0x0008B104 and is the confirmed task index 9 `manufacture_task`; its 0xAA/AB/AC message selector handling must not be confused with `mts_uart_service_task`. Component 03 also contains SPP-related APIs and strings, but no direct link from SPP receive to AT^HT parsing has been established.

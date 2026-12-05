@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "FreeBuds Pro 3 head-tracking firmware reverse engineering",
   "repository": "https://github.com/martian53058/freebuds_analysis",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "device": "HUAWEI FreeBuds Pro 3",
   "firmware": {
     "sku": "BTFT0018",
@@ -253,67 +253,97 @@
           "index": 0,
           "name": "app_task",
           "entry_thumb_pointer": "0x000803BD",
+          "entry_code_address": "0x000803BC",
+          "source_address": "0x10094884",
           "callsite": "0x10094984"
         },
         {
           "index": 1,
           "name": "forward_task",
           "entry_thumb_pointer": "0x00083331",
+          "entry_code_address": "0x00083330",
+          "source_address": "0x100977F8",
           "callsite": "0x10097A8E"
         },
         {
           "index": 2,
           "name": "commu_task",
           "entry_thumb_pointer": "0x00080F5D",
+          "entry_code_address": "0x00080F5C",
+          "source_address": "0x10095424",
           "callsite": "0x100956FA"
         },
         {
           "index": 3,
           "name": "device_misc_task",
           "entry_thumb_pointer": "0x00082D65",
+          "entry_code_address": "0x00082D64",
+          "source_address": "0x1009722C",
           "callsite": "0x1009774E"
         },
         {
           "index": 5,
           "name": "power_task",
           "entry_thumb_pointer": "0x000BFD79",
+          "entry_code_address": "0x000BFD78",
+          "source_address": "0x100D4240",
           "callsite": "0x100D3F36"
         },
         {
           "index": 9,
           "name": "manufacture_task",
           "entry_thumb_pointer": "0x0008B105",
+          "entry_code_address": "0x0008B104",
+          "source_address": "0x1009F5CC",
           "callsite": "0x1009F75A"
         },
         {
           "index": 10,
           "name": "mass_data",
           "entry_thumb_pointer": "0x000C8505",
+          "entry_code_address": "0x000C8504",
+          "source_address": "0x100DC9CC",
           "callsite": "0x100DCA5A"
         },
         {
           "index": 13,
           "name": "wear_task",
           "entry_thumb_pointer": "0x000B2189",
+          "entry_code_address": "0x000B2188",
+          "source_address": "0x100C6650",
           "callsite": "0x100C627E"
         },
         {
           "index": 16,
           "name": "press_task",
           "entry_thumb_pointer": "0x000B7D81",
+          "entry_code_address": "0x000B7D80",
+          "source_address": "0x100CC248",
           "callsite": "0x100CCD82"
         },
         {
           "index": 19,
           "name": "hall_task",
           "entry_thumb_pointer": "0x000BF2A5",
+          "entry_code_address": "0x000BF2A4",
+          "source_address": "0x100D376C",
           "callsite": "0x100D3902"
         },
         {
           "index": 28,
           "name": "sys_task",
           "entry_thumb_pointer": "0x0008B939",
+          "entry_code_address": "0x0008B938",
+          "source_address": "0x1009FE00",
           "callsite": "0x1009FD0C"
+        },
+        {
+          "index": 34,
+          "name": "daemon_thread_task",
+          "entry_thumb_pointer": "0x0008142D",
+          "entry_code_address": "0x0008142C",
+          "source_address": "0x100958F4",
+          "callsite": "0x10095B08"
         }
       ],
       "unresolved_entry_indices": [
@@ -328,32 +358,88 @@
         "0x10188289",
         "0x101885C9"
       ],
-      "note": "Function offsets 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 remain code-analysis leads, not proven task entrypoints. Index 47 metadata name is mts_uart_service_task but stack table name is mts_uart_service."
+      "note": "Function offsets 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 remain code-analysis leads, not proven task entrypoints. Index 47 metadata name is mts_uart_service_task but stack table name is mts_uart_service.",
+      "direct_create_callsites_count": 12,
+      "entrypoint_copy_mapping": {
+        "source_base": "0x10094650",
+        "destination_base": "0x00080188",
+        "length": "0x52AB8",
+        "inverse_formula": "source = 0x10094650 + ((entry_thumb_pointer & ~1) - 0x00080188)",
+        "all_12_targets_inside_copy_region": true,
+        "previous_component03_component09_prefix_attribution": "withdrawn"
+      },
+      "additional_direct_thread_creates": [
+        {
+          "name": "app",
+          "callsite": "0x10094AB2",
+          "entry_thumb_pointer": "0x00080581",
+          "stack_size": 768,
+          "descriptor_ram": "0x20001000"
+        },
+        {
+          "name": "rpc",
+          "callsite": "0x10094AC8",
+          "entry_thumb_pointer": "0x0008D3DD",
+          "stack_size": 768,
+          "descriptor_ram": "0x20001030"
+        },
+        {
+          "name": "log_task",
+          "callsite": "0x100DBA68",
+          "entry_thumb_pointer": "0x000C7249",
+          "entry_source_address": "0x100DB710",
+          "stack_size": 1536,
+          "argument_or_priority": 9
+        }
+      ],
+      "daemon_callback_table": {
+        "task_index": 34,
+        "task_name": "daemon_thread_task",
+        "entry_source_address": "0x100958F4",
+        "callback_table_ram": "0x20005760",
+        "max_callbacks": 3,
+        "registration_function_source": "0x10095B48",
+        "known_registration_callsite": "0x100D6780",
+        "known_callback_thumb_pointer": "0x000C1A25",
+        "known_callback_source": "0x100D5EEC",
+        "semantics": "background callback purpose unresolved"
+      }
     },
     "predictor_task_entry": "0x53B4C",
     "predictor_math_helper_candidate": "0x53D7C",
     "predictor_summary": "rotation_perdict_task entry at 0x53B4C calls helper 0x53D7C; prior attribution of least-squares math to 0x53B4C is being revalidated",
     "predictor_quaternion_interpretation": "strongly supported by adjacent quaternion helpers; exact math/task boundary unresolved",
     "mts_service": {
-      "service_loop_candidate": "0x101885C8",
-      "init_candidate": "0x1018A7E8",
-      "event_wait_veneer": "0x101CE638",
-      "upload_helper": "0x10188288",
-      "slot_stride": "0xF1",
-      "header_bytes": 32,
-      "record_type_branches": [
-        "0x2B",
-        "0x5A"
+      "service_loop_source": "0x101885C8",
+      "upload_helper_source": "0x10188288",
+      "upload_helper_callsites": [
+        "0x1018850A",
+        "0x10188566",
+        "0x1018875C",
+        "0x101887CA"
       ],
-      "direct_audio_cmd_dispatch_call_found": false,
-      "task_entrypoint": "unresolved",
-      "physical_uart": "unknown"
+      "indirect_handler_tables": [
+        "0x002B4210",
+        "0x002B3EAC"
+      ],
+      "tables_runtime_contents": "unknown",
+      "direct_AudioCmdProcess_call": "not found",
+      "indirect_route_to_AT_command_parser": "not ruled out"
     },
     "at_transport": {
       "response_veneer": "0x101CECB8",
       "component09_target": "0x8ACD5",
       "physical_output_device": "unknown",
       "physical_input_device": "unknown"
+    },
+    "command_response_path": {
+      "at_ht_response_veneer": "0x101CECB8",
+      "target_thumb_pointer": "0x0008ACD5",
+      "target_code_address": "0x0008ACD4",
+      "component05_copy_inverse_source": "0x1009F19C",
+      "queue_writer_source": "0x1009F0D0",
+      "physical_transport": "unknown",
+      "address_collision_note": "0x0008ACD4 also exists in component09's separate image; component05 startup copy mapping resolves this call target to component05 code"
     }
   },
   "component_04": {
@@ -419,7 +505,11 @@
     "whether MTS UART service task is created in this image and whether it feeds AT^AUDIO",
     "MTS service physical UART device/baud/framing",
     "AT command input transport and response output device",
-    "MTS packet field semantics and relation to head-pose output"
+    "MTS packet field semantics and relation to head-pose output",
+    "runtime contents and registration of MTS handler tables at 0x002B4210 and 0x002B3EAC",
+    "whether an MTS indirect event handler reaches AudioCmdProcess",
+    "physical transport behind component05 response queue writer 0x1009F0D0",
+    "entrypoint pointers for indexed task slots 15,37,44,47"
   ],
   "read_first": [
     "AGENTS.md",

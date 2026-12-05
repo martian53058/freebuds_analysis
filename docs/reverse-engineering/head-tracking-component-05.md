@@ -93,3 +93,14 @@ The `SENSOR_CMD` group contains `AT^TSENSOR`. The two previously recovered read-
 The previous interpretation of the table at payload offset 0x31B0 as a four-entry [name, stack, entry pointer] table is withdrawn. The actual arrays are metadata at 0x2FF4 (48 × 12 bytes), stack sizes at 0x3234 (48 × 8 bytes), and runtime handle/state at 0x318 (48 × 16 bytes). None stores the task entrypoint. The generic create wrapper at 0x100A0248 receives the task index in r0, the entry Thumb pointer in r1, and an additional argument/attributes pointer in r2.
 
 The task-name/stack associations are confirmed (including index 47's mismatch: metadata name mts_uart_service_task, stack-table name mts_uart_service). Direct create callsites have been mapped for indices 0,1,2,3,5,9,10,13,16,19,28. The four target indices 15,37,44,47 still have no proven entrypoint. Accordingly, 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 must be treated as code-analysis leads, not task entrypoints.
+
+
+## Task-entry mapping and MTS response path (2026-12-05)
+
+The indexed task-create wrapper at 0x100A0248 receives the task entry pointer separately in r1. Twelve direct callers have been mapped, including index34 daemon_thread_task. All 12 entry pointers fall inside component05's copy destination 0x00080188..0x000D2C40 and inverse-map to valid component05 Thumb code using source = 0x10094650 + (entry_code - 0x00080188). Do not attribute these pointers to component03 or component09 by their numeric prefixes.
+
+The target indices 15 sensors_data_task, 37 rotation_perdict_task, 44 mts_upload_data_task and 47 mts_uart_service_task still have no proven create caller. Separate direct thread-create calls create app, rpc and log_task, while daemon_thread_task dispatches a three-slot callback table at 0x20005760.
+
+The MTS service-loop candidate at 0x101885C8 calls upload helper 0x10188288. It also dispatches through external tables at 0x002B4210 and 0x002B3EAC; no direct AudioCmdProcess call is present, but an indirect route cannot be ruled out.
+
+The AT^HT response veneer 0x101CECB8 targets Thumb pointer 0x0008ACD5. Through the component05 copy map this resolves to source 0x1009F19C, which wraps the internal queue writer 0x1009F0D0. The physical transport is unknown. Component09 has a separate image at an overlapping numeric address; do not conflate the two.

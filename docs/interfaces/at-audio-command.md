@@ -92,3 +92,10 @@ The `AUDIO_AT_CMDS` table also registers `AT^HT` to handler 0x101AAB6C. It parse
 - `AT^AUDIO=cc0401,set_ht_dl,...` reaches a low-level HT downlink gate in the CC0401 module.
 - None of these commands has been validated over a physical UART or Bluetooth transport.
 - The final phone-facing quaternion output packet and consumer remain unidentified.
+
+
+## AT^HT response output path
+
+The AT^HT handler calls external veneer 0x101CECB8. Its literal target is Thumb pointer 0x0008ACD5. Under component05's startup copy map this address resolves to component05 source routine 0x1009F19C, which wraps queue writer 0x1009F0D0 and OS queue/callback helpers. This is evidence of an internal response queue/output path, not a confirmed UART or Bluetooth transport. Do not attribute the numeric address 0x0008ACD4 to component09: that image has a separate, overlapping address space.
+
+The MTS service loop at 0x101885C8 calls upload helper 0x10188288 and dispatches through external tables at 0x002B4210 and 0x002B3EAC. No direct call to AudioCmdProcess is found; indirect dispatch contents remain unresolved.

@@ -76,9 +76,10 @@ Direct callers of 0x100A0248 have been identified for these task indices and ent
 | 13 | wear_task | 0x000B2189 | 0x000B2188 | 0x100C627E |
 | 16 | press_task | 0x000B7D81 | 0x000B7D80 | 0x100CCD82 |
 | 19 | hall_task | 0x000BF2A5 | 0x000BF2A4 | 0x100D3902 |
-| 28 | sys_task | 0x0008B939 | 0x0008B938 | 0x1009FD0C |
+| 28 | sys_task | 0x0008B939 | 0x0008B938 | 0x1009FE00 | 0x1009FD0C |
+| 34 | daemon_thread_task | 0x0008142D | 0x0008142C | 0x100958F4 | 0x10095B08 |
 
-The 0x80xxx pointers fall within component09 when loaded at 0x80000. The 0xBxxxx/0xCxxxx pointers disassemble as valid Thumb code in component03 when using candidate load base 0xB0000; keep that component-base mapping labelled as a candidate until the package loader mapping is independently proven.
+All 12 entry pointers fall inside component05's startup copy destination range 0x00080188..0x000D2C40. Inverse-map each Thumb pointer with source = 0x10094650 + ((entry_pointer & ~1) - 0x00080188); all 12 mapped locations begin with valid Thumb function prologues in component05. The earlier component09/component03 attribution based on address prefixes is withdrawn. Component09 has a separate image with overlapping numeric addresses, so address prefixes alone cannot identify the image.
 
 ## Still unresolved
 
@@ -107,3 +108,17 @@ tools/inspect_task_registry.py now parses the three arrays without claiming entr
 3. Trace the exact OS/kernel boundary behind 0x100B8664.
 4. Determine whether the MTS service task is actually started and whether it dispatches AT^AUDIO commands.
 5. Continue tracing AT^HT and set_ht_dl state changes into the predictor and phone-facing output.
+
+
+## Additional thread creation and MTS/response paths (2026-12-05)
+
+The CMSIS-like wrapper at 0x100B5184 has direct callers outside the indexed wrapper:
+- 0x10094AB2 creates thread `app` (entry 0x00080581, 0x300-byte stack);
+- 0x10094AC8 creates thread `rpc` (entry 0x0008D3DD, 0x300-byte stack);
+- 0x100DBA68 creates `log_task` (entry 0x000C7249 → source 0x100DB710, 0x600-byte stack, argument/priority 9).
+
+The index-34 daemon_thread_task at 0x100958F4 dispatches up to three callbacks from BSS table 0x20005760. Registration helper 0x10095B48 is called from 0x100D6780 to register callback 0x000C1A25 → source 0x100D5EEC. This is not evidence that the four target tasks are created through this callback table.
+
+The MTS service loop at 0x101885C8 calls upload helper 0x10188288 at four callsites and dispatches through external indirect tables at 0x002B4210 and 0x002B3EAC. No direct AudioCmdProcess call was found; the external table contents remain unresolved, so an indirect route is not ruled out.
+
+The AT^HT response veneer 0x101CECB8 points to 0x0008ACD5. The component05 copy table maps this to source 0x1009F19C, which wraps queue writer 0x1009F0D0. Do not attribute this numeric address to component09; it is an address-space collision between separate images.

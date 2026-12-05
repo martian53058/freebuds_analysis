@@ -57,7 +57,7 @@ Determine, with reproducible evidence:
 4. the complete IMU → AHRS → predictor → transport → phone-consumer data flow;
 5. a safe, reproducible external program that invokes the feature and receives its output, if the protocol allows it.
 
-The task metadata and stack tables contain 48 task slots, but do not contain task entrypoint pointers. The generic create wrapper at `0x100A0248` receives the task index and entry pointer separately. Eleven direct create callsites have been mapped; the target head-tracking and MTS task entrypoints remain unresolved. See `research/2026-12-05-task-create-wrapper-correction.md`.
+The task metadata and stack tables contain 48 task slots, but do not contain task entrypoint pointers. The generic create wrapper at `0x100A0248` receives the task index and entry pointer separately. Twelve direct create callsites have been mapped; all 12 entry pointers inverse-map into component05's startup copy region. The target head-tracking and MTS task entrypoints remain unresolved. See `research/2026-12-05-task-create-wrapper-correction.md`.
 
 ## Model-based predictor simulation
 
@@ -66,5 +66,7 @@ A PC-side JSON harness is available: `tools/simulate_rotation_predictor.py`. It 
 ## Reproducibility and distribution
 
 The original vendor archive and extracted proprietary payloads remain local and are not committed here. This repository contains derived notes, offsets, tools, and tests only. Do not upload firmware binaries, signing material, device secrets, or personal data without authorization.
+
+The AT^HT response veneer resolves to a component05 internal stream/queue writer; its physical transport remains unknown. MTS service code uses external indirect handler tables whose contents are unresolved.
 
 Host-side parsing and FFmpeg tests do not constitute real-earbud hardware validation. Physical MTS UART pads, voltage, route, live response, BLE control semantics, and phone-side output are still unverified.

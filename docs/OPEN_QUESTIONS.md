@@ -39,7 +39,7 @@
 ## P0 — finish task creation call graph (corrected 2026-12-05)
 - [x] Correct the task metadata, stack-size and handle/state table layouts.
 - [x] Identify generic task-create wrapper 0x100A0248 and its r0/r1/r2 arguments.
-- [x] Map direct create-wrapper callsites for task indices 0,1,2,3,5,9,10,13,16,19,28.
+- [x] Map direct create-wrapper callsites for task indices 0,1,2,3,5,9,10,13,16,19,28,34 and inverse-map all entry pointers through the component05 copy table.
 - [ ] Find how task indices 15 sensors_data_task, 37 rotation_perdict_task, 44 mts_upload_data_task, and 47 mts_uart_service_task receive their entrypoint pointers.
 - [ ] Trace the exact OS/kernel boundary behind 0x100B8664.
 - [ ] Determine whether MTS UART service is actually started and whether it feeds AT^AUDIO parser.
@@ -150,3 +150,14 @@
 - [ ] Locate the top-level AT command byte receiver and map it to UART, Bluetooth SPP, BLE or another transport.
 - [ ] Do not treat MTS service as the AT command ingress without a direct or indirect call/data-flow proof.
 - [ ] Reconstruct MTS packet fields and map record types 0x2B/0x5A to raw sensor or predicted orientation data.
+
+
+## P0 — resolve MTS indirect dispatch and AT response output (2026-12-05)
+- [x] Map all 12 direct callers of indexed task-create wrapper and correct their component05 copy address mapping.
+- [x] Identify separate direct CMSIS-like thread creation paths for app, rpc and log_task.
+- [x] Confirm MTS service-loop calls to upload helper 0x10188288.
+- [x] Resolve AT^HT response veneer 0x101CECB8 to component05 source routine 0x1009F19C and queue writer 0x1009F0D0.
+- [ ] Recover runtime contents and registration of MTS event-handler tables at 0x002B4210 and 0x002B3EAC.
+- [ ] Determine whether any indirect MTS event handler reaches AT^AUDIO/AT^HT command processing.
+- [ ] Find entrypoint pointers for task indices 15, 37, 44 and 47; do not infer them from matching names or helper routines.
+- [ ] Trace queue/callback behind 0x1009F0D0 to a physical transport/device without assuming it is UART or Bluetooth.

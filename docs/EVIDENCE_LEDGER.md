@@ -141,7 +141,7 @@ A string is not proof of execution. A command table entry is not proof of its se
 | TASK-004 | task-create wrapper at 0x100A0248 takes index in r0, entry pointer in r1, extra argument/attributes in r2 | CONFIRMED_STATIC | runtime invocation not hardware observed |
 | TASK-005 | wrapper 0x100A0248 indexes metadata, stack and handle tables, then calls 0x100B5184 | CONFIRMED_STATIC | exact OS boundary behind 0x100B8664 still being traced |
 | TASK-006 | 0x100B5184 builds a CMSIS-task-like descriptor and calls 0x100B8664 | CONFIRMED_STATIC | exact kernel API name not proven |
-| TASK-007 | direct task-create callsites map indices 0,1,2,3,5,9,10,13,16,19,28 to entry pointers | CONFIRMED_STATIC | component03 load base for 0xBxxxx/0xCxxxx targets remains a candidate |
+| TASK-007 | direct task-create callsites map indices 0,1,2,3,5,9,10,13,16,19,28,34 to entry pointers | CONFIRMED_STATIC | all 12 pointers inverse-map into component05 startup copy range 0x80188..0xD2C40 |
 | TASK-008 | sensors_data_task index15, rotation_perdict_task index37, mts_upload_data_task index44, mts_uart_service_task index47 entrypoints | UNKNOWN | not found in direct create callsites; prior assignments withdrawn |
 | TASK-009 | function offsets 0x53950, 0x53B4C, 0xF8288, 0xF85C8 are those four task entrypoints | WITHDRAWN | no create-caller proof; 0xF8288 is called from 0xF85C8 service code |
 
@@ -191,3 +191,19 @@ A string is not proof of execution. A command table entry is not proof of its se
 | IO-012 | MTS service loop directly calls AudioCmdProcess 0x101AB168 | NOT FOUND | indirect/shared parser path still possible |
 | IO-013 | AT^HT response veneer 0x101CECB8 targets component09 address 0x8ACD5 | CONFIRMED_STATIC | physical device/transport unknown |
 | IO-014 | MTS UART, FSB Debug UART and AT command channel are the same interface | UNKNOWN | no binding evidence |
+
+
+## Task entry, MTS service and response queue revalidation (2026-12-05)
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| TASK-010 | The 12 indexed task-create callsites map all entry pointers into component05's startup copy region using the inverse copy formula | CONFIRMED_STATIC | not a runtime PC observation |
+| TASK-011 | Separate direct calls to 0x100B5184 create app, rpc and log_task threads | CONFIRMED_STATIC | these are not the four unresolved indexed tasks |
+| TASK-012 | daemon_thread_task at source 0x100958F4 dispatches up to three callbacks from BSS table 0x20005760 | CONFIRMED_STATIC | callback semantics and task relevance unresolved |
+| TASK-013 | One daemon callback registration at 0x100D6780 registers Thumb pointer 0x000C1A25 → source 0x100D5EEC | CONFIRMED_STATIC | callback purpose unresolved |
+| MTS-001 | MTS service loop candidate at 0x101885C8 calls upload helper 0x10188288 at four callsites | CONFIRMED_STATIC | helper is not proven as task entrypoint |
+| MTS-002 | MTS service loop dispatches through external handler tables at 0x002B4210 and 0x002B3EAC | CONFIRMED_STATIC | runtime table contents outside component05 image |
+| MTS-003 | No direct call from MTS service loop to AudioCmdProcess 0x101AB168 is present | CONFIRMED_STATIC | indirect route through unresolved tables cannot be ruled out |
+| CMD-031 | AT^HT response veneer 0x101CECB8 targets 0x0008ACD5, which maps through component05 copy table to source 0x1009F19C | CONFIRMED_STATIC | physical output transport unresolved |
+| CMD-032 | Source routine 0x1009F19C wraps stream writer 0x1009F0D0 and OS queue/callback helpers | CONFIRMED_STATIC | no physical UART/Bluetooth mapping yet |
+| CMD-033 | Numeric address 0x0008ACD4 must not be attributed to component09 for this call path | CONFIRMED_STATIC | component09 has a separate image with overlapping numeric address range |

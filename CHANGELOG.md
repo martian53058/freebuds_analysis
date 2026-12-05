@@ -1,3 +1,12 @@
+## 2026-12-05 — task-entry address map and MTS response-path correction
+- Expanded indexed task-create callsite mapping from 11 to 12 entries, adding task index 34 daemon_thread_task.
+- Inverse-mapped all 12 Thumb entry pointers through component05's copy table; withdrew the earlier component03/component09 attribution based on address prefixes.
+- Identified separate direct CMSIS-like thread creation paths for app, rpc and log_task.
+- Recovered daemon_thread_task's three-slot callback table and one known callback registration.
+- Confirmed MTS service loop calls upload helper 0x10188288 and dispatches through external tables 0x002B4210/0x002B3EAC; indirect AT-command route remains unknown.
+- Corrected AT^HT response veneer mapping: 0x0008ACD5 maps to component05 source 0x1009F19C and queue writer 0x1009F0D0, not component09.
+- Updated evidence ledger, open questions, status and machine-readable state.
+
 ## 2026-12-05 — CI failure root cause and test fixture correction
 - Inspected the failed GitHub Actions job log: 27 tests ran, 1 failed because two synthetic fixture strings overlapped in memory.
 - Corrected the fixture to use separate 0x40-byte slots and reran both task-table tests locally against the real extracted component 05; 2/2 passed.

@@ -101,7 +101,7 @@ The previous statement that 0x31B0 held four task name/stack/entry records was i
 
 Task indices and stack sizes are confirmed, but entrypoints for sensors_data_task (15), rotation_perdict_task (37), mts_upload_data_task (44), and mts_uart_service_task (47) remain unresolved. The previous entrypoint assignments 0x100E3951, 0x100E3B4D, 0x10188289, and 0x101885C9 are withdrawn. Function offsets 0x53950, 0x53B4C, 0xF8288, and 0xF85C8 are code-analysis leads, not confirmed task entrypoints. Index 47 also has a metadata/stack name mismatch: mts_uart_service_task vs mts_uart_service.
 
-Direct create-wrapper callsites have been mapped for indices 0,1,2,3,5,9,10,13,16,19,28. See research/2026-12-05-task-create-wrapper-correction.md for the entry pointer values and callsites. The four target task indices 15,37,44,47 are not yet mapped.
+Direct create-wrapper callsites have been mapped for 12 task indices: 0,1,2,3,5,9,10,13,16,19,28,34. All 12 entry pointers inverse-map into component05's startup copy region at 0x00080188..0x000D2C40; do not classify them by address prefix as component03/component09. The four target task indices 15,37,44,47 remain unresolved. See research/2026-12-05-task-create-wrapper-correction.md.
 
 ## Confirmed cc0401 module registration for set_ht_dl (2026-12-04)
 
@@ -207,3 +207,14 @@ A second process issue amplified the failures: files were committed individually
 The firmware package hash was rechecked locally: `d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520`. Component 05 was extracted from `updatepkg.bin` and its SHA-256 matched the package table: `7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9`.
 
 **Validation boundary:** local task-table tests pass 2/2 on the real extracted image and synthetic fixture. The GitHub Actions full-suite rerun is still required after this commit. Firmware integration tests that require the proprietary component are intentionally not run in CI because the binary is not committed to the public repository.
+
+
+## Task-entry mapping and MTS transport revalidation (2026-12-05)
+
+The 12 direct callers of task-create wrapper 0x100A0248 are now mapped, including index34 daemon_thread_task. Every entry Thumb pointer lies in component05's startup copy destination range 0x00080188..0x000D2C40 and inverse-maps to valid Thumb code in component05 using source = 0x10094650 + (entry_code - 0x00080188). The earlier attribution of 0x8xxxx entries to component09 and 0xB/Cxxxx entries to component03 is withdrawn.
+
+Separate direct calls to CMSIS-like wrapper 0x100B5184 create app, rpc and log_task threads. The daemon_thread_task at 0x100958F4 runs up to three callbacks from BSS table 0x20005760; one callback registration at 0x100D6780 points to 0x100D5EEC. These mechanisms do not yet explain target task indices 15,37,44,47.
+
+The MTS service-loop candidate at 0x101885C8 calls upload helper 0x10188288, but also dispatches through external tables at 0x002B4210 and 0x002B3EAC. No direct call to AudioCmdProcess 0x101AB168 is present; the indirect table contents remain unknown, so MTS ingress is not ruled out.
+
+The AT^HT response veneer 0x101CECB8 points to Thumb address 0x0008ACD5. Under component05's copy map, this resolves to source routine 0x1009F19C, which wraps stream writer 0x1009F0D0 and OS queue/callback helpers. This is an internal response queue path, not proof of a physical UART/Bluetooth transport. Do not attribute the numeric 0x8ACD4 target to component09; the same address exists in a separate image but component05 overwrites that runtime region through its copy table.

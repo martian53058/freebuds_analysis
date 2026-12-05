@@ -1,6 +1,6 @@
 # Project status and handoff
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Executive summary
 
@@ -250,3 +250,21 @@ The latest HIF-parser CI failure was traced to a malformed synthetic fixture and
 The exact original update archive was re-extracted locally. Component04 payload size is 1,266,272 bytes and SHA-256 e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6, matching the package component table. The corrected parser passed all three HIF tests against both the synthetic fixture and the actual component04 payload.
 
 The CI runner now executes each test_*.py module in its own subprocess. Each module has a 60-second timeout; a timed-out module is recorded and the runner continues with the remaining modules. The overall test budget is 720 seconds and the GitHub Actions job has a 15-minute hard timeout. Any failure, timeout or unrun module still makes the final job fail; no failed test is hidden or treated as passed.
+
+
+## Research checkpoint — 2026-12-06: layer-first handoff
+
+The original archive update_accessory_fw.zip was recovered from the user's Library and revalidated locally:
+- size: 3,243,813 bytes;
+- SHA-256: d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520;
+- ZIP integrity test: passed.
+
+The embedded updatepkg.bin was extracted and re-hashed:
+- size: 3,637,855 bytes;
+- SHA-256: 4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77.
+
+All eight component payloads were re-extracted once in the current working session and independently matched their package-table SHA-256 values (8/8). This was source-layer recovery only; no new reverse-engineering conclusions were derived from these payloads.
+
+**Binary publication status:** the current GitHub connector exposes text-file and Git-object writes but no direct local-binary upload action. Therefore the source archive, updatepkg and component payloads are currently pending_binary_upload, not committed. The next reverse-engineering stage must not begin until the relevant component layer is present in GitHub and its repository copy is hash-verified.
+
+The mandatory layer-first workflow is documented in docs/RESEARCH_HANDOFF_PROTOCOL.md. The machine-readable source/extraction inventory is docs/artifacts/source-layer-2026-12-06.json.

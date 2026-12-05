@@ -10,6 +10,9 @@ Reverse-engineer HUAWEI FreeBuds Pro 3 firmware to understand earbud-side head t
 4. Read the relevant component and interface notes.
 5. Inspect existing scripts and tests before changing them.
 6. Inspect commit history before duplicating work.
+7. Read docs/RESEARCH_HANDOFF_PROTOCOL.md and docs/artifacts/ before any new reverse-engineering stage.
+8. Resume from the latest uploaded, hash-verified analysis layer; do not restart from the original archive unless the stage manifest identifies a concrete reason.
+9. Before analyzing a new layer, upload that exact input layer and its manifest to the repository, then pin the analysis to its path and SHA-256.
 
 ## Evidence labels
 - CONFIRMED_STATIC: directly established from firmware bytes/disassembly with reproducible offset and method.
@@ -45,3 +48,16 @@ Record a unique ID, claim, evidence category, source artifact and SHA-256, compo
 
 ## Validation and handoff
 Add runtime tests for scripts. State what tests prove and do not prove. Host tests are not hardware validation. For each milestone update PROJECT_STATUS, EVIDENCE_LEDGER, OPEN_QUESTIONS, research-state.json, and CHANGELOG.
+
+
+## Layer-first research and artifact custody
+
+- The repository is the durable cross-AI handoff point. A chat transcript is not the source of truth when a newer repository checkpoint exists.
+- Never re-extract, re-scan, or re-disassemble the original archive merely to regain context. First inspect the latest stage manifest, artifact path, hash, tool version, and completion status.
+- Each new analysis stage must start from the narrowest already-uploaded artifact layer that contains the required evidence (for example component 05 for ARM call-graph work, component 03 for cross-component message routing, component 04 for DSP work).
+- Before beginning a stage, upload the exact input artifact and a manifest with SHA-256 and provenance. Record the Git commit containing them.
+- After a stage, save derived outputs (disassembly slices, xref/call-site tables, parsed metadata, scripts, tests, and a checkpoint note). The next stage consumes these derived outputs rather than repeating earlier work.
+- Re-run a previous stage only if a source hash mismatch, parser defect, contradictory evidence, or explicit scope change requires it. Record the reason and affected artifacts.
+- Keep immutable originals and extracted payloads separate from generated/annotated analysis outputs. Never overwrite an original binary with a patched or normalized version.
+- Use one atomic Git tree/commit for a logical checkpoint. Avoid one-commit-per-file CI storms. Update PROJECT_STATUS.md, EVIDENCE_LEDGER.md, OPEN_QUESTIONS.md, research-state.json, and CHANGELOG.md as part of each completed milestone.
+- A manifest marked local_only or pending_upload is not an uploaded research layer and must not be treated as available to the next AI.

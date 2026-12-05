@@ -17,6 +17,7 @@ Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focu
 
 1. [AGENTS.md](AGENTS.md) — collaboration rules and evidence discipline.
 2. [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) — current handoff.
+3. [docs/RESEARCH_HANDOFF_PROTOCOL.md](docs/RESEARCH_HANDOFF_PROTOCOL.md) — mandatory layer-first workflow and resume rules.
 3. [docs/EVIDENCE_LEDGER.md](docs/EVIDENCE_LEDGER.md) — confirmed vs inferred facts.
 4. [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) — unresolved work.
 5. [docs/firmware/manifest.md](docs/firmware/manifest.md) — verified package and component hashes.
@@ -78,3 +79,8 @@ The original vendor archive and extracted proprietary payloads remain local and 
 The AT^HT response veneer resolves to a component05 internal stream/queue writer; its physical transport remains unknown. MTS service code uses external indirect handler tables whose contents are unresolved.
 
 Host-side parsing and FFmpeg tests do not constitute real-earbud hardware validation. Physical MTS UART pads, voltage, route, live response, BLE control semantics, and phone-side output are still unverified.
+
+
+## Research layer and resume policy
+
+Continue from the latest docs/artifacts/ manifest and its referenced uploaded artifacts. Do not restart from update_accessory_fw.zip when a verified component or derived analysis layer already exists. A local-only artifact is not considered available for cross-AI handoff. See docs/RESEARCH_HANDOFF_PROTOCOL.md.

@@ -1,0 +1,65 @@
+# Research handoff protocol
+
+## Purpose
+
+Make this repository the durable, cross-AI source of truth for FreeBuds Pro 3 reverse engineering. Every new session must continue from the latest verified research layer, not restart from the original firmware archive.
+
+## Non-negotiable resume rule
+
+1. Read AGENTS.md, this document, docs/PROJECT_STATUS.md, docs/research-state.json, docs/EVIDENCE_LEDGER.md, and docs/OPEN_QUESTIONS.md.
+2. Find the latest manifest under docs/artifacts/.
+3. Confirm that the manifest's input artifact exists in the repository and that its SHA-256 matches.
+4. Read the latest stage checkpoint and inspect its exact output files, tool versions, test results, and unresolved questions.
+5. Resume from the last incomplete step. Do not re-extract or re-analyze the source archive when a verified lower-level artifact already exists.
+
+## Layer model
+
+| Layer | Canonical location | Typical use |
+|---|---|---|
+| Original archive | firmware/original/ | Provenance and recovery only |
+| Package container | firmware/package/ | Package table and component offsets |
+| Extracted components | firmware/components/ | Component-specific reverse engineering |
+| Filesystem extraction | extracted/littlefs/ | Resource inventory and audio files |
+| Disassembly | disassembly/component_XX/ | Instruction-level analysis |
+| Derived metadata | extracted/metadata/ | Parsed tables, xrefs, task maps |
+| Stage checkpoints | research/ and docs/artifacts/ | Handoff and reproducibility |
+
+Directory names are canonical targets. Do not duplicate the same large binary in several directories.
+
+## Before starting a new analysis stage
+
+The stage owner must first:
+- identify the exact component(s) required;
+- ensure those exact files are uploaded to GitHub;
+- record repository path, byte size, SHA-256, source archive hash, extraction tool/version and extraction command;
+- verify the repository copy by downloading it and recomputing SHA-256;
+- create a stage manifest that identifies the input artifact and its hash;
+- only then begin disassembly, xref tracing, parsing or interpretation.
+
+A local-only file or a manifest entry marked pending_binary_upload is not an available handoff artifact. Stop at the upload gate instead of proceeding with new firmware interpretation.
+
+## After completing a stage
+
+Commit one logical checkpoint atomically. Include:
+- raw/derived input artifact references and hashes;
+- exact tool versions and commands;
+- disassembly or parsed outputs required by the next stage;
+- evidence labels (CONFIRMED_STATIC, CONFIRMED_RUNTIME, INFERRED, UNVERIFIED, UNKNOWN, CONFLICT);
+- conclusions and alternatives;
+- tests run, results, and what those tests do not prove;
+- unresolved questions and the single next action.
+
+Update docs/PROJECT_STATUS.md, docs/EVIDENCE_LEDGER.md, docs/OPEN_QUESTIONS.md, docs/research-state.json, and CHANGELOG.md for each completed milestone. Preserve historical corrections and withdrawn claims.
+
+## Avoiding stalls and duplicated work
+
+- Use bounded, resumable tasks. A single tool call should handle one bounded operation, not an entire multi-stage workflow.
+- Save a checkpoint after every completed layer or meaningful call-graph discovery.
+- Use per-module timeouts and an overall time budget; continue after a module timeout while retaining its failed status.
+- Do not wait indefinitely for tools. On timeout, inspect the latest committed checkpoint and resume only the unfinished operation.
+- Batch related repository changes into one tree/commit to avoid repeated CI runs.
+- Keep dynamic tests separate from firmware/hardware validation. A host test cannot prove real-earbud behavior.
+
+## Current checkpoint
+
+See docs/artifacts/source-layer-2026-12-06.json. The archive and eight components have been recovered and hash-verified locally, but the binary upload is still pending. The next analysis stage is gated on the GitHub copy of component_05.bin being present and hash-verified.

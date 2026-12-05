@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "FreeBuds Pro 3 head-tracking firmware reverse engineering",
   "repository": "https://github.com/martian53058/freebuds_analysis",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "device": "HUAWEI FreeBuds Pro 3",
   "firmware": {
     "sku": "BTFT0018",
@@ -662,5 +662,15 @@
       "compiler_string_terminator": "NUL",
       "local_dynamic_tests": "3/3 passed against synthetic and actual component04"
     }
+  },
+  "research_handoff": {
+    "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
+    "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
+    "binary_upload_authorized_by_repository_owner": true,
+    "current_source_layer_manifest": "docs/artifacts/source-layer-2026-12-06.json",
+    "source_archive_status": "pending_binary_upload",
+    "component_payloads_status": "extracted_and_hash_verified_locally; pending_binary_upload",
+    "next_stage": "HT-ARM-05-CALLGRAPH",
+    "next_stage_gate": "upload firmware/components/component_05.bin and verify its repository SHA-256 before beginning new disassembly or xref work"
   }
 }

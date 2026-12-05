@@ -1,3 +1,10 @@
+## 2026-12-06 — layer-first research handoff
+
+- Added a mandatory layer-first research protocol so future AI sessions resume from uploaded, hash-verified component artifacts rather than re-extracting the original archive.
+- Recorded the user's explicit authorization to store the original firmware, extracted components, filesystem images and audio resources in this public repository.
+- Recovered and revalidated the original archive and re-extracted all eight package components locally; all eight component hashes match the package table.
+- Added a machine-readable source-layer manifest. Binary upload remains pending because the currently available GitHub connector has no direct local-binary upload operation; no new reverse-engineering analysis is to begin until the relevant layer is committed and verified.
+
 ## 2026-12-05 — HIF metadata parser and timeout-resilient CI
 - Fixed HIF metadata parsing for newline-delimited .xtensa.info assignments and NUL-delimited compiler build strings.
 - Rebuilt the synthetic HIF fixture with real newline/NUL bytes and proper quoting.

@@ -1,6 +1,6 @@
 # Local firmware analysis tools
 
-All tools operate on locally extracted firmware. No proprietary firmware binaries or audio resources are stored in this public repository.
+All tools operate on hash-verified firmware layers. The repository owner has explicitly authorized storing the original firmware, extracted component payloads, filesystem images, and audio resources in this public repository. Preserve the provenance manifest and original SHA-256 values; never silently substitute transformed bytes.
 
 ## Extract and verify component payloads
 
@@ -71,3 +71,8 @@ The parser enumerates all 72 segment records and reports repeated offset fields.
 
 
 The HIF parser also extracts `.xtensa.info` metadata (core name, hardware version, config IDs and compiler version). The recovered component04 identifies `H_3Z_ides` / `LX7.0.5` / compiler 12.0.5. This does not replace the need for the matching XtensaTools configuration.
+
+
+## Layer-first workflow
+
+Before a new analysis stage, read docs/RESEARCH_HANDOFF_PROTOCOL.md and the latest manifest in docs/artifacts/. Use the uploaded component/layer directly. Do not rerun archive extraction unless the manifest reports a missing artifact, a hash mismatch, or an extraction defect. Derived disassembly and xref outputs should be committed as a separate immutable analysis layer.

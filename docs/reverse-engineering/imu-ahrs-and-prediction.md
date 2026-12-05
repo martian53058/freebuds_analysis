@@ -69,3 +69,8 @@ Trace task creation and buffer ownership before attempting to rewrite the predic
 ## Task-entry distinction (2026-12-05)
 
 The routine at payload offset 0x53B4C is confirmed by disassembly as the four-sample, four-component least-squares predictor. It is **not** confirmed as the RTOS entrypoint for the task named rotation_perdict_task. The 48-entry task metadata and stack tables do not store entrypoint pointers; the entrypoint is passed separately by callers to the generic task-create wrapper at 0x100A0248. No caller mapping for task index 37 has yet been found. Treat the function at 0x53B4C as the predictor routine, not as a proven task entry.
+
+
+## Cross-component sensor callback (2026-12-05)
+
+Component03 contains a static message table at payload offset 0x92CE8. The message ID 0x2032 record includes callback Thumb pointer 0x000CF489, which maps through component05's startup copy table to source function 0x100E3950. That routine updates sensor history and calls the filter at 0x100E3F14 plus quaternion helpers. Treat this as a static component03→component05 sensor callback path; the semantic label for message 0x2032 and the task-entry relationship remain unresolved.

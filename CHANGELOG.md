@@ -1,3 +1,9 @@
+## 2026-12-05 — component04 HIF segment directory
+- Parsed the HIF header and all 72 segment records in component04 without assuming offset-field semantics.
+- Added a read-only parser and synthetic/real-component tests.
+- Recorded the segment-type distribution and repeated offset fields; no DSP extraction or execution was attempted.
+- Surveyed Xtensa tooling; no compatible Xtensa disassembler is installed in the analysis environment, and the candidate HiFi4 toolchain is not proven compatible with HiFi3z.
+
 ## 2026-12-05 — AT response output and cross-component sensor callback
 - Resolved the AT^HT response veneer into component-05 copied code and traced the generic output writer, selector and callback table.
 - Confirmed commu_task registers the selector-0xAA callback and frames output in a six-byte header before packet routing.

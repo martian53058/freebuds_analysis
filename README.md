@@ -67,6 +67,10 @@ AT^HT responses pass through a generic component-05 output writer and a runtime 
 
 A PC-side JSON harness is available: `tools/simulate_rotation_predictor.py`. It simulates only the recovered four-sample component-wise least-squares extrapolation and normalization; it does not emulate the IMU driver, AHRS, DSP, Bluetooth transport, or phone consumer. See `research/2026-12-05-predictor-simulation.md`.
 
+## Component 04 DSP container
+
+Component 04 has a 72-entry HIF segment directory. A read-only parser is available at `tools/inspect_hif_image.py`; the segment offset semantics and exact HiFi3z/HiFi4 decoder configuration remain unresolved. See `docs/reverse-engineering/component-04-hif-container.md`.
+
 ## Reproducibility and distribution
 
 The original vendor archive and extracted proprietary payloads remain local and are not committed here. This repository contains derived notes, offsets, tools, and tests only. Do not upload firmware binaries, signing material, device secrets, or personal data without authorization.

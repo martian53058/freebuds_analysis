@@ -59,3 +59,12 @@ python -m unittest discover -s tests -v
 ~~~
 
 Firmware integration tests are skipped unless a local verified component path is provided. Never add component binaries to the repository.
+
+
+## Inspect the component-04 HIF segment directory
+
+~~~bash
+python tools/inspect_hif_image.py ./components/component_04.bin --json ./component04-segments.json
+~~~
+
+The parser enumerates all 72 segment records and reports repeated offset fields. It deliberately does not extract or execute segments because the HIF offset/overlay semantics and exact Xtensa core configuration remain unresolved.

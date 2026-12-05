@@ -173,3 +173,12 @@
 - [ ] Trace component03 SPP receive callback and prove/disprove whether it forwards AT command strings.
 - [ ] Keep MTS UART service separate from manufacture_task and prove its task-create caller.
 - [ ] Identify phone-facing quaternion packet and consumer.
+
+
+## P0 — component04 DSP image and Xtensa toolchain
+- [x] Parse the HIF header and enumerate all 72 segment records.
+- [x] Record segment type counts and repeated offset fields without assuming file slicing.
+- [ ] Recover the exact HIF segment offset/compression/overlay semantics.
+- [ ] Identify which segments contain HiFi3z code, HIFI4 code, data and BSS.
+- [ ] Obtain the matching Cadence Xtensa ISA configuration; do not assume NXP RT600 HiFi4 is compatible with HiFi3z.
+- [ ] Disassemble the correct DSP segments and trace IPC messages related to ANCHT/head orientation.

@@ -229,3 +229,10 @@ The `commu_task` initialization registers selector 0xAA callback 0x00080EE5 (sou
 Component 03 has a static message callback table at payload 0x92CE8. Message ID 0x2032 maps to callback pointers 0x000CFEDD and 0x000CF489. The latter maps through the component-05 copy table to source 0x100E3950, a sensor-ingestion/processing routine that updates history and calls filter/quaternion helpers. This is a static cross-component sensor path, not proof that 0x100E3950 is a task entrypoint.
 
 The function at 0x1009F5CC maps to copied address 0x0008B104 and is the confirmed task index 9 `manufacture_task`; its 0xAA/AB/AC message selector handling must not be confused with `mts_uart_service_task`. Component 03 also contains SPP-related APIs and strings, but no direct link from SPP receive to AT^HT parsing has been established.
+
+
+## Component 04 HIF segment directory (2026-12-05)
+
+Component04 is a HIF container with signature CA FE D0 0D, marker B270, a 72-entry segment table at offset 0x80, and 16-byte records. The table ends at 0x500. Segment types are 0x0100 (59), 0x0101 (2), 0x0102 (5), 0x0000 (2), 0x0001 (1), and 0x0002 (3). Several offset fields repeat, so they are not treated as independent file offsets. No segment extraction or execution has been attempted.
+
+Strings identify iMedia Audio 8.0 HiFi3z Histen Mini 2.1.3, iMedia Audio AHA CS HIFI4 3.0, and Xtensa Compiler 12.0.5. The exact core configuration per segment remains unresolved. The analysis environment has no Xtensa disassembler/Ghidra installation and no network access for toolchain installation. A pinned NXP RT600 HiFi4 binutils overlay is a candidate for the HIFI4 portion only, not a proven HiFi3z decoder. See docs/reverse-engineering/component-04-hif-container.md.

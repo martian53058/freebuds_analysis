@@ -494,7 +494,40 @@
       "iMedia Audio AHA CS HIFI4 3.0",
       "Xtensa Compiler Version 12.0.5"
     ],
-    "interpretation": "separate HiFi/Xtensa audio DSP image; head-tracking role unresolved"
+    "interpretation": "separate HiFi/Xtensa audio DSP image; head-tracking role unresolved",
+    "hif_container": {
+      "signature": "CA FE D0 0D",
+      "marker": "B270",
+      "header_value_0x78": "0x89E60",
+      "segment_count": 72,
+      "table_offset": "0x80",
+      "record_size": 16,
+      "table_end": "0x500",
+      "type_counts": {
+        "0x0100": 59,
+        "0x0101": 2,
+        "0x0102": 5,
+        "0x0000": 2,
+        "0x0001": 1,
+        "0x0002": 3
+      },
+      "repeated_offset_fields": {
+        "0x500": 5,
+        "0x2BB0": 2,
+        "0x8290": 2,
+        "0x89E60": 2
+      },
+      "parser": "tools/inspect_hif_image.py",
+      "offset_semantics": "unknown; do not slice segments independently using offset_field",
+      "extracted_segments": false
+    },
+    "xtensa_tooling": {
+      "installed": false,
+      "candidate_tool": "GNU binutils 2.43.1 xtensa-elf-objdump with Zephyr sdk-ng NXP RT600 HiFi4 overlay",
+      "overlay_commit": "f476930f661130f14e7e03250abf1d884da5e122",
+      "compatibility": "candidate for HIFI4 only; not confirmed for HiFi3z",
+      "container_network": "DNS unavailable during this session"
+    }
   },
   "component_07": {
     "filesystem": "LittleFS v2.0",

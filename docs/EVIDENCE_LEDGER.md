@@ -221,3 +221,16 @@ A string is not proof of execution. A command table entry is not proof of its se
 | OUT-006 | component03 table at 0x92CE8 maps message ID 0x2032 to callback 0x000CF489 / source 0x100E3950 | CONFIRMED_STATIC | message semantic label remains unconfirmed |
 | OUT-007 | component03 contains SPP server/client APIs and recvBthDataTask string | CONFIRMED_STATIC | no direct edge from SPP receive to AT^HT parser |
 | TASK-010 | source function 0x1009F5CC is task index9 manufacture_task via copy destination 0x0008B104 | CONFIRMED_STATIC | not the MTS UART service task |
+
+
+## Component 04 HIF container
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| DSP-001 | Component04 begins with HIF:, signature CA FE D0 0D and marker B270 | CONFIRMED_STATIC | custom container semantics not fully recovered |
+| DSP-002 | Header fields at 0x78/0x7C indicate 0x89E60 and 72 segment records | CONFIRMED_STATIC | meaning of 0x89E60 not yet proven |
+| DSP-003 | Segment directory begins at 0x80, has 72 16-byte records, ends at 0x500 | CONFIRMED_STATIC | fields parsed raw only |
+| DSP-004 | Segment type counts are 0x0100:59, 0x0101:2, 0x0102:5, 0x0000:2, 0x0001:1, 0x0002:3 | CONFIRMED_STATIC | type semantics unresolved |
+| DSP-005 | Component04 contains HiFi3z, HIFI4 3.0 and Xtensa Compiler 12.0.5 strings | CONFIRMED_STATIC | exact core identity/segment ownership unresolved |
+| DSP-006 | Segment offset field repeats across records; naive independent slicing is invalid | CONFIRMED_STATIC | source-offset/group semantics unknown |
+| DSP-007 | Read-only HIF parser passes synthetic and real component04 tests | CONFIRMED_RUNTIME_HOST | does not disassemble or execute DSP code |

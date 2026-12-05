@@ -182,3 +182,11 @@
 - [ ] Identify which segments contain HiFi3z code, HIFI4 code, data and BSS.
 - [ ] Obtain the matching Cadence Xtensa ISA configuration; do not assume NXP RT600 HiFi4 is compatible with HiFi3z.
 - [ ] Disassemble the correct DSP segments and trace IPC messages related to ANCHT/head orientation.
+
+
+## P0 — exact H_3Z_ides Xtensa decoder
+- [x] Recover component04 .xtensa.info core name, hardware version, config IDs and compiler version.
+- [x] Find a public HiSilicon project using the same H_3Z_ides core name as a toolchain reference.
+- [ ] Obtain the matching XtensaTools/config package for HW_CONFIGID0=0xc3b3dbfe and HW_CONFIGID1=0x214698fe.
+- [ ] Validate whether the public RG-2017.5 H_3Z_ides config is compatible with this firmware's LX7.0.5 / compiler 12.0.5 build.
+- [ ] Disassemble the correct HIF segments and identify ANCHT/pose-related DSP IPC handlers.

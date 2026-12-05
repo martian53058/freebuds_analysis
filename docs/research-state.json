@@ -519,14 +519,29 @@
       },
       "parser": "tools/inspect_hif_image.py",
       "offset_semantics": "unknown; do not slice segments independently using offset_field",
-      "extracted_segments": false
+      "extracted_segments": false,
+      "xtensa_info": {
+        "HW_CONFIGID0": "0xc3b3dbfe",
+        "HW_CONFIGID1": "0x214698fe",
+        "HW_VERSION": "LX7.0.5",
+        "CORE_NAME": "H_3Z_ides",
+        "compiler_version": "12.0.5"
+      }
     },
     "xtensa_tooling": {
       "installed": false,
-      "candidate_tool": "GNU binutils 2.43.1 xtensa-elf-objdump with Zephyr sdk-ng NXP RT600 HiFi4 overlay",
-      "overlay_commit": "f476930f661130f14e7e03250abf1d884da5e122",
-      "compatibility": "candidate for HIFI4 only; not confirmed for HiFi3z",
-      "container_network": "DNS unavailable during this session"
+      "exact_core_name": "H_3Z_ides",
+      "exact_hw_version": "LX7.0.5",
+      "config_ids": [
+        "0xc3b3dbfe",
+        "0x214698fe"
+      ],
+      "firmware_compiler_version": "12.0.5",
+      "public_reference": "https://github.com/163020233/Hwatch",
+      "public_reference_toolchain": "RG-2017.5-linux",
+      "public_reference_compatibility": "same core name, exact config ID and compatibility unverified",
+      "preferred_requirement": "matching XtensaTools/config package for H_3Z_ides and these HW_CONFIGID values",
+      "candidate_hifi4_overlay": "not suitable as default for H_3Z_ides"
     }
   },
   "component_07": {

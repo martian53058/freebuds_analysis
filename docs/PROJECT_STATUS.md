@@ -236,3 +236,8 @@ The function at 0x1009F5CC maps to copied address 0x0008B104 and is the confirme
 Component04 is a HIF container with signature CA FE D0 0D, marker B270, a 72-entry segment table at offset 0x80, and 16-byte records. The table ends at 0x500. Segment types are 0x0100 (59), 0x0101 (2), 0x0102 (5), 0x0000 (2), 0x0001 (1), and 0x0002 (3). Several offset fields repeat, so they are not treated as independent file offsets. No segment extraction or execution has been attempted.
 
 Strings identify iMedia Audio 8.0 HiFi3z Histen Mini 2.1.3, iMedia Audio AHA CS HIFI4 3.0, and Xtensa Compiler 12.0.5. The exact core configuration per segment remains unresolved. The analysis environment has no Xtensa disassembler/Ghidra installation and no network access for toolchain installation. A pinned NXP RT600 HiFi4 binutils overlay is a candidate for the HIFI4 portion only, not a proven HiFi3z decoder. See docs/reverse-engineering/component-04-hif-container.md.
+
+
+## Component04 Xtensa core identity refined (2026-12-05)
+
+The component04 `.xtensa.info` metadata identifies `CORE_NAME=H_3Z_ides`, `HW_VERSION=LX7.0.5`, `HW_CONFIGID0=0xc3b3dbfe`, `HW_CONFIGID1=0x214698fe`, and Xtensa Compiler Version 12.0.5. A public HiSilicon Hwatch project uses the same core name but a different toolchain release (RG-2017.5-linux); it is a useful architecture reference, not proof of exact binary compatibility. The NXP RT600 HiFi4 overlay is not the default choice for this HiFi3z core. A matching vendor XtensaTools/config package is still needed.

@@ -69,7 +69,7 @@ A PC-side JSON harness is available: `tools/simulate_rotation_predictor.py`. It 
 
 ## Component 04 DSP container
 
-Component 04 has a 72-entry HIF segment directory. A read-only parser is available at `tools/inspect_hif_image.py`; the segment offset semantics and exact HiFi3z/HiFi4 decoder configuration remain unresolved. See `docs/reverse-engineering/component-04-hif-container.md`.
+Component 04 has a 72-entry HIF segment directory and identifies its Xtensa core as `H_3Z_ides` (LX7.0.5, compiler 12.0.5). A read-only parser is available at `tools/inspect_hif_image.py`; the segment offset semantics and exact decoder configuration remain unresolved. See `docs/reverse-engineering/component-04-hif-container.md`.
 
 ## Reproducibility and distribution
 

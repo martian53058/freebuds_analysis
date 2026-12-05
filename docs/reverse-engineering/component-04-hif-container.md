@@ -62,3 +62,17 @@ It validates the header and enumerates all 72 raw segment records without extrac
 3. Obtain the exact Cadence Xtensa configuration for each core before disassembly.
 4. Trace DSP IPC and determine whether any DSP message contains head orientation or ANCHT state.
 5. Keep the component04 DSP path separate from component05 ARM task/AT command paths until direct IPC evidence links them.
+
+
+## Exact Xtensa core identity and toolchain lead
+
+The component's `.xtensa.info` metadata gives:
+- `HW_CONFIGID0=0xc3b3dbfe`;
+- `HW_CONFIGID1=0x214698fe`;
+- `HW_VERSION=LX7.0.5`;
+- `CORE_NAME=H_3Z_ides`;
+- `Xtensa Compiler Version 12.0.5`.
+
+This narrows the DSP core to the HiFi3z-family configuration named `H_3Z_ides`, rather than a generic HiFi4 target. A public HiSilicon project, [163020233/Hwatch](https://github.com/163020233/Hwatch), uses the same core name `H_3Z_ides` in its Xtensa build configuration, but uses toolchain release `RG-2017.5-linux`. That is a useful reference for the core family, not proof that its config files are binary-compatible with this firmware's `LX7.0.5` / compiler 12.0.5 configuration.
+
+The NXP RT600 HiFi4 binutils overlay is not an appropriate default for this H_3Z_ides image. Community Ghidra Xtensa languages found so far include HiFi3 Tiger Lake and HiFi4 RT600 variants, not this exact core/config ID. The analysis environment currently has no Xtensa disassembler and cannot reach external download servers, so a matching vendor XtensaTools/config package is still required for trustworthy DSP disassembly.

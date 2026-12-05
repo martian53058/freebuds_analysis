@@ -234,3 +234,13 @@ A string is not proof of execution. A command table entry is not proof of its se
 | DSP-005 | Component04 contains HiFi3z, HIFI4 3.0 and Xtensa Compiler 12.0.5 strings | CONFIRMED_STATIC | exact core identity/segment ownership unresolved |
 | DSP-006 | Segment offset field repeats across records; naive independent slicing is invalid | CONFIRMED_STATIC | source-offset/group semantics unknown |
 | DSP-007 | Read-only HIF parser passes synthetic and real component04 tests | CONFIRMED_RUNTIME_HOST | does not disassemble or execute DSP code |
+
+
+## Component04 Xtensa core identity
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| DSP-008 | Component04 .xtensa.info records CORE_NAME=H_3Z_ides and HW_VERSION=LX7.0.5 | CONFIRMED_STATIC | exact core config files not recovered |
+| DSP-009 | Component04 records HW_CONFIGID0=0xc3b3dbfe and HW_CONFIGID1=0x214698fe | CONFIRMED_STATIC | mapping from IDs to complete ISA options not recovered |
+| DSP-010 | Component04 records Xtensa Compiler Version 12.0.5 | CONFIRMED_STATIC | compiler release alone does not identify all instruction extensions |
+| DSP-011 | Public HiSilicon Hwatch build config uses core name H_3Z_ides with XtensaTools RG-2017.5-linux | CONFIRMED_EXTERNAL_REFERENCE | reference only; not proof of exact Huawei firmware config compatibility |

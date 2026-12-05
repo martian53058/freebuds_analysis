@@ -68,3 +68,6 @@ python tools/inspect_hif_image.py ./components/component_04.bin --json ./compone
 ~~~
 
 The parser enumerates all 72 segment records and reports repeated offset fields. It deliberately does not extract or execute segments because the HIF offset/overlay semantics and exact Xtensa core configuration remain unresolved.
+
+
+The HIF parser also extracts `.xtensa.info` metadata (core name, hardware version, config IDs and compiler version). The recovered component04 identifies `H_3Z_ides` / `LX7.0.5` / compiler 12.0.5. This does not replace the need for the matching XtensaTools configuration.

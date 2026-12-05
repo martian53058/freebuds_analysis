@@ -1,3 +1,9 @@
+## 2026-12-05 — identify component04 Xtensa core
+- Parsed .xtensa.info metadata: H_3Z_ides, LX7.0.5, config IDs 0xc3b3dbfe / 0x214698fe, compiler 12.0.5.
+- Found a public HiSilicon Hwatch project using the same H_3Z_ides core name with RG-2017.5; recorded as a reference, not a proven compatible toolchain.
+- Corrected tooling direction: do not assume the NXP RT600 HiFi4 overlay matches H_3Z_ides.
+- Extended HIF parser and tests to extract core metadata.
+
 ## 2026-12-05 — component04 HIF segment directory
 - Parsed the HIF header and all 72 segment records in component04 without assuming offset-field semantics.
 - Added a read-only parser and synthetic/real-component tests.

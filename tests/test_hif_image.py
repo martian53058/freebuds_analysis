@@ -29,6 +29,8 @@ class HifParserTests(unittest.TestCase):
         self.assertEqual(result["segment_count"], 2)
         self.assertEqual(result["segments"][1]["load_address_candidate"], "0xe8080000")
         self.assertEqual(result["repeated_offset_fields"], {"0x500": 2})
+        self.assertEqual(result["xtensa_info"]["CORE_NAME"], "H_3Z_ides")
+        self.assertEqual(result["xtensa_compiler_version"], "12.0.5")
 
     def test_rejects_bad_signature(self):
         data = bytearray(self.synthetic())
@@ -48,6 +50,9 @@ class HifParserTests(unittest.TestCase):
             result["segment_type_counts"],
             {"0x0": 2, "0x1": 1, "0x2": 3, "0x100": 59, "0x101": 2, "0x102": 5},
         )
+        self.assertEqual(result["xtensa_info"]["CORE_NAME"], "H_3Z_ides")
+        self.assertEqual(result["xtensa_info"]["HW_VERSION"], "LX7.0.5")
+        self.assertEqual(result["xtensa_compiler_version"], "12.0.5")
 
 
 if __name__ == "__main__":

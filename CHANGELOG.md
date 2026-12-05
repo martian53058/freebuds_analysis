@@ -1,3 +1,10 @@
+## 2026-12-05 — AT response output and cross-component sensor callback
+- Resolved the AT^HT response veneer into component-05 copied code and traced the generic output writer, selector and callback table.
+- Confirmed commu_task registers the selector-0xAA callback and frames output in a six-byte header before packet routing.
+- Found component03 message ID 0x2032 callback into component05 sensor ingestion function 0x100E3950.
+- Corrected manufacture_task mapping: 0x1009F5CC is task index9 manufacture_task, not MTS UART service.
+- Recorded component03 SPP APIs as a transport lead only; no AT command ingress link proven.
+
 ## 2026-12-05 — task-entry address map and MTS response-path correction
 - Expanded indexed task-create callsite mapping from 11 to 12 entries, adding task index 34 daemon_thread_task.
 - Inverse-mapped all 12 Thumb entry pointers through component05's copy table; withdrew the earlier component03/component09 attribution based on address prefixes.

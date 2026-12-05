@@ -207,3 +207,17 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-031 | AT^HT response veneer 0x101CECB8 targets 0x0008ACD5, which maps through component05 copy table to source 0x1009F19C | CONFIRMED_STATIC | physical output transport unresolved |
 | CMD-032 | Source routine 0x1009F19C wraps stream writer 0x1009F0D0 and OS queue/callback helpers | CONFIRMED_STATIC | no physical UART/Bluetooth mapping yet |
 | CMD-033 | Numeric address 0x0008ACD4 must not be attributed to component09 for this call path | CONFIRMED_STATIC | component09 has a separate image with overlapping numeric address range |
+
+
+## AT response output and cross-component sensor path
+
+| ID | Claim | Level | Limitation |
+|---|---|---|---|
+| OUT-001 | AT^HT response veneer 0x101CECB8 targets copied code 0x0008ACD4 / source 0x1009F19C | CONFIRMED_STATIC | target is component05 copy region, not component09 |
+| OUT-002 | response writer 0x1009F19C calls chunker 0x1009F0D0 and sink 0x1009EFF4 | CONFIRMED_STATIC | physical output transport unknown |
+| OUT-003 | sink uses selector RAM 0x2000112C and callback table RAM 0x20006138 for slots 0xAA..0xAC | CONFIRMED_STATIC | runtime selector/slot not observed |
+| OUT-004 | commu_task init registers selector 0xAA callback 0x00080EE5 and creates task index 2 with entry 0x00080F5D | CONFIRMED_STATIC | channel-0xAA callback's physical endpoint unknown |
+| OUT-005 | callback at source 0x100953AC frames output with a six-byte header template at 0x20005520 and calls 0x100952C0 | CONFIRMED_STATIC | header template's first byte and runtime content unknown |
+| OUT-006 | component03 table at 0x92CE8 maps message ID 0x2032 to callback 0x000CF489 / source 0x100E3950 | CONFIRMED_STATIC | message semantic label remains unconfirmed |
+| OUT-007 | component03 contains SPP server/client APIs and recvBthDataTask string | CONFIRMED_STATIC | no direct edge from SPP receive to AT^HT parser |
+| TASK-010 | source function 0x1009F5CC is task index9 manufacture_task via copy destination 0x0008B104 | CONFIRMED_STATIC | not the MTS UART service task |

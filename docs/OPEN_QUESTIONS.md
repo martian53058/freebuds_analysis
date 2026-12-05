@@ -161,3 +161,15 @@
 - [ ] Determine whether any indirect MTS event handler reaches AT^AUDIO/AT^HT command processing.
 - [ ] Find entrypoint pointers for task indices 15, 37, 44 and 47; do not infer them from matching names or helper routines.
 - [ ] Trace queue/callback behind 0x1009F0D0 to a physical transport/device without assuming it is UART or Bluetooth.
+
+
+## P0 — finish AT output and ingress transport trace
+- [x] Resolve AT^HT response veneer to component-05 copied-code helper 0x1009F19C.
+- [x] Trace response writer to callback selector/table at 0x2000112C / 0x20006138.
+- [x] Identify commu_task's selector-0xAA callback and six-byte message framing.
+- [x] Map component03 message ID 0x2032 to component05 sensor-ingestion callback 0x100E3950.
+- [ ] Recover runtime selector value and header template at 0x20005520.
+- [ ] Trace packet router 0x100952C0 through the final transport consumer.
+- [ ] Trace component03 SPP receive callback and prove/disprove whether it forwards AT command strings.
+- [ ] Keep MTS UART service separate from manufacture_task and prove its task-create caller.
+- [ ] Identify phone-facing quaternion packet and consumer.

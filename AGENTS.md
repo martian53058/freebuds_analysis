@@ -40,7 +40,7 @@ Record a unique ID, claim, evidence category, source artifact and SHA-256, compo
 ## Safety and scope
 - Do not claim access to unavailable files, hidden keys, private Huawei systems, or the user's physical device.
 - Do not publish signing keys, credentials, pairing secrets, or personal data.
-- Do not publish proprietary firmware blobs without redistribution rights; prefer derived metadata and reproducible scripts.
+- Do not publish proprietary firmware blobs without repository-owner authorization. For this project, the owner explicitly authorized public-repository publication of the original firmware, extracted component payloads, filesystem images, and audio resources; preserve source hashes and provenance, and do not expose credentials or unrelated personal data.
 - Treat UART pads, voltage, and route as UNKNOWN until established. Never connect an adapter based only on guessed pinout.
 - Only the two documented AT^TSENSOR parameter combinations are treated as read-only; do not generalize to other commands.
 - Do not flash firmware or issue undocumented write commands.

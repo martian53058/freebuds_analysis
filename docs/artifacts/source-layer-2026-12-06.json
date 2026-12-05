@@ -63,7 +63,16 @@
       "size_bytes": 1307384,
       "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
       "repository_target": "firmware/components/component_05.bin",
-      "status": "pending_binary_upload"
+      "status": "pending_binary_upload",
+      "compressed_transport": {
+        "file": "component_05.bin.xz",
+        "size_bytes": 660232,
+        "sha256": "d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157",
+        "local_path": "/mnt/data/freebuds_work/components/component_05.bin.xz",
+        "repository_target": "firmware/components/component_05.bin.xz",
+        "verified": "xz -t passed; decompressed bytes SHA-256 equals component_05.bin package-table SHA-256",
+        "status": "pending_binary_upload"
+      }
     },
     {
       "id": "06",
@@ -101,7 +110,7 @@
   "next_stage": {
     "id": "HT-ARM-05-CALLGRAPH",
     "input_layer": "firmware/components/component_05.bin",
-    "required_before_analysis": "component_05.bin must be uploaded and hash-verified in GitHub",
+    "required_before_analysis": "Upload firmware/components/component_05.bin.xz to GitHub; download/decompress it and verify SHA-256 7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9 before analysis.",
     "scope": "AT^HT parser/state helper call graph; ANCHT state side effects; MTS task/dispatch table; output callback xrefs",
     "do_not_repeat": [
       "source ZIP hash verification",
@@ -110,5 +119,5 @@
       "SBC audio decoding"
     ]
   },
-  "note": "This is an extraction checkpoint, not a completed GitHub binary upload. Cross-AI continuation must wait for the referenced binary layer to exist in the repository."
+  "note": "The raw component payloads and original archive are locally recovered and hash-verified. The component_05.bin.xz transport file is ready for upload. Binary publication is not complete until the repository contains the file and its bytes are independently revalidated."
 }

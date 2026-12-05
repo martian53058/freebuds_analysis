@@ -1,3 +1,9 @@
+## 2026-12-06 — component-05 upload package prepared
+
+- Prepared component_05.bin.xz (660,232 bytes) as a compact transport artifact for the next ARM reverse-engineering stage.
+- Verified the XZ stream and independently hashed its decompressed bytes against the component-05 package-table SHA-256.
+- GitHub binary upload is still pending; no new component-05 analysis was started before the layer was available in the repository.
+
 ## 2026-12-06 — layer-first research handoff
 
 - Added a mandatory layer-first research protocol so future AI sessions resume from uploaded, hash-verified component artifacts rather than re-extracting the original archive.

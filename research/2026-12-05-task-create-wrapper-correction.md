@@ -62,20 +62,20 @@ This proves that the entrypoint is not stored in the metadata/stack tables; it i
 
 ## Task creation callsites recovered so far
 
-Direct callers of 0x100A0248 have been identified for these task indices and entry pointers:
+Direct callers of 0x100A0248 have been identified for these 12 task indices and entry pointers. The copied-code address is the Thumb pointer with bit 0 cleared; the source address is recovered through the component05 startup copy mapping.
 
-| Task index | Task name | Entry Thumb pointer | Entry target address | Callsite |
-|---:|---|---:|---:|---:|
-| 0 | app_task | 0x000803BD | 0x000803BC | 0x10094984 |
-| 1 | forward_task | 0x00083331 | 0x00083330 | 0x10097A8E |
-| 2 | commu_task | 0x00080F5D | 0x00080F5C | 0x100956FA |
-| 3 | device_misc_task | 0x00082D65 | 0x00082D64 | 0x1009774E |
-| 5 | power_task | 0x000BFD79 | 0x000BFD78 | 0x100D3F36 |
-| 9 | manufacture_task | 0x0008B105 | 0x0008B104 | 0x1009F75A |
-| 10 | mass_data | 0x000C8505 | 0x000C8504 | 0x100DCA5A |
-| 13 | wear_task | 0x000B2189 | 0x000B2188 | 0x100C627E |
-| 16 | press_task | 0x000B7D81 | 0x000B7D80 | 0x100CCD82 |
-| 19 | hall_task | 0x000BF2A5 | 0x000BF2A4 | 0x100D3902 |
+| Task index | Task name | Entry Thumb pointer | Copied code address | Component05 source address | Callsite |
+|---:|---|---:|---:|---:|---:|
+| 0 | app_task | 0x000803BD | 0x000803BC | 0x10094884 | 0x10094984 |
+| 1 | forward_task | 0x00083331 | 0x00083330 | 0x100977F8 | 0x10097A8E |
+| 2 | commu_task | 0x00080F5D | 0x00080F5C | 0x10095424 | 0x100956FA |
+| 3 | device_misc_task | 0x00082D65 | 0x00082D64 | 0x1009722C | 0x1009774E |
+| 5 | power_task | 0x000BFD79 | 0x000BFD78 | 0x100D4240 | 0x100D3F36 |
+| 9 | manufacture_task | 0x0008B105 | 0x0008B104 | 0x1009F5CC | 0x1009F75A |
+| 10 | mass_data | 0x000C8505 | 0x000C8504 | 0x100DC9CC | 0x100DCA5A |
+| 13 | wear_task | 0x000B2189 | 0x000B2188 | 0x100C6650 | 0x100C627E |
+| 16 | press_task | 0x000B7D81 | 0x000B7D80 | 0x100CC248 | 0x100CCD82 |
+| 19 | hall_task | 0x000BF2A5 | 0x000BF2A4 | 0x100D376C | 0x100D3902 |
 | 28 | sys_task | 0x0008B939 | 0x0008B938 | 0x1009FE00 | 0x1009FD0C |
 | 34 | daemon_thread_task | 0x0008142D | 0x0008142C | 0x100958F4 | 0x10095B08 |
 

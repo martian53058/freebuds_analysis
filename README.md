@@ -59,6 +59,10 @@ Determine, with reproducible evidence:
 
 The task metadata and stack tables contain 48 task slots, but do not contain task entrypoint pointers. The generic create wrapper at `0x100A0248` receives the task index and entry pointer separately. Twelve direct create callsites have been mapped; all 12 entry pointers inverse-map into component05's startup copy region. The target head-tracking and MTS task entrypoints remain unresolved. See `research/2026-12-05-task-create-wrapper-correction.md`.
 
+## AT response and sensor data path
+
+AT^HT responses pass through a generic component-05 output writer and a runtime callback table; the physical endpoint is not yet identified. Component 03 message ID `0x2032` has a static callback into component-05 sensor ingestion at `0x100E3950`. Component 03 also has SPP-related APIs, but their connection to the AT command parser remains unproven. See `research/2026-12-05-at-response-and-cross-component-sensor-path.md`.
+
 ## Model-based predictor simulation
 
 A PC-side JSON harness is available: `tools/simulate_rotation_predictor.py`. It simulates only the recovered four-sample component-wise least-squares extrapolation and normalization; it does not emulate the IMU driver, AHRS, DSP, Bluetooth transport, or phone consumer. See `research/2026-12-05-predictor-simulation.md`.

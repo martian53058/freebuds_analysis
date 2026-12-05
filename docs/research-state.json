@@ -403,6 +403,13 @@
         "known_callback_thumb_pointer": "0x000C1A25",
         "known_callback_source": "0x100D5EEC",
         "semantics": "background callback purpose unresolved"
+      },
+      "manufacture_task_entry": {
+        "task_index": 9,
+        "thumb_pointer": "0x0008B105",
+        "code_address": "0x0008B104",
+        "source_address": "0x1009F5CC",
+        "semantics": "manufacture_task message loop; not MTS UART task"
       }
     },
     "predictor_task_entry": "0x53B4C",
@@ -440,6 +447,42 @@
       "queue_writer_source": "0x1009F0D0",
       "physical_transport": "unknown",
       "address_collision_note": "0x0008ACD4 also exists in component09's separate image; component05 startup copy mapping resolves this call target to component05 code"
+    },
+    "at_response_output": {
+      "veneer_thumb_pointer": "0x0008ACD5",
+      "target_code_address": "0x0008ACD4",
+      "target_source_address": "0x1009F19C",
+      "target_payload_offset": "0xF19C",
+      "writer": "0x1009F19C",
+      "chunker": "0x1009F0D0",
+      "sink": "0x1009EFF4",
+      "selector_ram": "0x2000112C",
+      "callback_table_ram": "0x20006138",
+      "supported_selectors": [
+        "0xAA",
+        "0xAB",
+        "0xAC"
+      ],
+      "commu_task_selector_aa_callback_thumb": "0x00080EE5",
+      "callback_source_address": "0x100953AC",
+      "callback_header_template_ram": "0x20005520",
+      "packet_router": "0x100952C0",
+      "active_selector_and_header_content": "unknown",
+      "physical_transport": "unknown"
+    },
+    "copy_table_derived_veneers": {
+      "0x101CE678": {
+        "thumb_pointer": "0x0008502D",
+        "code_address": "0x0008502C",
+        "source_address": "0x100994F4",
+        "payload_offset": "0x94F4"
+      },
+      "0x101CECB8": {
+        "thumb_pointer": "0x0008ACD5",
+        "code_address": "0x0008ACD4",
+        "source_address": "0x1009F19C",
+        "payload_offset": "0xF19C"
+      }
     }
   },
   "component_04": {
@@ -509,7 +552,11 @@
     "runtime contents and registration of MTS handler tables at 0x002B4210 and 0x002B3EAC",
     "whether an MTS indirect event handler reaches AudioCmdProcess",
     "physical transport behind component05 response queue writer 0x1009F0D0",
-    "entrypoint pointers for indexed task slots 15,37,44,47"
+    "entrypoint pointers for indexed task slots 15,37,44,47",
+    "runtime selector and header template for AT response writer",
+    "physical endpoint behind commu_task channel-0xAA callback",
+    "whether component03 SPP receive forwards AT command strings",
+    "semantic meaning of component03 message ID 0x2032"
   ],
   "read_first": [
     "AGENTS.md",
@@ -536,5 +583,18 @@
       "ANChT state effects",
       "Bluetooth/output packet format"
     ]
+  },
+  "component_03": {
+    "message_callback_table": {
+      "payload_offset": "0x92CE8",
+      "message_id": "0x2032",
+      "callbacks": [
+        "0x000CFEDD",
+        "0x000CF489"
+      ],
+      "second_callback_source_address": "0x100E3950",
+      "second_callback_payload_offset": "0x53950",
+      "semantics": "sensor-ingestion/processing callback strongly suggested; exact message label unknown"
+    }
   }
 }

@@ -22,10 +22,10 @@ class TaskTableTests(unittest.TestCase):
           47:("mts_uart_service_task","mts_uart_service",0x800),
         }
         for i,(meta_name,stack_name,size) in specs.items():
-            mo=0x1D00+i*0x20
+            mo=0x1000+i*0x40
             raw=meta_name.encode()+b"\0";data[mo:mo+len(raw)]=raw
             mptr=0x20001000+(mo-0x1E0)
-            so=mo+0x10
+            so=mo+0x20
             raw2=stack_name.encode()+b"\0";data[so:so+len(raw2)]=raw2
             sptr=0x20001000+(so-0x1E0)
             struct.pack_into("<III",data,0x2FF4+i*12,mptr,0x1e,0x2c)

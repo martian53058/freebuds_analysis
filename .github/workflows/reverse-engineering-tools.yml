@@ -4,6 +4,12 @@ on:
   push:
   pull_request:
 
+# Avoid a backlog of obsolete test runs when several documentation/tool commits
+# are pushed in quick succession. The newest commit for a branch wins.
+concurrency:
+  group: reverse-engineering-tools-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python-tests:
     runs-on: ubuntu-latest

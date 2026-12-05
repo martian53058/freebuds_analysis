@@ -1,6 +1,6 @@
 # Project status and handoff
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Executive summary
 
@@ -194,3 +194,16 @@ A model-based host simulator is now available at `tools/simulate_rotation_predic
 The service-loop candidate at source address 0x101885C8 (payload offset 0xF85C8) initializes through 0x1018A7E8, waits via veneer 0x101CE638, processes MTS records and invokes helper 0x10188288. The helper is called by the service loop and is not a proven separate task entry. Earlier packet analysis identified a 0xF1 ring/slot stride and 32-byte header with record-type branches 0x2B and 0x5A; exact packet fields remain unresolved.
 
 No direct call from the disassembled MTS service loop to AudioCmdProcess at 0x101AB168 has been found. The MTS UART service is therefore not yet proven to be the ingress for AT^AUDIO/AT^HT/AT^TSENSOR. AT^HT responses use veneer 0x101CECB8 → component09 address 0x8ACD5, but its backing device/transport is not identified. Do not assume MTS UART, FSB Debug UART and AT command transport are the same interface.
+
+
+## CI failure analysis and correction (2026-12-05)
+
+The latest GitHub Actions failure was reproduced from the job log. The full test suite ran 27 tests; 26 passed and one synthetic task-table fixture failed. The failing fixture placed the stack-name string at `meta_offset + 0x10`, which overlapped the tail of the longer metadata name for `sensors_data_task`. The parser consequently read the corrupted string `sensors_data_tassensors_data_task`. This was a test-fixture construction bug, not a firmware parser failure.
+
+The fixture now uses non-overlapping string slots (`meta_offset = 0x1000 + index * 0x40`, stack-name slot `meta_offset + 0x20`). The corrected parser and test were also run locally against the verified component-05 binary extracted from the uploaded update package; both tests passed (synthetic fixture and real component image).
+
+A second process issue amplified the failures: files were committed individually, causing a separate GitHub Actions run for each commit. The workflow now uses a per-ref concurrency group with `cancel-in-progress: true`, and future multi-file research updates should be committed atomically as one Git tree/commit.
+
+The firmware package hash was rechecked locally: `d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520`. Component 05 was extracted from `updatepkg.bin` and its SHA-256 matched the package table: `7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9`.
+
+**Validation boundary:** local task-table tests pass 2/2 on the real extracted image and synthetic fixture. The GitHub Actions full-suite rerun is still required after this commit. Firmware integration tests that require the proprietary component are intentionally not run in CI because the binary is not committed to the public repository.

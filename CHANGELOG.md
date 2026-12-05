@@ -1,3 +1,9 @@
+## 2026-12-05 — CI failure root cause and test fixture correction
+- Inspected the failed GitHub Actions job log: 27 tests ran, 1 failed because two synthetic fixture strings overlapped in memory.
+- Corrected the fixture to use separate 0x40-byte slots and reran both task-table tests locally against the real extracted component 05; 2/2 passed.
+- Added workflow concurrency cancellation to prevent redundant Actions runs for the same branch.
+- Committed the correction and investigation as one atomic commit.
+
 ## 2026-12-05 — MTS/AT transport boundary
 - Recorded the MTS service-loop and upload-helper call relationship.
 - Preserved the 0xF1 slot stride, 32-byte header and record-type leads 0x2B/0x5A as static findings with field semantics unresolved.

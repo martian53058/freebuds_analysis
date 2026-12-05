@@ -260,7 +260,7 @@ The original archive update_accessory_fw.zip was recovered from the user's Libra
 - ZIP integrity test: passed.
 
 The embedded updatepkg.bin was extracted and re-hashed:
-- size: 3,637,855 bytes;
+- size: 3,639,735 bytes;
 - SHA-256: 4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77.
 
 All eight component payloads were re-extracted once in the current working session and independently matched their package-table SHA-256 values (8/8). This was source-layer recovery only; no new reverse-engineering conclusions were derived from these payloads.

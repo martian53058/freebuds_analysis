@@ -13,7 +13,7 @@
   "updatepkg": {
     "local_path": "/mnt/data/freebuds_work/updatepkg.bin",
     "repository_target": "firmware/package/updatepkg.bin",
-    "size_bytes": 3637855,
+    "size_bytes": 3639735,
     "sha256": "4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77",
     "verification": "extracted from source archive; SHA-256 matches historical manifest",
     "repository_status": "pending_binary_upload"

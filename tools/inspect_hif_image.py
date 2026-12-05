@@ -22,19 +22,30 @@ SEGMENT_TABLE_OFFSET = 0x80
 SEGMENT_STRIDE = 16
 
 
+def _field_end(data: bytes, start: int, limit: int) -> int:
+    """Return the first NUL/newline/CR terminator used by HIF metadata."""
+    ends = [
+        pos for pos in (
+            data.find(b"\0", start, limit),
+            data.find(b"\n", start, limit),
+            data.find(b"\r", start, limit),
+        )
+        if pos >= 0
+    ]
+    return min(ends) if ends else -1
+
+
 def extract_ascii_assignment(data: bytes, key: str):
     marker = key.encode("ascii") + b"="
     start = data.find(marker)
     if start < 0:
         return None
     start += len(marker)
-    end = data.find(b"\\0", start, min(len(data), start + 160))
+    end = _field_end(data, start, min(len(data), start + 160))
     if end < 0:
         return None
-    value = data[start:end].decode("ascii", "replace")
+    value = data[start:end].decode("ascii", "replace").strip()
     return value.strip('"')
-
-
 def parse_hif(data: bytes) -> dict:
     if len(data) < SEGMENT_TABLE_OFFSET:
         raise ValueError("truncated HIF header")
@@ -64,9 +75,10 @@ def parse_hif(data: bytes) -> dict:
     compiler_version = None
     if compiler_pos >= 0:
         compiler_start = compiler_pos + len(compiler_marker)
-        compiler_end = data.find(b"\\0", compiler_start, min(len(data), compiler_start + 64))
+        compiler_end = _field_end(data, compiler_start, min(len(data), compiler_start + 64))
         if compiler_end >= 0:
-            compiler_version = data[compiler_start:compiler_end].decode("ascii", "replace")
+            compiler_text = data[compiler_start:compiler_end].decode("ascii", "replace").strip()
+            compiler_version = compiler_text.split()[0] if compiler_text else None
 
     rows = []
     for index in range(count):

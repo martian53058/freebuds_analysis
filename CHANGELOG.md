@@ -1,3 +1,11 @@
+## 2026-12-05 — HIF metadata parser and timeout-resilient CI
+- Fixed HIF metadata parsing for newline-delimited .xtensa.info assignments and NUL-delimited compiler build strings.
+- Rebuilt the synthetic HIF fixture with real newline/NUL bytes and proper quoting.
+- Re-extracted component04 from the original ZIP and verified its SHA-256 against the package table; corrected parser passed 3/3 tests including the real image.
+- Added per-test-module subprocess timeouts; timed-out modules are recorded and the runner continues, while final CI remains failed if any module fails or times out.
+- Set a 720-second overall test budget and 15-minute GitHub Actions job timeout.
+- Batched the changes into one atomic Git commit to avoid repeated Actions runs.
+
 ## 2026-12-05 — identify component04 Xtensa core
 - Parsed .xtensa.info metadata: H_3Z_ides, LX7.0.5, config IDs 0xc3b3dbfe / 0x214698fe, compiler 12.0.5.
 - Found a public HiSilicon Hwatch project using the same H_3Z_ides core name with RG-2017.5; recorded as a reference, not a proven compatible toolchain.

@@ -644,5 +644,23 @@
       "second_callback_payload_offset": "0x53950",
       "semantics": "sensor-ingestion/processing callback strongly suggested; exact message label unknown"
     }
+  },
+  "ci_timeout_strategy": {
+    "runner": "tools/run_tests_with_timeout.py",
+    "per_module_timeout_seconds": 60,
+    "overall_timeout_seconds": 720,
+    "github_actions_job_timeout_minutes": 15,
+    "behavior": "run each test module in its own process; after a module timeout continue to later modules; final exit is nonzero if any module failed, timed out, or was not run",
+    "hif_parser_validation": {
+      "component04_size": 1266272,
+      "component04_sha256": "e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6",
+      "metadata_terminators": [
+        "LF",
+        "CR",
+        "NUL"
+      ],
+      "compiler_string_terminator": "NUL",
+      "local_dynamic_tests": "3/3 passed against synthetic and actual component04"
+    }
   }
 }

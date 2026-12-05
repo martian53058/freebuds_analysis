@@ -241,3 +241,12 @@ Strings identify iMedia Audio 8.0 HiFi3z Histen Mini 2.1.3, iMedia Audio AHA CS 
 ## Component04 Xtensa core identity refined (2026-12-05)
 
 The component04 `.xtensa.info` metadata identifies `CORE_NAME=H_3Z_ides`, `HW_VERSION=LX7.0.5`, `HW_CONFIGID0=0xc3b3dbfe`, `HW_CONFIGID1=0x214698fe`, and Xtensa Compiler Version 12.0.5. A public HiSilicon Hwatch project uses the same core name but a different toolchain release (RG-2017.5-linux); it is a useful architecture reference, not proof of exact binary compatibility. The NXP RT600 HiFi4 overlay is not the default choice for this HiFi3z core. A matching vendor XtensaTools/config package is still needed.
+
+
+## CI timeout and HIF metadata parser correction (2026-12-05)
+
+The latest HIF-parser CI failure was traced to a malformed synthetic fixture and an overly narrow metadata terminator parser. The real component04 .xtensa.info assignments are newline-delimited, while compiler build strings are NUL-delimited. The parser now accepts NUL, LF and CR terminators and extracts the compiler version token. The fixture now contains actual newline and NUL bytes and properly quoted metadata.
+
+The exact original update archive was re-extracted locally. Component04 payload size is 1,266,272 bytes and SHA-256 e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6, matching the package component table. The corrected parser passed all three HIF tests against both the synthetic fixture and the actual component04 payload.
+
+The CI runner now executes each test_*.py module in its own subprocess. Each module has a 60-second timeout; a timed-out module is recorded and the runner continues with the remaining modules. The overall test budget is 720 seconds and the GitHub Actions job has a 15-minute hard timeout. Any failure, timeout or unrun module still makes the final job fail; no failed test is hidden or treated as passed.

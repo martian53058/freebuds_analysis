@@ -8681,6 +8681,27 @@
       "name": "packet_router",
       "value": "0x100952c0",
       "payload_offsets": []
+    },
+    {
+      "name": "mts_event_table_a",
+      "value": "0x2b4210",
+      "payload_offsets": [
+        "0xf7ce0",
+        "0xf882c"
+      ]
+    },
+    {
+      "name": "mts_event_table_b",
+      "value": "0x2b3eac",
+      "payload_offsets": [
+        "0xf7cec",
+        "0xf883c"
+      ]
+    },
+    {
+      "name": "component03_sensor_message_id",
+      "value": "0x2032",
+      "payload_offsets": []
     }
   ],
   "limitations": [

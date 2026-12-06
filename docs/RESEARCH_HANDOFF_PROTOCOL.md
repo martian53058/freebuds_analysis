@@ -62,4 +62,9 @@ Update docs/PROJECT_STATUS.md, docs/EVIDENCE_LEDGER.md, docs/OPEN_QUESTIONS.md, 
 
 ## Current checkpoint
 
-See docs/artifacts/source-layer-2026-12-06.json. The archive and eight components have been recovered and hash-verified locally, but the binary upload is still pending. The next analysis stage is gated on the GitHub copy of component_05.bin being present and hash-verified.
+See docs/artifacts/source-layer-2026-12-06.json. The uploaded component_05.bin.xz is present on main and hash-verified. Continue from this layer and its committed disassembly under disassembly/component_05/at_ht_control/. Do not re-extract the original ZIP. The next stage is HT-AT-INGRESS-02, focused on direct xrefs, generic AT input, MTS indirect tables and unresolved task entrypoints.
+
+
+## Component-05 AT/HT checkpoint (2026-12-06)
+
+The static control-chain report is research/2026-12-06-component05-at-ht-static-callchain.md. The input layer is firmware/components/component_05.bin.xz and is verified. The generated disassembly is committed at disassembly/component_05/at_ht_control/manifest.json. Do not redo the AT command table, parser veneer, ANCHT parameter handler or set_ht_dl register analysis unless contradictory evidence appears.

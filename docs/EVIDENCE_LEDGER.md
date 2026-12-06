@@ -102,7 +102,7 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-011 | Candidate syntax is AT^AUDIO=<module>,<subcommand>,<parameters>\r | INFERRED | parser passes a module token and subcommand token; no hardware test |
 | CMD-012 | cc0401_aha module descriptor points to table 0x10128FF0 with count 1; table exposes filter_dump | CONFIRMED_STATIC | does not expose set_ht_dl in this table |
 | HT-016 | Separate table at 0x95930 contains set_ht_dl with handler Thumb pointer 0x101BBE85 | CONFIRMED_STATIC | table consumer/registration unresolved |
-| HT-017 | set_ht_dl accepts 0/1, stores value at 0x5837B8B8 and updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | logical polarity and relationship to pose output unresolved |
+| HT-017 | set_ht_dl accepts 0/1, stores value at 0x002A4EB8 and updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | logical polarity and relationship to pose output unresolved |
 | HT-018 | set_ht_dl is reachable through AT^AUDIO=cc0401_aha,set_ht_dl,... | UNKNOWN / NOT SUPPORTED BY CURRENT MODULE TABLE | cc0401_aha descriptor currently exposes only filter_dump |
 
 
@@ -124,7 +124,7 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-017 | Module descriptor at 0x5BFA8 registers cc0401, table 0x10125904, count 14 | CONFIRMED_STATIC | physical AT ingress unknown |
 | CMD-018 | cc0401 command table includes set_ht_dl at payload offset 0x959A0, handler 0x101BBE85 | CONFIRMED_STATIC | command execution not hardware-tested |
 | CMD-019 | cc0401_aha is separate and exposes only filter_dump | CONFIRMED_STATIC | not the owner of set_ht_dl |
-| CMD-020 | set_ht_dl accepts 0/1, stores global 0x5837B8B8, updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | active-low bit's business meaning unknown |
+| CMD-020 | set_ht_dl accepts 0/1, stores global 0x002A4EB8, updates mask 0x8000 at 0x5837B380 | CONFIRMED_STATIC | active-low bit's business meaning unknown |
 | CMD-021 | Candidate command AT^AUDIO=cc0401,set_ht_dl,1 or 0 | INFERRED_STRONG | derived from dispatcher + module table; no physical command sent |
 | CMD-022 | A 19-module registry parser and integration test pass on the local verified component-05 binary | CONFIRMED_RUNTIME_HOST | does not validate physical earbud ingress |
 
@@ -244,3 +244,22 @@ A string is not proof of execution. A command table entry is not proof of its se
 | DSP-009 | Component04 records HW_CONFIGID0=0xc3b3dbfe and HW_CONFIGID1=0x214698fe | CONFIRMED_STATIC | mapping from IDs to complete ISA options not recovered |
 | DSP-010 | Component04 records Xtensa Compiler Version 12.0.5 | CONFIRMED_STATIC | compiler release alone does not identify all instruction extensions |
 | DSP-011 | Public HiSilicon Hwatch build config uses core name H_3Z_ides with XtensaTools RG-2017.5-linux | CONFIRMED_EXTERNAL_REFERENCE | reference only; not proof of exact Huawei firmware config compatibility |
+
+
+## Component-05 AT/HT control-chain revalidation (2026-12-06)
+
+| ID | Claim | Level | Evidence / limitation |
+|---|---|---|---|
+| CMD-034 | Canonical component-05 source mapping base is 0x10090000 | CONFIRMED_STATIC | offsets checked against uploaded payload and Thumb decoding |
+| CMD-035 | AT^HT parser chain is 0x101CE718 -> 0x0008F7DD -> 0x100A3CA4 -> 0x100BBFC4 -> 0x100BBECC | CONFIRMED_STATIC | veneer literal and inverse copy-map |
+| CMD-036 | AT^HT result 1 uses [1,0,0] through 0x101C03C8; result 0 routes through 0x101C042C and [6,0,0] at 0x1019F7B6 | CONFIRMED_STATIC | direct call edges; feature start/stop meaning inferred only |
+| CMD-037 | Value-1 path calls 0x1017FAF8 with 0x401; value-0 path calls it with 0x404 | CONFIRMED_STATIC | immediate arguments; resource semantics unknown |
+| CMD-038 | Shared state routine 0x1019F764 references 0x002A3ED0 field +0xC8 | CONFIRMED_STATIC | literal at payload 0x10F7AC and LDRB [base,#0xC8] |
+| CMD-039 | AT^AUDIO tokenizer chain is 0x101CE408 -> 0x000A79FD -> 0x100BBEC4 -> 0x100BBE74 | CONFIRMED_STATIC | veneer literal and inverse copy-map |
+| CMD-040 | AT^AUDIO command handler is invoked by BLX r3 at 0x101AB356 | CONFIRMED_STATIC | preceding LDR r3,[sb,#8] and argument setup; secondary BLX at 0x101AB3C6 role unknown |
+| HT-020 | ancht_set_param packs [p1,p2,p3], p1<=5, p2<=10, p3 byte, then calls 0x1019F764 | CONFIRMED_STATIC | handler instruction sequence; parameter meanings unknown |
+| HT-021 | set_ht_dl calls 0x101BEB28, which stores to global 0x002A4EB8 | CONFIRMED_STATIC | three-instruction store helper and literal at 0x101BEB30 |
+| HT-022 | set_ht_dl updates bit 15 at 0x5837B380 using base 0x58379000 + 0x2380; 1 clears, 0 sets | CONFIRMED_STATIC | literal base and handler argument setup |
+| CMD-041 | AT response veneer 0x101CECB8 -> 0x0008ACD5 -> source 0x1009F19C -> queue writer 0x1009F0D0 | CONFIRMED_STATIC | copied-code inverse mapping; physical transport unknown |
+
+The earlier set_ht_dl global address 0x5837B8B8 is withdrawn. The verified address is 0x002A4EB8. The actual store helper is 0x101BEB28, not 0x1015EB28.

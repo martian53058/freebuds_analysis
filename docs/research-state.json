@@ -88,7 +88,16 @@
         "type_field": 2,
         "handler_thumb_pointer": "0x101AAB6D",
         "handler_instruction_address": "0x101AAB6C",
-        "semantics": "unresolved candidate head-tracking control"
+        "semantics": "inferred feature start/stop; hardware unverified",
+        "handler": "0x101AAB6C",
+        "handler_payload_offset": "0x11AB6C",
+        "parser_veneer": "0x101CE718",
+        "parser_copy_stub": "0x100A3CA4",
+        "parser_wrapper": "0x100BBFC4",
+        "parser_core": "0x100BBECC",
+        "value_1_helper": "0x101C03C8",
+        "value_0_helper": "0x101C042C",
+        "response_veneer": "0x101CECB8"
       },
       "AT^TSENSOR": {
         "group": "SENSOR_CMD",
@@ -119,7 +128,20 @@
               "p2_max": 10,
               "p3": "narrowed to byte; parser upper bound unknown"
             },
-            "shared_state_setter": "0x1019F764"
+            "shared_state_setter": "0x1019F764",
+            "ancht_set_param": {
+              "handler": "0x101A0BFC",
+              "handler_payload_offset": "0x110BFC",
+              "p1_max": 5,
+              "p2_max": 10,
+              "p3": "narrowed to byte",
+              "record_order": [
+                "p1",
+                "p2",
+                "p3"
+              ],
+              "state_setter": "0x1019F764"
+            }
           },
           "cc0401": {
             "descriptor_payload_offset": "0x5BFA8",
@@ -140,7 +162,23 @@
               "AT^AUDIO=cc0401,set_ht_dl,1",
               "AT^AUDIO=cc0401,set_ht_dl,0"
             ],
-            "hardware_validated": false
+            "hardware_validated": false,
+            "set_ht_dl": {
+              "handler": "0x101BBE84",
+              "handler_payload_offset": "0x12BE84",
+              "global_store_helper": "0x101BEB28",
+              "global_state_address": "0x002A4EB8",
+              "register_bitfield_helper": "0x101BA164",
+              "register_base": "0x58379000",
+              "register_offset": "0x2380",
+              "register_address": "0x5837B380",
+              "register_mask": "0x8000",
+              "polarity": {
+                "0": "set bit",
+                "1": "clear bit"
+              },
+              "hardware_validated": false
+            }
           },
           "cc0401_aha": {
             "descriptor_payload_offset": "0x5BFC4",
@@ -151,7 +189,17 @@
             ]
           }
         },
-        "candidate_invocation": "AT^AUDIO=audio_manager,ancht_set_param,<p1>,<p2>,<p3>\\r"
+        "candidate_invocation": "AT^AUDIO=audio_manager,ancht_set_param,<p1>,<p2>,<p3>\\r",
+        "dispatcher": "0x101AB168",
+        "handler_thunk": "0x101AB454",
+        "tokenizer_chain": [
+          "0x101CE408",
+          "0x000A79FD",
+          "0x100BBEC4",
+          "0x100BBE74"
+        ],
+        "handler_indirect_call": "0x101AB356",
+        "secondary_indirect_call": "0x101AB3C6"
       }
     },
     "ancht": {
@@ -185,17 +233,16 @@
       "interpretation": "ANCHT audio-feature subsystem and HT downlink/configuration candidate; exact semantics and AT^HT relationship unresolved"
     },
     "set_ht_dl": {
-      "table_payload_offset": "0x959A0",
-      "handler_thumb_pointer": "0x101BBE85",
-      "accepted_values": [
-        0,
-        1
-      ],
-      "global_state_address": "0x5837B8B8",
+      "handler": "0x101BBE84",
+      "global_store_helper": "0x101BEB28",
+      "global_state_address": "0x002A4EB8",
+      "register_base": "0x58379000",
+      "register_offset": "0x2380",
       "register_address": "0x5837B380",
       "register_mask": "0x8000",
-      "consumer": "unknown",
-      "external_AT_AUDIO_exposure": "not proven"
+      "input_1": "clear bit",
+      "input_0": "set bit",
+      "function_semantics": "unknown"
     },
     "module_registry": {
       "modules_found": 19,
@@ -483,7 +530,71 @@
         "source_address": "0x1009F19C",
         "payload_offset": "0xF19C"
       }
-    }
+    },
+    "address_mapping": {
+      "source_base": "0x10090000",
+      "rule": "payload_offset = source_address - 0x10090000",
+      "copy_table": {
+        "source": "0x10094650",
+        "destination": "0x00080188",
+        "length": "0x52AB8"
+      },
+      "corrected_offsets": {
+        "at_ht_handler": "0x11AB6C",
+        "at_audio_dispatcher": "0x11B168",
+        "ancht_set_param_handler": "0x110BFC",
+        "set_ht_dl_handler": "0x12BE84",
+        "shared_state_setter": "0x10F764",
+        "at_ht_parser_veneer": "0x13E718",
+        "at_audio_token_veneer": "0x13E408",
+        "set_ht_dl_parser_veneer": "0x13E988",
+        "at_response_veneer": "0x13ECB8"
+      }
+    },
+    "at_ht_control": {
+      "handler": "0x101AAB6C",
+      "accepted_parser_results": [
+        0,
+        1
+      ],
+      "value_1_record": [
+        1,
+        0,
+        0
+      ],
+      "value_1_helper": "0x101C03C8",
+      "value_1_resource_key": "0x401",
+      "value_0_helper": "0x101C042C",
+      "value_0_record": [
+        6,
+        0,
+        0
+      ],
+      "value_0_resource_key": "0x404",
+      "parser_chain": [
+        "0x101CE718",
+        "0x0008F7DD",
+        "0x100A3CA4",
+        "0x100BBFC4",
+        "0x100BBECC"
+      ],
+      "response_chain": [
+        "0x101CECB8",
+        "0x0008ACD5",
+        "0x1009F19C",
+        "0x1009F0D0"
+      ],
+      "state_structure_base": "0x002A3ED0",
+      "state_field_offset": "0xC8",
+      "hardware_validated": false
+    },
+    "withdrawn_claims": [
+      {
+        "claim": "set_ht_dl global state address 0x5837B8B8",
+        "reason": "actual helper at 0x101BEB28 stores through literal 0x002A4EB8",
+        "status": "withdrawn"
+      }
+    ]
   },
   "component_04": {
     "header": "HIF:",
@@ -670,7 +781,19 @@
     "current_source_layer_manifest": "docs/artifacts/source-layer-2026-12-06.json",
     "source_archive_status": "pending_binary_upload",
     "component_payloads_status": "extracted_and_hash_verified_locally; pending_binary_upload",
-    "next_stage": "HT-ARM-05-CALLGRAPH",
-    "next_stage_gate": "upload firmware/components/component_05.bin and verify its repository SHA-256 before beginning new disassembly or xref work"
+    "next_stage": "HT-AT-INGRESS-02",
+    "next_stage_gate": "upload firmware/components/component_05.bin and verify its repository SHA-256 before beginning new disassembly or xref work",
+    "current_stage": "HT-AT-CONTROL-01",
+    "current_stage_status": "static_control_chain_revalidated",
+    "current_stage_report": "research/2026-12-06-component05-at-ht-static-callchain.md",
+    "disassembly_path": "disassembly/component_05/at_ht_control",
+    "next_stage_scope": "direct xrefs to task creation and AT dispatcher; generic AT input buffer producer; MTS indirect tables and unresolved task entrypoints",
+    "do_not_repeat": [
+      "source ZIP verification",
+      "updatepkg extraction",
+      "component extraction",
+      "SBC decoding",
+      "AT command table and control-handler decoding"
+    ]
   }
 }

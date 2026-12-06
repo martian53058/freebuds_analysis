@@ -2,8 +2,8 @@
 
 ## P0 — AT^HT command semantics and invocation
 - [ ] Trace handler at 0x101AAB6C end-to-end.
-- [ ] Resolve parser/helper 0x101CE718 and its argument grammar.
-- [ ] Resolve state/property helpers 0x101C03C8 and 0x101C042C.
+- [x] Resolve 0x101CE718 as a veneer to copied source stub 0x100A3CA4, wrapper 0x100BBFC4 and parser core 0x100BBECC; deeper grammar validation remains open.
+- [x] Resolve the static value-1 and value-0 helper paths at 0x101C03C8 and 0x101C042C, including [1,0,0] and [6,0,0]; runtime feature semantics remain open.
 - [ ] Determine whether parameter 0/1 means query, disable, enable, or a different mode.
 - [ ] Identify state/property key and whether it is persistent or session-only.
 - [ ] Trace side effects into task creation, predictor state, audio/DSP module state, or BLE output.
@@ -46,7 +46,7 @@
 - [ ] Do not treat 0x53950, 0x53B4C, 0xF8288, or 0xF85C8 as confirmed task entrypoints until their create callers are found.
 
 ## P0 — cc0401 set_ht_dl invocation and effect
-- [ ] Confirm AT^AUDIO=cc0401,set_ht_dl,0/1 parameter polarity from downstream state and register semantics.
+- [x] Confirm set_ht_dl stores to 0x002A4EB8 and toggles bit 15 at 0x5837B380 (1 clears, 0 sets); bit purpose remains unknown.
 - [ ] Trace who registers/consumes the cc0401 module and how AT^AUDIO reaches it.
 - [ ] Determine whether register 0x5837B380 bit 15 gates head-pose downlink, audio routing, or another codec function.
 - [ ] Prove whether set_ht_dl is necessary/sufficient for head-tracking output.
@@ -190,3 +190,12 @@
 - [ ] Obtain the matching XtensaTools/config package for HW_CONFIGID0=0xc3b3dbfe and HW_CONFIGID1=0x214698fe.
 - [ ] Validate whether the public RG-2017.5 H_3Z_ides config is compatible with this firmware's LX7.0.5 / compiler 12.0.5 build.
 - [ ] Disassemble the correct HIF segments and identify ANCHT/pose-related DSP IPC handlers.
+
+
+## 2026-12-06 next static ingress stage
+
+- [ ] Scan component05 for direct xrefs to 0x100A0248, 0x100B5184, 0x100B8664, 0x101AB168 and 0x100952C0.
+- [ ] Identify the generic AT command input buffer producer and top-level command-table indirect dispatch.
+- [ ] Resolve MTS event tables 0x002B4210 and 0x002B3EAC, then map task indices 15, 37, 44 and 47 without inferring from names.
+- [ ] Only after a concrete cross-component edge is found, upload component03 as the next input layer and trace SPP/Bluetooth receive callbacks.
+- [ ] Distinguish AT OK/ERROR output from pose telemetry; final pose packet remains unknown.

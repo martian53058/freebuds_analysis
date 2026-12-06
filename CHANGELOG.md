@@ -1,3 +1,13 @@
+## 2026-12-06 — AT/HT control chain revalidated from uploaded component 05
+
+- Reconfirmed the user-provided component_05.bin.xz path on main and verified compressed/raw SHA-256 values in GitHub Actions.
+- Reconstructed AT^HT parser veneer -> copied stub -> numeric parser wrapper/core and the two distinct state/lifecycle branches.
+- Reconstructed AT^AUDIO tokenization and the indirect command-handler BLX r3 call at 0x101AB356.
+- Confirmed ancht_set_param record order/ranges and set_ht_dl's global store at 0x002A4EB8 plus bit 15 operation at 0x5837B380.
+- Corrected the previous global address 0x5837B8B8 and helper address 0x1015EB28; the actual store helper is 0x101BEB28.
+- CI: 11 test modules passed, 0 failed, 0 timed out, 0 unrun. Component04 real-image test remains skipped pending component04 upload.
+- Physical AT ingress, real feature semantics, and phone-facing pose telemetry remain unproven.
+
 ## 2026-12-06 — deepen component-05 AT/HT call graph
 
 - Extended Thumb disassembly through the AT^AUDIO indirect handler call site at 0x101AB356.

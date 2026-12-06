@@ -105,7 +105,7 @@ Direct create-wrapper callsites have been mapped for 12 task indices: 0,1,2,3,5,
 
 ## Confirmed cc0401 module registration for set_ht_dl (2026-12-04)
 
-A full scan of 19 module descriptors found module `cc0401` at payload offset 0x5BFA8, command table 0x10125904, count 14. Its table includes `set_ht_dl` at payload offset 0x959A0 with handler Thumb pointer 0x101BBE85 (code at 0x101BBE84). The handler accepts 0/1, stores the value at global 0x5837B8B8, and updates mask 0x8000 at register address 0x5837B380. This supports candidate invocations `AT^AUDIO=cc0401,set_ht_dl,1\\r` and `AT^AUDIO=cc0401,set_ht_dl,0\\r`. This is statically confirmed registration/handler behavior; transport and whether the bit gates pose data are not yet confirmed.
+A full scan of 19 module descriptors found module `cc0401` at payload offset 0x5BFA8, command table 0x10125904, count 14. Its table includes `set_ht_dl` at payload offset 0x959A0 with handler Thumb pointer 0x101BBE85 (code at 0x101BBE84). The handler accepts 0/1, stores the value at global 0x002A4EB8, and updates mask 0x8000 at register address 0x5837B380. This supports candidate invocations `AT^AUDIO=cc0401,set_ht_dl,1\\r` and `AT^AUDIO=cc0401,set_ht_dl,0\\r`. This is statically confirmed registration/handler behavior; transport and whether the bit gates pose data are not yet confirmed.
 
 A separate `cc0401_aha` module exposes only `filter_dump`; it must not be confused with `cc0401`.
 
@@ -115,7 +115,7 @@ The `AT^AUDIO` command-table entry at payload offset 0x95124 points to handler 0
 
 The recovered `cc0401_aha` module descriptor at 0x5BFC4 points to table 0x10128FF0 with count 1; that table exposes only `filter_dump`. Therefore `set_ht_dl` is **not** proven reachable as `AT^AUDIO=cc0401_aha,set_ht_dl,...`.
 
-A separate low-level function table at payload offset 0x95930 contains `set_ht_dl` → handler 0x101BBE84. The handler parses 0/1, stores the value at global 0x5837B8B8, and updates mask 0x8000 at register address 0x5837B380 (base 0x2380 plus literal offset 0x58379000). This is strong evidence of an HT downlink gate, but the table's consumer and its relation to the phone-facing pose output remain unknown.
+A separate low-level function table at payload offset 0x95930 contains `set_ht_dl` → handler 0x101BBE84. The handler parses 0/1, stores the value at global 0x002A4EB8, and updates mask 0x8000 at register address 0x5837B380 (base 0x2380 plus literal offset 0x58379000). This is strong evidence of an HT downlink gate, but the table's consumer and its relation to the phone-facing pose output remain unknown.
 
 
 
@@ -179,7 +179,7 @@ The top-level command table at payload offset 0x95124 registers `AT^AUDIO` (hand
 
 The `AT^HT` handler parses 0/1. Value 1 packs command code [1,0,0] and calls wrapper 0x101C03C8, which passes packed value 1 to state function 0x1019F764. Value 0 calls a separate reset/disable wrapper 0x101C042C. Candidate commands are `AT^HT=1\\r` and `AT^HT=0\\r`; semantics/persistence are not yet hardware verified.
 
-The `audio_manager,ancht_set_param` handler packs three parsed bytes into a 24-bit scalar and calls the same state function 0x1019F764. The `cc0401,set_ht_dl` handler independently toggles global 0x5837B8B8 and mask 0x8000 at register 0x5837B380. These are separate control paths; the relationship between the high-level ANCHT state and the low-level HT downlink bit is not yet proven.
+The `audio_manager,ancht_set_param` handler packs three parsed bytes into a 24-bit scalar and calls the same state function 0x1019F764. The `cc0401,set_ht_dl` handler independently toggles global 0x002A4EB8 and mask 0x8000 at register 0x5837B380. These are separate control paths; the relationship between the high-level ANCHT state and the low-level HT downlink bit is not yet proven.
 
 AT^HT responses are sent through external veneer 0x101CECB8 (target 0x8ACD5). The physical ingress/egress transport is still unresolved. No evidence yet proves that the MTS UART service task is the AT command ingress; its loop appears to process MTS event/upload work and has no direct call to AudioCmdProcess in the current static call graph.
 
@@ -280,3 +280,16 @@ A new CI stage now decompresses this exact repository artifact, checks the raw c
 ## 2026-12-06 — component-05 AT/HT call graph extended
 
 The first real-firmware CI pass decoded 921 Thumb instructions across 16 windows. A follow-up checkpoint extends the AT^AUDIO dispatcher window through the indirect handler call at 0x101AB356 and adds the actual set_ht_dl state helper at 0x101BEB28. The previously selected 0x1015EB28 region was a wrong address and must not be treated as the set_ht_dl helper. Veneer literal targets are now recorded separately from the veneers themselves and mapped back through the startup copy table.
+
+
+## 2026-12-06 — AT/HT control chain revalidated from uploaded component 05
+
+The user-provided component path is confirmed and the repository copy is SHA-256 verified. The report is research/2026-12-06-component05-at-ht-static-callchain.md; selected Thumb disassembly and machine-readable metadata are committed under disassembly/component_05/at_ht_control/.
+
+- AT^HT parser chain: 0x101CE718 -> 0x0008F7DD -> 0x100A3CA4 -> 0x100BBFC4 -> 0x100BBECC.
+- AT^AUDIO dispatcher 0x101AB168 tokenizes via 0x101CE408 -> 0x000A79FD -> 0x100BBEC4 -> 0x100BBE74, then invokes command handlers through BLX r3 at 0x101AB356.
+- ancht_set_param at 0x101A0BFC packs [p1,p2,p3], checks p1<=5 and p2<=10, then calls 0x1019F764.
+- set_ht_dl at 0x101BBE84 stores the parsed value at 0x002A4EB8 via 0x101BEB28 and toggles bit 15 at register 0x5837B380 (1 clears, 0 sets).
+- AT response path resolves to internal queue writer 0x1009F19C -> 0x1009F0D0. Physical transport and pose telemetry remain unknown.
+
+The former set_ht_dl global address 0x5837B8B8 is withdrawn. The helper is 0x101BEB28, not 0x1015EB28.

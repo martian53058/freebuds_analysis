@@ -2232,27 +2232,150 @@
     },
     {
       "name": "mts_descriptor_registration_a",
-      "source_address": "0x10107780",
-      "payload_offset": "0x77780",
-      "requested_size": 288,
-      "decoded_instruction_count": 1,
-      "calls": []
+      "source_address": "0x101876b0",
+      "payload_offset": "0xf76b0",
+      "requested_size": 384,
+      "decoded_instruction_count": 99,
+      "calls": [
+        {
+          "instruction": "0x101876b8",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101876ce",
+          "mnemonic": "bl",
+          "target": "0x101cec28"
+        },
+        {
+          "instruction": "0x101876f4",
+          "mnemonic": "bl",
+          "target": "0x101cedf8"
+        },
+        {
+          "instruction": "0x10187706",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x1018775a",
+          "mnemonic": "bl",
+          "target": "0x101cedf8"
+        },
+        {
+          "instruction": "0x1018776e",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x1018778c",
+          "mnemonic": "bl",
+          "target": "0x101ce310"
+        }
+      ]
     },
     {
       "name": "mts_descriptor_registration_b",
-      "source_address": "0x10107900",
-      "payload_offset": "0x77900",
-      "requested_size": 288,
-      "decoded_instruction_count": 53,
-      "calls": []
+      "source_address": "0x101877d0",
+      "payload_offset": "0xf77d0",
+      "requested_size": 384,
+      "decoded_instruction_count": 68,
+      "calls": [
+        {
+          "instruction": "0x101877e4",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10187816",
+          "mnemonic": "bl",
+          "target": "0x101ce820"
+        },
+        {
+          "instruction": "0x10187824",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10187840",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        }
+      ]
     },
     {
       "name": "mts_descriptor_registration_c",
-      "source_address": "0x10108400",
-      "payload_offset": "0x78400",
-      "requested_size": 288,
-      "decoded_instruction_count": 3,
-      "calls": []
+      "source_address": "0x101882b0",
+      "payload_offset": "0xf82b0",
+      "requested_size": 384,
+      "decoded_instruction_count": 147,
+      "calls": [
+        {
+          "instruction": "0x101882b6",
+          "mnemonic": "bl",
+          "target": "0x101ce6a8"
+        },
+        {
+          "instruction": "0x101882c2",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101882d8",
+          "mnemonic": "bl",
+          "target": "0x10187d70"
+        },
+        {
+          "instruction": "0x10188314",
+          "mnemonic": "bl",
+          "target": "0x101ce6a8"
+        },
+        {
+          "instruction": "0x10188322",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10188330",
+          "mnemonic": "bl",
+          "target": "0x101ce430"
+        },
+        {
+          "instruction": "0x10188366",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10188384",
+          "mnemonic": "bl",
+          "target": "0x101ce430"
+        },
+        {
+          "instruction": "0x10188394",
+          "mnemonic": "bl",
+          "target": "0x101ce6a8"
+        },
+        {
+          "instruction": "0x101883a0",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101883d8",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101883e6",
+          "mnemonic": "bl",
+          "target": "0x101ce430"
+        },
+        {
+          "instruction": "0x10188424",
+          "mnemonic": "bl",
+          "target": "0x101ce6a8"
+        }
+      ]
     },
     {
       "name": "cmsis_thread_entry_candidate",

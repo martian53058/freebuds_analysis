@@ -33,6 +33,8 @@ jobs:
             --out artifacts/component05-ht-layer
       - name: Scan component-05 direct call xrefs and pointer references
         run: python tools/scan_component05_thumb_xrefs.py .ci/component_05.bin --out artifacts/component05-ht-layer/xrefs.json
+      - name: Export complete 48-slot task registry
+        run: python tools/inspect_task_registry.py .ci/component_05.bin --json artifacts/component05-ht-layer/task-registry.json
       - name: Resolve direct task-create callsite arguments
         run: python tools/analyze_task_create_callsites.py .ci/component_05.bin --out artifacts/component05-ht-layer/task-create-callers.json
       - name: Run dynamic tests with per-module timeout and continue-on-timeout

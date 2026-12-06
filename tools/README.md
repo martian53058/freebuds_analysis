@@ -85,3 +85,10 @@ python tools/analyze_task_create_callsites.py .ci/component_05.bin --out artifac
 ~~~
 
 This validator does not infer caller arguments from a blind linear Thumb sweep. It checks the 12 previously recovered function-boundary/data-flow mappings against actual BL callsites, 48-entry task metadata/stack tables, inverse startup copy map and target Thumb prologues. It explicitly retains task indices 15, 37, 44 and 47 as unresolved. CI also commits the raw, hash-verified component05.bin alongside its compressed source layer.
+
+
+## Component-05 MTS, task, sensor and response windows
+
+The verifier also emits selected Thumb windows for indexed and CMSIS-style task creation wrappers, commu_task, packet router, sensor-ingest callback, AT response sink, daemon callback registration, the MTS service/upload region around 0x10188400, and upload helper 0x10188288.
+
+The xref scanner also records raw references to MTS event-table bases 0x002B4210 and 0x002B3EAC. These addresses are table pointers, not proof of table contents or callback semantics.

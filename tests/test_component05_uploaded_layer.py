@@ -88,7 +88,13 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 30)
+            self.assertEqual(len(manifest["regions"]), 43)
+            by_name = {x["name"]: x for x in manifest["regions"]}
+            mts_targets = {x["target"] for x in by_name["mts_service_and_upload_region"]["calls"]}
+            self.assertIn("0x10188288", mts_targets)
+            self.assertIn("0x101ce678", mts_targets)
+            self.assertTrue(by_name["task_create_wrapper"]["decoded_instruction_count"] > 10)
+            self.assertTrue(by_name["sensor_ingest_callback"]["decoded_instruction_count"] > 10)
             by_name = {x["name"]: x for x in manifest["regions"]}
             def targets(name):
                 return {c["target"] for c in by_name[name]["calls"] if c.get("target") != "indirect"}

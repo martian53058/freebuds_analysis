@@ -42,6 +42,19 @@ REGIONS = [
     ("set_ht_dl_parser_veneer", 0x101CE988, 0x20),
     ("at_response_veneer", 0x101CECB8, 0x20),
     ("at_response_output", 0x1009F19C, 0x100),
+    ("task_create_wrapper", 0x100A0248, 0x90),
+    ("task_descriptor_wrapper", 0x100B5184, 0xB0),
+    ("cmsis_task_create_candidate", 0x100B8664, 0x120),
+    ("commu_task_entry", 0x10095424, 0x220),
+    ("packet_router", 0x100952C0, 0x140),
+    ("sensor_ingest_callback", 0x100E3950, 0x180),
+    ("sensor_packet_dispatch", 0x100DEB30, 0x80),
+    ("at_response_sink", 0x1009EFF4, 0x180),
+    ("daemon_task_entry", 0x100958F4, 0x120),
+    ("daemon_callback_register", 0x10095B48, 0x80),
+    ("daemon_callback_register_caller", 0x100D6780, 0x100),
+    ("mts_service_and_upload_region", 0x10188400, 0x500),
+    ("mts_upload_helper", 0x10188288, 0x120),
 ]
 
 VENEERS = [

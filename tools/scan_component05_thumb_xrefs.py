@@ -40,6 +40,9 @@ POINTERS = {
     "mts_upload_helper": 0x10188288,
     "at_response_output": 0x1009F19C,
     "packet_router": 0x100952C0,
+    "mts_event_table_a": 0x002B4210,
+    "mts_event_table_b": 0x002B3EAC,
+    "component03_sensor_message_id": 0x00002032,
 }
 
 def sha(data: bytes) -> str:

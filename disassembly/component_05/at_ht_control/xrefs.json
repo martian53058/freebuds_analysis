@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "source": {
+    "path": ".ci/component_05.bin",
+    "size_bytes": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "mapping_base": "0x10090000"
+  },
+  "method": "2-byte-aligned Thumb-2 candidate scan; Capstone validates each decoded BL/BLX immediate",
+  "direct_call_xrefs": [
+    {
+      "source_address": "0x10094984",
+      "payload_offset": "0x4984",
+      "bytes": "0bf060fc",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x10094ab2",
+      "payload_offset": "0x4ab2",
+      "bytes": "20f067fb",
+      "mnemonic": "bl",
+      "target_address": "0x100b5184",
+      "target_name": "task_descriptor_wrapper"
+    },
+    {
+      "source_address": "0x10094ac8",
+      "payload_offset": "0x4ac8",
+      "bytes": "20f05cfb",
+      "mnemonic": "bl",
+      "target_address": "0x100b5184",
+      "target_name": "task_descriptor_wrapper"
+    },
+    {
+      "source_address": "0x10095640",
+      "payload_offset": "0x5640",
+      "bytes": "fff73efe",
+      "mnemonic": "bl",
+      "target_address": "0x100952c0",
+      "target_name": "packet_router"
+    },
+    {
+      "source_address": "0x100956fa",
+      "payload_offset": "0x56fa",
+      "bytes": "0af0a5fd",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x10095b08",
+      "payload_offset": "0x5b08",
+      "bytes": "0af09efb",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x10095ec8",
+      "payload_offset": "0x5ec8",
+      "bytes": "09f068f9",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x10095ee2",
+      "payload_offset": "0x5ee2",
+      "bytes": "09f05bf9",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x10095fe0",
+      "payload_offset": "0x5fe0",
+      "bytes": "09f0dcf8",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x1009774e",
+      "payload_offset": "0x774e",
+      "bytes": "08f07bfd",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x10097a8e",
+      "payload_offset": "0x7a8e",
+      "bytes": "08f0dbfb",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x1009c9d2",
+      "payload_offset": "0xc9d2",
+      "bytes": "02f0e3fb",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x1009f1ba",
+      "payload_offset": "0xf1ba",
+      "bytes": "fff789ff",
+      "mnemonic": "bl",
+      "target_address": "0x1009f0d0",
+      "target_name": "at_response_chunk_writer"
+    },
+    {
+      "source_address": "0x1009f210",
+      "payload_offset": "0xf210",
+      "bytes": "fff7c4ff",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x1009f25c",
+      "payload_offset": "0xf25c",
+      "bytes": "fff738ff",
+      "mnemonic": "bl",
+      "target_address": "0x1009f0d0",
+      "target_name": "at_response_chunk_writer"
+    },
+    {
+      "source_address": "0x1009f3d6",
+      "payload_offset": "0xf3d6",
+      "bytes": "fff7e1fe",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x1009f75a",
+      "payload_offset": "0xf75a",
+      "bytes": "00f075fd",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x1009fd0c",
+      "payload_offset": "0xfd0c",
+      "bytes": "00f09cfa",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x100a0294",
+      "payload_offset": "0x10294",
+      "bytes": "14f076ff",
+      "mnemonic": "bl",
+      "target_address": "0x100b5184",
+      "target_name": "task_descriptor_wrapper"
+    },
+    {
+      "source_address": "0x100b5216",
+      "payload_offset": "0x25216",
+      "bytes": "03f025fa",
+      "mnemonic": "bl",
+      "target_address": "0x100b8664",
+      "target_name": "cmsis_task_create_candidate"
+    },
+    {
+      "source_address": "0x100b7914",
+      "payload_offset": "0x27914",
+      "bytes": "00f0a6fe",
+      "mnemonic": "bl",
+      "target_address": "0x100b8664",
+      "target_name": "cmsis_task_create_candidate"
+    },
+    {
+      "source_address": "0x100c627e",
+      "payload_offset": "0x3627e",
+      "bytes": "d9f7e3ff",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x100c6fe0",
+      "payload_offset": "0x36fe0",
+      "bytes": "d8f7dcf8",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x100cc3cc",
+      "payload_offset": "0x3c3cc",
+      "bytes": "d2f780fe",
+      "mnemonic": "bl",
+      "target_address": "0x1009f0d0",
+      "target_name": "at_response_chunk_writer"
+    },
+    {
+      "source_address": "0x100ccd82",
+      "payload_offset": "0x3cd82",
+      "bytes": "d3f761fa",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x100cd640",
+      "payload_offset": "0x3d640",
+      "bytes": "d1f7acfd",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x100d3902",
+      "payload_offset": "0x43902",
+      "bytes": "ccf7a1fc",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x100d3f36",
+      "payload_offset": "0x43f36",
+      "bytes": "ccf787f9",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x100d607e",
+      "payload_offset": "0x4607e",
+      "bytes": "c9f78df8",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x100d6156",
+      "payload_offset": "0x46156",
+      "bytes": "c9f721f8",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x100d6278",
+      "payload_offset": "0x46278",
+      "bytes": "c8f790ff",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x100d6302",
+      "payload_offset": "0x46302",
+      "bytes": "c8f74bff",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x100d653e",
+      "payload_offset": "0x4653e",
+      "bytes": "c8f72dfe",
+      "mnemonic": "bl",
+      "target_address": "0x1009f19c",
+      "target_name": "at_response_output"
+    },
+    {
+      "source_address": "0x100dba68",
+      "payload_offset": "0x4ba68",
+      "bytes": "d9f78cfb",
+      "mnemonic": "bl",
+      "target_address": "0x100b5184",
+      "target_name": "task_descriptor_wrapper"
+    },
+    {
+      "source_address": "0x100dca5a",
+      "payload_offset": "0x4ca5a",
+      "bytes": "c3f7f5fb",
+      "mnemonic": "bl",
+      "target_address": "0x100a0248",
+      "target_name": "task_create_wrapper"
+    },
+    {
+      "source_address": "0x100deb68",
+      "payload_offset": "0x4eb68",
+      "bytes": "04f0f2fe",
+      "mnemonic": "bl",
+      "target_address": "0x100e3950",
+      "target_name": "sensor_ingest_callback"
+    },
+    {
+      "source_address": "0x1018850a",
+      "payload_offset": "0xf850a",
+      "bytes": "fff7bdfe",
+      "mnemonic": "bl",
+      "target_address": "0x10188288",
+      "target_name": "mts_upload_helper"
+    },
+    {
+      "source_address": "0x10188566",
+      "payload_offset": "0xf8566",
+      "bytes": "fff78ffe",
+      "mnemonic": "bl",
+      "target_address": "0x10188288",
+      "target_name": "mts_upload_helper"
+    },
+    {
+      "source_address": "0x1018875c",
+      "payload_offset": "0xf875c",
+      "bytes": "fff794fd",
+      "mnemonic": "bl",
+      "target_address": "0x10188288",
+      "target_name": "mts_upload_helper"
+    },
+    {
+      "source_address": "0x101887ca",
+      "payload_offset": "0xf87ca",
+      "bytes": "fff75dfd",
+      "mnemonic": "bl",
+      "target_address": "0x10188288",
+      "target_name": "mts_upload_helper"
+    },
+    {
+      "source_address": "0x1019fd06",
+      "payload_offset": "0x10fd06",
+      "bytes": "fff72dfd",
+      "mnemonic": "bl",
+      "target_address": "0x1019f764",
+      "target_name": "ancht_state_setter"
+    },
+    {
+      "source_address": "0x1019fe46",
+      "payload_offset": "0x10fe46",
+      "bytes": "fff78dfc",
+      "mnemonic": "bl",
+      "target_address": "0x1019f764",
+      "target_name": "ancht_state_setter"
+    },
+    {
+      "source_address": "0x1019fe80",
+      "payload_offset": "0x10fe80",
+      "bytes": "fff770fc",
+      "mnemonic": "bl",
+      "target_address": "0x1019f764",
+      "target_name": "ancht_state_setter"
+    },
+    {
+      "source_address": "0x101a0c8e",
+      "payload_offset": "0x110c8e",
+      "bytes": "fef769fd",
+      "mnemonic": "bl",
+      "target_address": "0x1019f764",
+      "target_name": "ancht_state_setter"
+    },
+    {
+      "source_address": "0x101aab9c",
+      "payload_offset": "0x11ab9c",
+      "bytes": "15f014fc",
+      "mnemonic": "bl",
+      "target_address": "0x101c03c8",
+      "target_name": "ht_value_one_helper"
+    },
+    {
+      "source_address": "0x101aabde",
+      "payload_offset": "0x11abde",
+      "bytes": "15f025fc",
+      "mnemonic": "bl",
+      "target_address": "0x101c042c",
+      "target_name": "ht_value_zero_helper"
+    },
+    {
+      "source_address": "0x101bbea0",
+      "payload_offset": "0x12bea0",
+      "bytes": "02f042fe",
+      "mnemonic": "bl",
+      "target_address": "0x101beb28",
+      "target_name": "set_ht_dl_store_helper"
+    },
+    {
+      "source_address": "0x101c03e4",
+      "payload_offset": "0x1303e4",
+      "bytes": "dff7bef9",
+      "mnemonic": "bl",
+      "target_address": "0x1019f764",
+      "target_name": "ancht_state_setter"
+    }
+  ],
+  "raw_pointer_references": [
+    {
+      "name": "at_audio_handler_thumb",
+      "value": "0x101ab455",
+      "payload_offsets": [
+        "0x9512c"
+      ]
+    },
+    {
+      "name": "at_ht_handler_thumb",
+      "value": "0x101aab6d",
+      "payload_offsets": [
+        "0x95138"
+      ]
+    },
+    {
+      "name": "at_audio_dispatcher",
+      "value": "0x101ab168",
+      "payload_offsets": []
+    },
+    {
+      "name": "task_create_wrapper",
+      "value": "0x100a0248",
+      "payload_offsets": []
+    },
+    {
+      "name": "task_descriptor_wrapper",
+      "value": "0x100b5184",
+      "payload_offsets": []
+    },
+    {
+      "name": "cmsis_task_create_candidate",
+      "value": "0x100b8664",
+      "payload_offsets": []
+    },
+    {
+      "name": "mts_service_loop_candidate",
+      "value": "0x101885c8",
+      "payload_offsets": []
+    },
+    {
+      "name": "mts_upload_helper",
+      "value": "0x10188288",
+      "payload_offsets": []
+    },
+    {
+      "name": "at_response_output",
+      "value": "0x1009f19c",
+      "payload_offsets": []
+    },
+    {
+      "name": "packet_router",
+      "value": "0x100952c0",
+      "payload_offsets": []
+    }
+  ],
+  "limitations": [
+    "A linear byte scan can produce false candidates in literal/data areas; inspect instruction context before promoting a hit.",
+    "Indirect BLX rN calls are not resolved by this scan.",
+    "Absence of a direct BL does not rule out callback-table or event-table dispatch."
+  ]
+}

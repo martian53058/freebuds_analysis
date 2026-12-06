@@ -6261,6 +6261,44 @@
       ]
     }
   ],
+  "literal_load_xrefs": [
+    {
+      "instruction_address": "0x10187b1c",
+      "payload_offset": "0xf7b1c",
+      "instruction_bytes": "7048",
+      "destination_register": "r0",
+      "literal_address": "0x10187ce0",
+      "literal_payload_offset": "0xf7ce0",
+      "literal_value": "0x2b4210"
+    },
+    {
+      "instruction_address": "0x10187b3c",
+      "payload_offset": "0xf7b3c",
+      "instruction_bytes": "6b48",
+      "destination_register": "r0",
+      "literal_address": "0x10187cec",
+      "literal_payload_offset": "0xf7cec",
+      "literal_value": "0x2b3eac"
+    },
+    {
+      "instruction_address": "0x10188660",
+      "payload_offset": "0xf8660",
+      "instruction_bytes": "724a",
+      "destination_register": "r2",
+      "literal_address": "0x1018882c",
+      "literal_payload_offset": "0xf882c",
+      "literal_value": "0x2b4210"
+    },
+    {
+      "instruction_address": "0x10188694",
+      "payload_offset": "0xf8694",
+      "instruction_bytes": "694a",
+      "destination_register": "r2",
+      "literal_address": "0x1018883c",
+      "literal_payload_offset": "0xf883c",
+      "literal_value": "0x2b3eac"
+    }
+  ],
   "task_creation_callsite_contexts": [
     {
       "source_address": "0x10094984",

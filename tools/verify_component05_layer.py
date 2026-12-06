@@ -72,6 +72,8 @@ REGIONS = [
     ("mts_descriptor_registration_b", 0x101877D0, 0x180),
     ("mts_descriptor_registration_c", 0x101882B0, 0x180),
     ("cmsis_thread_entry_candidate", 0x100B777C, 0x180),
+    ("task_entry_trampoline_candidate", 0x10094A44, 0x100),
+    ("task_descriptor_target_b_candidate", 0x100A18A4, 0x100),
 ]
 
 VENEERS = [

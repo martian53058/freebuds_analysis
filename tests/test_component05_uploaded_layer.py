@@ -88,7 +88,7 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 55)
+            self.assertEqual(len(manifest["regions"]), 57)
             by_name = {x["name"]: x for x in manifest["regions"]}
             branch_a_targets = {x["target"] for x in by_name["mts_upload_branch_a"]["calls"]}
             branch_b_targets = {x["target"] for x in by_name["mts_upload_branch_b"]["calls"]}
@@ -102,6 +102,13 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(veneers["mts_api_b"]["copied_code_source_target"], "0x100bea56")
             self.assertTrue(by_name["task_create_wrapper"]["decoded_instruction_count"] > 10)
             self.assertTrue(by_name["sensor_ingest_callback"]["decoded_instruction_count"] > 10)
+            mts_insns = by_name["mts_event_table_registration"]["instructions"]
+            mts_at = {x["address"]: x for x in mts_insns}
+            self.assertEqual(mts_at["0x10187b30"]["mnemonic"], "strls.w")
+            self.assertEqual(mts_at["0x10187b4e"]["mnemonic"], "strls.w")
+            loop_insns = by_name["mts_service_loop_candidate"]["instructions"]
+            self.assertTrue(any(x["address"] == "0x101886a4" and x["mnemonic"] == "blx" for x in loop_insns))
+            self.assertTrue(any(x["address"] == "0x101886d8" and x["mnemonic"] == "blx" for x in loop_insns))
             factory_targets = {x["target"] for x in by_name["task_descriptor_factory"]["calls"]}
             self.assertIn("0x100b5184", factory_targets)
             self.assertIn("0x100b8664", {x["target"] for x in by_name["cmsis_thread_create_caller"]["calls"]})

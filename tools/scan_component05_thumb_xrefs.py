@@ -43,6 +43,11 @@ POINTERS = {
     "mts_event_table_a": 0x002B4210,
     "mts_event_table_b": 0x002B3EAC,
     "component03_sensor_message_id": 0x00002032,
+    "mts_descriptor_table_a": 0x002A1B68,
+    "mts_descriptor_table_b": 0x002A1B04,
+    "mts_service_entry_thumb": 0x101885C9,
+    "mts_register_entry_thumb": 0x10187B01,
+    "cmsis_thread_entry_thumb": 0x100B777D,
 }
 
 def sha(data: bytes) -> str:
@@ -103,7 +108,7 @@ def scan_direct_calls(data: bytes):
 def scan_literal_load_xrefs(data: bytes):
     # Thumb-1 LDR Rt,[PC,#imm8*4] literal references. These are useful for
     # finding code that consumes the MTS dispatch-table pointers.
-    wanted = {0xF7CE0, 0xF7CEC, 0xF882C, 0xF883C}
+    wanted = {0xF7CE0, 0xF7CE4, 0xF7CE8, 0xF7CEC, 0xF882C, 0xF883C}
     found = []
     for off in range(0, len(data) - 1, 2):
         half = int.from_bytes(data[off:off+2], "little")

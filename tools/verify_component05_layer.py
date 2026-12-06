@@ -66,7 +66,9 @@ REGIONS = [
     ("task_descriptor_factory", 0x10094A9C, 0x90),
     ("dynamic_task_descriptor_caller", 0x100DBA20, 0xA0),
     ("cmsis_thread_create_caller", 0x100B78E4, 0x100),
-    ("mts_event_table_registration", 0x10187B00, 0x100),
+    ("mts_event_table_registration", 0x10187B00, 0x300),
+    ("mts_table_register_helper", 0x10187AB8, 0x80),
+    ("cmsis_thread_entry_candidate", 0x100B777C, 0x180),
 ]
 
 VENEERS = [

@@ -26,6 +26,10 @@ class Component05XrefScanTests(unittest.TestCase):
             literal_xrefs = parsed["literal_load_xrefs"]
             self.assertTrue(any(x["literal_payload_offset"] == "0xf882c" for x in literal_xrefs))
             self.assertTrue(any(x["literal_payload_offset"] == "0xf883c" for x in literal_xrefs))
+            table_a = [x for x in literal_xrefs if x["literal_payload_offset"] == "0xf7ce4"]
+            table_b = [x for x in literal_xrefs if x["literal_payload_offset"] == "0xf7ce8"]
+            self.assertTrue(any(x["instruction_address"] == "0x10187b1e" and x["literal_value"] == "0x2a1b68" for x in table_a))
+            self.assertTrue(any(x["instruction_address"] == "0x10187b3a" and x["literal_value"] == "0x2a1b04" for x in table_b))
             self.assertTrue(any(x["name"]=="at_ht_handler_thumb" and "0x95138" in x["payload_offsets"]
                                 for x in parsed["raw_pointer_references"]))
             self.assertTrue(any(x["name"]=="at_audio_handler_thumb" and "0x9512c" in x["payload_offsets"]

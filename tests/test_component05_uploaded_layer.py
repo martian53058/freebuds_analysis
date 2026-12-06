@@ -88,13 +88,17 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 27)
+            self.assertEqual(len(manifest["regions"]), 30)
             by_name = {x["name"]: x for x in manifest["regions"]}
             def targets(name):
                 return {c["target"] for c in by_name[name]["calls"] if c.get("target") != "indirect"}
             self.assertTrue({"0x101ce718", "0x101c03c8", "0x101c042c"} <= targets("at_ht_handler"))
-            self.assertTrue({"0x1019f764", "0x1019f7b6", "0x1019f7b0"} <= targets("ancht_set_param_handler"))
+            self.assertIn("0x1019f764", targets("ancht_set_param_handler"))
+            self.assertIn("0x1019f7b0", targets("ht_value_one_helper"))
+            self.assertIn("0x1019f7b6", targets("ht_value_zero_helper"))
             self.assertTrue({"0x101beb28", "0x101ba164"} <= targets("set_ht_dl_handler"))
+            self.assertIn("0x101c0560", targets("ancht_state_helper_6"))
+            self.assertIn("0x101c0d2c", targets("ancht_state_helper_6"))
             self.assertIn("0x101ab356", {c["instruction"] for c in by_name["at_audio_dispatcher"]["calls"] if c["target"] == "indirect"})
             literals = manifest["global_pointer_literals"]
             self.assertEqual(literals["set_ht_dl_state_global"]["value"], "0x2a4eb8")

@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: write
+
 # Avoid a backlog of obsolete test runs when several documentation/tool commits
 # are pushed in quick succession. The newest commit for a branch wins.
 concurrency:
@@ -38,3 +41,18 @@ jobs:
           path: artifacts/component05-ht-layer/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Commit component-05 disassembly checkpoint
+        if: success() && github.event_name == 'push'
+        run: |
+          mkdir -p disassembly/component_05/at_ht_control
+          cp -R artifacts/component05-ht-layer/. disassembly/component_05/at_ht_control/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add disassembly/component_05/at_ht_control
+          if git diff --cached --quiet; then
+            echo "No disassembly changes to commit"
+            exit 0
+          fi
+          git commit -m "research: preserve component-05 AT HT disassembly [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

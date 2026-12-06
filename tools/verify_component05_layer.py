@@ -155,9 +155,9 @@ def main():
                 "value": hex(u32(raw, 0x12EB30)),
             },
             "register_base_for_set_ht_dl": {
-                "literal_source_address": "0x101BA194",
-                "payload_offset": "0x12A194",
-                "value": hex(u32(raw, 0x12A194)),
+                "literal_source_address": "0x101BA190",
+                "payload_offset": "0x12A190",
+                "value": hex(u32(raw, 0x12A190)),
             },
             "ancht_state_structure_base": {
                 "literal_source_address": "0x1019F7AC",

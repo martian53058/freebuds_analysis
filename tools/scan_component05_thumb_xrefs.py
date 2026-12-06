@@ -68,7 +68,7 @@ def context_around(data: bytes, off: int):
     candidates = []
     # Try each halfword-aligned start in the preceding window. Keep only streams
     # that decode continuously through the known BL/BLX instruction at this site.
-    for start in range(max(0, off - 0x30), off + 1, 2):
+    for start in range(max(0, off - 0x80), off + 1, 2):
         rows = list(md.disasm(data[start:end], BASE + start))
         if rows and rows[-1].address == BASE + off and rows[-1].mnemonic in ("bl", "blx"):
             candidates.append(rows)

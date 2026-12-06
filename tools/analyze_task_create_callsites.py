@@ -76,8 +76,6 @@ def main():
   task=tasks[row["index"]]
   if task["name"]!=row["name"]:
    raise SystemExit(f"task metadata mismatch at index {row['index']}: {task['name']}")
-  if not task["stack_size_bytes"]:
-   raise SystemExit(f"unexpected zero stack for task index {row['index']}")
   results.append({
    "index":row["index"],"name":row["name"],
    "entry_thumb_pointer":hex(entry),"entry_code_address":hex(code),

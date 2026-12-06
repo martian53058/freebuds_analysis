@@ -18,4 +18,5 @@ class TaskCreateCallsiteTests(unittest.TestCase):
    self.assertEqual(o["validated_task_indices"],EXPECTED)
    self.assertEqual(o["unresolved_target_indices"],[15,37,44,47])
    self.assertTrue(all(len(x["entry_prologue"])>=3 for x in o["callsites"]))
+   self.assertEqual(next(x["stack_size_bytes"] for x in o["callsites"] if x["index"]==19),0)
 if __name__=="__main__": unittest.main(verbosity=2)

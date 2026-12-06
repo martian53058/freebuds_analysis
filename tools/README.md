@@ -76,3 +76,12 @@ python tools/analyze_task_create_callsites.py .ci/component_05.bin --out artifac
 ~~~
 
 This resolves r0 task indices and r1 entrypoint literals for direct calls to 0x100A0248. It deliberately does not claim to cover indirect calls or other OS task-creation APIs. Current direct-call indices are dynamically checked against the uploaded component-05 payload; indices 15, 37, 44 and 47 remain unresolved.
+
+
+## Task-create callsite validation
+
+~~~bash
+python tools/analyze_task_create_callsites.py .ci/component_05.bin --out artifacts/component05-ht-layer/task-create-callers.json
+~~~
+
+This validator does not infer caller arguments from a blind linear Thumb sweep. It checks the 12 previously recovered function-boundary/data-flow mappings against actual BL callsites, 48-entry task metadata/stack tables, inverse startup copy map and target Thumb prologues. It explicitly retains task indices 15, 37, 44 and 47 as unresolved. CI also commits the raw, hash-verified component05.bin alongside its compressed source layer.

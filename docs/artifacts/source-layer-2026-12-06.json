@@ -73,7 +73,11 @@
         "upload_commit": "dcc9144df12b5f68c3142323aa41092cd8d71707",
         "raw_size_bytes": 1307384,
         "raw_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
-      }
+      },
+      "repository_status": "verified_on_main",
+      "raw_repository_status": "committed_by_ci_from_hash_verified_xz",
+      "raw_repository_target": "firmware/components/component_05.bin",
+      "raw_repository_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
     },
     {
       "id": "06",

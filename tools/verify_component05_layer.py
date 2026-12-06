@@ -63,6 +63,10 @@ REGIONS = [
     ("mts_api_copy_target_b", 0x100BEA56, 0x120),
     ("mts_service_init_helper", 0x1018A7E8, 0x180),
     ("mts_table_registration_region", 0x10107C80, 0x180),
+    ("task_descriptor_factory", 0x10094A9C, 0x90),
+    ("dynamic_task_descriptor_caller", 0x100DBA20, 0xA0),
+    ("cmsis_thread_create_caller", 0x100B78E4, 0x100),
+    ("mts_event_table_registration", 0x10187B00, 0x100),
 ]
 
 VENEERS = [

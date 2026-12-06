@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Verify the uploaded component-05 layer and emit reproducible Thumb disassembly windows."""
+from __future__ import annotations
+import argparse, hashlib, json, lzma
+from pathlib import Path
+from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_LITTLE_ENDIAN, CS_OP_IMM
+
+RAW_SIZE = 1_307_384
+RAW_SHA256 = "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
+XZ_SIZE = 660_232
+XZ_SHA256 = "d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157"
+SOURCE_BASE = 0x10090000
+
+REGIONS = [
+    ("at_ht_handler", 0x101AAB6C, 0x90),
+    ("at_audio_dispatcher", 0x101AB168, 0x140),
+    ("ancht_set_param_handler", 0x101A0BFC, 0x120),
+    ("set_ht_dl_handler", 0x101BBE84, 0xA0),
+    ("shared_state_setter", 0x1019F764, 0xC0),
+    ("ht_value_one_helper", 0x101C03C8, 0x80),
+    ("ht_value_zero_helper", 0x101C042C, 0x80),
+    ("numeric_parser_wrapper", 0x100BBFC4, 0x60),
+    ("numeric_parser_core", 0x100BBECC, 0x140),
+    ("set_ht_dl_global_store_helper", 0x1015EB28, 0x40),
+    ("register_bitfield_helper", 0x101BA164, 0x70),
+    ("at_audio_token_veneer", 0x101CE408, 0x20),
+    ("at_ht_parser_veneer", 0x101CE718, 0x20),
+    ("set_ht_dl_parser_veneer", 0x101CE988, 0x20),
+    ("at_response_veneer", 0x101CECB8, 0x20),
+    ("at_response_output", 0x1009F19C, 0x100),
+]
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def load_component(path: Path):
+    stored = path.read_bytes()
+    if path.suffix.lower() == ".xz":
+        if len(stored) != XZ_SIZE or sha256(stored) != XZ_SHA256:
+            raise ValueError("uploaded component_05.bin.xz size/SHA-256 mismatch")
+        raw = lzma.decompress(stored)
+        storage = {"path": str(path), "format": "xz", "size_bytes": len(stored), "sha256": sha256(stored)}
+    else:
+        raw = stored
+        storage = {"path": str(path), "format": "raw", "size_bytes": len(stored), "sha256": sha256(stored)}
+    if len(raw) != RAW_SIZE or sha256(raw) != RAW_SHA256:
+        raise ValueError("decompressed component-05 size/SHA-256 mismatch")
+    return raw, {"stored": storage, "raw_size_bytes": len(raw), "raw_sha256": sha256(raw),
+                 "source_mapping_base": hex(SOURCE_BASE)}
+
+def disassemble_region(raw: bytes, name: str, address: int, size: int):
+    offset = address - SOURCE_BASE
+    if offset < 0 or offset + size > len(raw):
+        raise ValueError(f"{name}: address window outside component: {address:#x}")
+    md = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_LITTLE_ENDIAN)
+    md.detail = True
+    rows, calls = [], []
+    for insn in md.disasm(raw[offset:offset + size], address):
+        row = {"address": hex(insn.address), "payload_offset": hex(insn.address - SOURCE_BASE),
+               "bytes": insn.bytes.hex(), "mnemonic": insn.mnemonic, "op_str": insn.op_str}
+        if insn.mnemonic in ("bl", "blx"):
+            immediate = next((op.imm for op in insn.operands if op.type == CS_OP_IMM), None)
+            if immediate is not None:
+                row["direct_target"] = hex(immediate & 0xFFFFFFFF)
+                calls.append({"instruction": hex(insn.address), "mnemonic": insn.mnemonic,
+                              "target": hex(immediate & 0xFFFFFFFF)})
+            else:
+                calls.append({"instruction": hex(insn.address), "mnemonic": insn.mnemonic,
+                              "target": "indirect", "operands": insn.op_str})
+        rows.append(row)
+    rendered = "\n".join(
+        f"{r['address']}  {r['bytes']:<10}  {r['mnemonic']:<8} {r['op_str']}" for r in rows
+    ) + "\n"
+    return {"name": name, "source_address": hex(address), "payload_offset": hex(offset),
+            "requested_size": size, "decoded_instruction_count": len(rows),
+            "instructions": rows, "calls": calls, "text": rendered}
+
+def u32(raw: bytes, offset: int) -> int:
+    return int.from_bytes(raw[offset:offset + 4], "little")
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("component", type=Path)
+    ap.add_argument("--raw-output", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args()
+    raw, source = load_component(args.component)
+    if args.raw_output:
+        args.raw_output.parent.mkdir(parents=True, exist_ok=True)
+        args.raw_output.write_bytes(raw)
+    (args.out / "disassembly").mkdir(parents=True, exist_ok=True)
+    regions = []
+    for name, address, size in REGIONS:
+        result = disassemble_region(raw, name, address, size)
+        if not result["decoded_instruction_count"]:
+            raise RuntimeError(f"Capstone decoded no instructions for {name}")
+        (args.out / "disassembly" / f"{name}.asm").write_text(result["text"], encoding="utf-8")
+        result.pop("text")
+        regions.append(result)
+    command_entries = {
+        "AT^AUDIO": {"entry_payload_offset": "0x95124", "name_pointer": hex(u32(raw, 0x95124)),
+                     "type": u32(raw, 0x95128), "handler_thumb_pointer": hex(u32(raw, 0x9512C))},
+        "AT^HT": {"entry_payload_offset": "0x95130", "name_pointer": hex(u32(raw, 0x95130)),
+                  "type": u32(raw, 0x95134), "handler_thumb_pointer": hex(u32(raw, 0x95138))},
+    }
+    manifest = {
+        "schema_version": 1, "artifact": "component-05-verified-thumb-disassembly",
+        "source": source,
+        "address_rule": "payload_offset = source_address - 0x10090000; copied-code RAM pointers require a separate inverse copy-map",
+        "command_entries": command_entries,
+        "regions": [{k:v for k,v in item.items() if k != "instructions"} for item in regions],
+        "limitations": [
+            "Linear disassembly windows do not prove function boundaries.",
+            "Direct branch references are static code evidence, not runtime execution.",
+            "No external AT ingress or physical transport is established.",
+            "No real-time head-pose telemetry is established."
+        ]
+    }
+    (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (args.out / "command-table.json").write_text(json.dumps(command_entries, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"stored_size": source["stored"]["size_bytes"],
+                      "stored_sha256": source["stored"]["sha256"],
+                      "raw_size": source["raw_size_bytes"], "raw_sha256": source["raw_sha256"],
+                      "region_count": len(regions),
+                      "decoded_instructions": sum(x["decoded_instruction_count"] for x in regions),
+                      "out": str(args.out)}, indent=2))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

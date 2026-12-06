@@ -1,3 +1,11 @@
+## 2026-12-06 — verify uploaded component-05 layer in CI
+
+- Confirmed the exact user-provided GitHub path and upload commit for component_05.bin.xz.
+- Added SHA-256-pinned XZ/raw verification and selected ARM Thumb disassembly windows using Capstone.
+- Updated CI to materialize the verified component into .ci/component_05.bin, set FBPRO3_COMPONENT05, run real-firmware integration tests, and upload disassembly output as a workflow artifact.
+- Updated task-registry integration tests to consume the verified CI path rather than skipping due to a missing local ./components directory.
+- This checkpoint proves artifact integrity and static instruction decoding only; it does not prove physical AT ingress or pose telemetry.
+
 ## 2026-12-06 — component-05 upload package prepared
 
 - Prepared component_05.bin.xz (660,232 bytes) as a compact transport artifact for the next ARM reverse-engineering stage.

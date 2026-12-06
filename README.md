@@ -84,3 +84,8 @@ Host-side parsing and FFmpeg tests do not constitute real-earbud hardware valida
 ## Research layer and resume policy
 
 Continue from the latest docs/artifacts/ manifest and its referenced uploaded artifacts. Do not restart from update_accessory_fw.zip when a verified component or derived analysis layer already exists. A local-only artifact is not considered available for cross-AI handoff. See docs/RESEARCH_HANDOFF_PROTOCOL.md.
+
+
+## Latest research checkpoint
+
+The component-05 upload is verified at [firmware/components/component_05.bin.xz](firmware/components/component_05.bin.xz). Start from this layer, not from the original archive. The CI workflow now verifies the compressed and raw hashes and exports selected ARM Thumb disassembly windows. See `tools/verify_component05_layer.py` and the workflow artifact from the latest run.

@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import pathlib
 import struct
 import sys
@@ -42,10 +43,13 @@ class TaskTableTests(unittest.TestCase):
         self.assertIsNone(by_index[37]["entrypoint_pointer"])
 
     def test_real_component05(self):
-        path=ROOT/"components"/"component_05.bin"
-        if not path.exists():
-            self.skipTest("local verified component_05.bin not present")
-        result=parser.parse_tasks(path.read_bytes())
+        component=os.environ.get("FBPRO3_COMPONENT05")
+        if not component:
+            candidate=ROOT/"components"/"component_05.bin"
+            if not candidate.exists():
+                self.skipTest("set FBPRO3_COMPONENT05 to a local verified component_05.bin")
+            component=str(candidate)
+        result=parser.parse_tasks(pathlib.Path(component).read_bytes())
         by_index={x["index"]:x for x in result["tasks"]}
         expected={
           15:("sensors_data_task","sensors_data_task",0x600),

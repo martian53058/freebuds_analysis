@@ -14,10 +14,27 @@ jobs:
   python-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      FBPRO3_COMPONENT05: .ci/component_05.bin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install bounded ARM disassembly dependency
+        run: python -m pip install --disable-pip-version-check capstone==5.0.6
+      - name: Verify uploaded component-05 layer and export disassembly
+        run: |
+          python tools/verify_component05_layer.py firmware/components/component_05.bin.xz \
+            --raw-output .ci/component_05.bin \
+            --out artifacts/component05-ht-layer
       - name: Run dynamic tests with per-module timeout and continue-on-timeout
         run: python tools/run_tests_with_timeout.py --per-module-timeout 60 --overall-timeout 720
+      - name: Upload component-05 disassembly checkpoint
+        if: always() && hashFiles('artifacts/component05-ht-layer/manifest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: component05-ht-disassembly-${{ github.sha }}
+          path: artifacts/component05-ht-layer/
+          if-no-files-found: error
+          retention-days: 30

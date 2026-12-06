@@ -268,3 +268,10 @@ All eight component payloads were re-extracted once in the current working sessi
 **Binary publication status:** the current GitHub connector exposes text-file and Git-object writes but no direct local-binary upload action. Therefore the source archive, updatepkg and component payloads are currently pending_binary_upload, not committed. The next reverse-engineering stage must not begin until the relevant component layer is present in GitHub and its repository copy is hash-verified. The component-05 transport archive is ready at local path /mnt/data/freebuds_work/components/component_05.bin.xz (660,232 bytes; SHA-256 d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157). Its decompressed payload has been verified against the package-table SHA-256 for component 05. Repository upload remains pending.
 
 The mandatory layer-first workflow is documented in docs/RESEARCH_HANDOFF_PROTOCOL.md. The machine-readable source/extraction inventory is docs/artifacts/source-layer-2026-12-06.json.
+
+
+## 2026-12-06 — uploaded component-05 layer verified in repository
+
+The exact user-provided path `firmware/components/component_05.bin.xz` exists on `main`, GitHub blob SHA `11112ffbc947bafae9e7cd4a312c37ef0f0515e5`, size 660,232 bytes. Upload commit: `dcc9144df12b5f68c3142323aa41092cd8d71707`. The compressed bytes were independently read from GitHub and SHA-256 matched `d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157`.
+
+A new CI stage now decompresses this exact repository artifact, checks the raw component SHA-256, exports selected ARM Thumb disassembly windows, and sets `FBPRO3_COMPONENT05` so existing component-05 integration tests execute against the real firmware instead of being skipped. This remains static/host validation; physical transport and real-time pose output are not yet proven.

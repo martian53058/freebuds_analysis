@@ -95,3 +95,6 @@ The xref scanner also records raw references to MTS event-table bases 0x002B4210
 
 
 The CI artifact also contains task-registry.json, a full 48-slot dump of task names, metadata fields, stack records and handle/state words from the uploaded component-05 image. Use it before repeating task-table analysis.
+
+
+The MTS initialization veneers are resolved through the component-05 copy map. Current source targets include 0x100A7F00, 0x1009FEE8, and 0x1009FEE4; their callers are tracked separately from the top-level task-create wrapper.

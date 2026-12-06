@@ -20,6 +20,9 @@ TARGETS = {
     "at_response_output": 0x1009F19C,
     "at_response_chunk_writer": 0x1009F0D0,
     "packet_router": 0x100952C0,
+    "mts_task_create_api_impl": 0x100A7F00,
+    "mts_register_api_impl": 0x1009FEE8,
+    "mts_validate_api_impl": 0x1009FEE4,
     "sensor_ingest_callback": 0x100E3950,
     "mts_upload_helper": 0x10188288,
     "mts_service_loop_candidate": 0x101885C8,
@@ -48,6 +51,7 @@ POINTERS = {
     "mts_service_entry_thumb": 0x101885C9,
     "mts_register_entry_thumb": 0x10187B01,
     "cmsis_thread_entry_thumb": 0x100B777D,
+    "mts_task_create_api_impl_thumb": 0x100A7F01,
 }
 
 def sha(data: bytes) -> str:

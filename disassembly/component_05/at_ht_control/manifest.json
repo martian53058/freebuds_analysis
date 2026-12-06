@@ -1947,6 +1947,189 @@
       "requested_size": 384,
       "decoded_instruction_count": 2,
       "calls": []
+    },
+    {
+      "name": "task_descriptor_factory",
+      "source_address": "0x10094a9c",
+      "payload_offset": "0x4a9c",
+      "requested_size": 144,
+      "decoded_instruction_count": 64,
+      "calls": [
+        {
+          "instruction": "0x10094aa4",
+          "mnemonic": "blx",
+          "target": "indirect",
+          "operands": "r3"
+        },
+        {
+          "instruction": "0x10094aaa",
+          "mnemonic": "blx",
+          "target": "indirect",
+          "operands": "r3"
+        },
+        {
+          "instruction": "0x10094ab2",
+          "mnemonic": "bl",
+          "target": "0x100b5184"
+        },
+        {
+          "instruction": "0x10094abe",
+          "mnemonic": "bl",
+          "target": "0x100a1534"
+        },
+        {
+          "instruction": "0x10094ac8",
+          "mnemonic": "bl",
+          "target": "0x100b5184"
+        }
+      ]
+    },
+    {
+      "name": "dynamic_task_descriptor_caller",
+      "source_address": "0x100dba20",
+      "payload_offset": "0x4ba20",
+      "requested_size": 160,
+      "decoded_instruction_count": 71,
+      "calls": [
+        {
+          "instruction": "0x100dba20",
+          "mnemonic": "bl",
+          "target": "0x100bf6e8"
+        },
+        {
+          "instruction": "0x100dba3c",
+          "mnemonic": "bl",
+          "target": "0x100995dc"
+        },
+        {
+          "instruction": "0x100dba42",
+          "mnemonic": "bl",
+          "target": "0x100b5610"
+        },
+        {
+          "instruction": "0x100dba56",
+          "mnemonic": "bl",
+          "target": "0x100b5460"
+        },
+        {
+          "instruction": "0x100dba68",
+          "mnemonic": "bl",
+          "target": "0x100b5184"
+        },
+        {
+          "instruction": "0x100dba74",
+          "mnemonic": "bl",
+          "target": "0x100e6df0"
+        },
+        {
+          "instruction": "0x100dba7a",
+          "mnemonic": "bl",
+          "target": "0x100b52f4"
+        }
+      ]
+    },
+    {
+      "name": "cmsis_thread_create_caller",
+      "source_address": "0x100b78e4",
+      "payload_offset": "0x278e4",
+      "requested_size": 256,
+      "decoded_instruction_count": 43,
+      "calls": [
+        {
+          "instruction": "0x100b78f6",
+          "mnemonic": "bl",
+          "target": "0x100beb66"
+        },
+        {
+          "instruction": "0x100b7914",
+          "mnemonic": "bl",
+          "target": "0x100b8664"
+        },
+        {
+          "instruction": "0x100b793a",
+          "mnemonic": "bl",
+          "target": "0x100bf6e8"
+        }
+      ]
+    },
+    {
+      "name": "mts_event_table_registration",
+      "source_address": "0x10187b00",
+      "payload_offset": "0xf7b00",
+      "requested_size": 256,
+      "decoded_instruction_count": 101,
+      "calls": [
+        {
+          "instruction": "0x10187b02",
+          "mnemonic": "bl",
+          "target": "0x1013b704"
+        },
+        {
+          "instruction": "0x10187b12",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10187b62",
+          "mnemonic": "bl",
+          "target": "0x101ce4a0"
+        },
+        {
+          "instruction": "0x10187b70",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10187b7c",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10187b82",
+          "mnemonic": "bl",
+          "target": "0x101ce328"
+        },
+        {
+          "instruction": "0x10187b92",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10187b9c",
+          "mnemonic": "bl",
+          "target": "0x101ce8a8"
+        },
+        {
+          "instruction": "0x10187bb4",
+          "mnemonic": "bl",
+          "target": "0x101cec28"
+        },
+        {
+          "instruction": "0x10187bcc",
+          "mnemonic": "bl",
+          "target": "0x101ce5c8"
+        },
+        {
+          "instruction": "0x10187bda",
+          "mnemonic": "bl",
+          "target": "0x10187ab8"
+        },
+        {
+          "instruction": "0x10187be8",
+          "mnemonic": "bl",
+          "target": "0x101ce238"
+        },
+        {
+          "instruction": "0x10187bf6",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x10187bfc",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        }
+      ]
     }
   ],
   "limitations": [

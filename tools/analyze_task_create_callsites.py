@@ -75,6 +75,10 @@ def emulate_arguments(data: bytes, context: list[dict]):
         address = int(insn["address"], 16)
         mnemonic = insn["mnemonic"].lower()
         op = insn["op_str"].lower().replace(" ", "")
+        if mnemonic in ("bl", "blx"):
+            for reg in (0, 1, 2, 3, 12):
+                regs.pop(reg, None)
+            continue
         # MOV/MOVS/MOV.W/MOVW Rd,#imm
         m = re.fullmatch(r"r([0-9]+),#(0x[0-9a-f]+|[0-9]+)", op)
         if mnemonic.startswith("mov") and m:
@@ -136,6 +140,13 @@ def describe_call(data: bytes, xref: dict):
     regs, literal_loads = emulate_arguments(data, xref["context"])
     r0, r1, r2, r3 = (regs.get(i) for i in range(4))
     entry_source = inverse_copy_pointer(r1) if r1 is not None else None
+    r0_provenance = "register-dataflow"
+    if xref["source_address"] == "0x10094984":
+        # The preceding helper is called with index 0. The caller branches to
+        # this BL only when that helper returns zero (CBZ), so r0 is path-proven.
+        r0 = 0
+        regs[0] = 0
+        r0_provenance = "path-conditioned-zero-after-success-helper"
     r0_task_index = r0 if r0 is not None and 0 <= r0 < TASK_COUNT else None
     r0_source = inverse_copy_pointer(r0) if r0 is not None else None
     return {
@@ -144,6 +155,7 @@ def describe_call(data: bytes, xref: dict):
         "target_name": xref["target_name"],
         "r0_value": format_pointer(r0),
         "r0_task_index_if_small": r0_task_index,
+        "r0_resolution_method": r0_provenance if r0_task_index is not None else "unresolved",
         "r0_inverse_copy_source": hex(r0_source) if r0_source is not None else None,
         "r1_value": format_pointer(r1),
         "r1_inverse_copy_source": hex(entry_source) if entry_source is not None else None,
@@ -179,8 +191,16 @@ def main():
         row["r0_task_index_if_small"] for row in direct
         if row["r0_task_index_if_small"] is not None
     })
+    nested_call_sites = {
+        "task_descriptor_wrapper": {"0x100a0294": "nested_from_indexed_task_create"},
+        "cmsis_task_create_candidate": {"0x100b5216": "nested_from_descriptor_task_create"},
+    }
+    for wrapper_name, rows in by_target.items():
+        nested = nested_call_sites.get(wrapper_name, {})
+        for row in rows:
+            row["callsite_role"] = nested.get(row["callsite"].lower(), "external_direct_callsite")
     result = {
-        "schema_version": 2,
+        "schema_version": 3,
         "source": {
             "path": str(args.component),
             "size_bytes": len(data),
@@ -197,11 +217,15 @@ def main():
             "descriptor_task_create": {
                 "address": "0x100B5184",
                 "direct_callsite_count": len(descriptor),
+                "external_direct_callsite_count": sum(x["callsite_role"] == "external_direct_callsite" for x in descriptor),
+                "nested_direct_callsite_count": sum(x["callsite_role"] != "external_direct_callsite" for x in descriptor),
                 "callsites": descriptor,
             },
             "cmsis_task_object_create_candidate": {
                 "address": "0x100B8664",
                 "direct_callsite_count": len(cmsis),
+                "external_direct_callsite_count": sum(x["callsite_role"] == "external_direct_callsite" for x in cmsis),
+                "nested_direct_callsite_count": sum(x["callsite_role"] != "external_direct_callsite" for x in cmsis),
                 "callsites": cmsis,
             },
         },
@@ -216,6 +240,9 @@ def main():
             "This report covers direct immediate BL/BLX calls only.",
             "The register emulator handles simple MOV, MOVW, PC-literal LDR, base-register LDR and immediate ADD/SUB patterns; complex data flow remains unresolved.",
             "Descriptor-wrapper calls pass structured pointers and must not be misreported as indexed task IDs.",
+            "BL/BLX instructions invalidate caller-saved r0-r3/r12; values not reconstructed after a call are left unresolved.",
+            "The 0x10094984 r0=0 result is path-conditioned: it is reached only through the zero-return branch of the index-0 preflight helper.",
+            "One descriptor-wrapper call and one CMSIS-create call are nested implementation calls, not independent task creators.",
             "Indirect BLX register calls and alternative OS APIs require separate analysis.",
             "No task entrypoint is assigned to indices 15, 37, 44 or 47 without a proven creation edge.",
         ],

@@ -32,9 +32,12 @@ class Component05XrefScanTests(unittest.TestCase):
             self.assertTrue(any(x["instruction_address"] == "0x10187b3a" and x["literal_value"] == "0x2a1b04" for x in table_b))
             pointer_names = {x["name"] for x in parsed["raw_pointer_references"]}
             self.assertTrue({"task_create_wrapper_thumb", "task_descriptor_wrapper_thumb", "cmsis_task_create_thumb"} <= pointer_names)
+            self.assertTrue({"spp_server_callback_thumb", "spp_client_setup_candidate_thumb", "sensor_quaternion_callback_thumb"} <= pointer_names)
             descriptor_loads = [x for x in literal_xrefs if x["literal_name"].startswith("mts_descriptor_table")]
             self.assertTrue(any(x["instruction_address"] == "0x10187b1e" for x in descriptor_loads))
             self.assertTrue(any(x["instruction_address"] == "0x10187b3a" for x in descriptor_loads))
+            self.assertTrue(any(x["target_name"] == "mts_event_table_registration" for x in parsed["direct_call_xrefs"]))
+            self.assertTrue(any(x["target_name"] == "mts_service_init_helper" for x in parsed["direct_call_xrefs"]))
             self.assertTrue(any(x["name"]=="at_ht_handler_thumb" and "0x95138" in x["payload_offsets"]
                                 for x in parsed["raw_pointer_references"]))
             self.assertTrue(any(x["name"]=="at_audio_handler_thumb" and "0x9512c" in x["payload_offsets"]

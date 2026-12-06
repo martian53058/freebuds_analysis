@@ -71,9 +71,18 @@ REGIONS = [
     ("mts_descriptor_registration_a", 0x101876B0, 0x180),
     ("mts_descriptor_registration_b", 0x101877D0, 0x180),
     ("mts_descriptor_registration_c", 0x101882B0, 0x180),
+    ("mts_service_startup_veneer", 0x101CEB20, 0x20),
+    ("mts_event_error_veneer", 0x101CE4A0, 0x20),
+    ("mts_event_record_validate_veneer", 0x101CE4C0, 0x20),
+    ("mts_service_descriptor_register_impl", 0x1009EE78, 0xB0),
+    ("mts_event_error_impl", 0x100BF6B2, 0x90),
+    ("mts_event_record_validate_impl", 0x1009676C, 0xA0),
+    ("spp_server_callback", 0x100990BC, 0x200),
+    ("spp_data_frame_processor", 0x100A5320, 0x360),
+    ("spp_secondary_frame_processor", 0x100A5090, 0x100),
+    ("spp_client_setup_candidate", 0x10097B5C, 0x140),
+    ("sensor_quaternion_callback", 0x100E43A4, 0x100),
     ("cmsis_thread_entry_candidate", 0x100B777C, 0x180),
-    ("task_entry_trampoline_candidate", 0x10094A44, 0x100),
-    ("task_descriptor_target_b_candidate", 0x100A18A4, 0x100),
     ("task_entry_trampoline_candidate", 0x10094A44, 0x100),
     ("task_descriptor_target_b_candidate", 0x100A18A4, 0x100),
 ]
@@ -94,6 +103,9 @@ VENEERS = [
     ("mts_status_veneer", 0x101CE4E8),
     ("mts_callback_veneer_a", 0x101CE8B0),
     ("mts_callback_veneer_b", 0x101CE898),
+    ("mts_service_startup", 0x101CEB20),
+    ("mts_event_error", 0x101CE4A0),
+    ("mts_event_record_validate", 0x101CE4C0),
 ]
 
 COPY_SOURCE_BASE = 0x10094650

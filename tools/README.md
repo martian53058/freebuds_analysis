@@ -101,3 +101,8 @@ The MTS initialization veneers are resolved through the component-05 copy map. C
 
 
 The latest verified CI also commits reusable derived outputs under analysis/component05/: full task registry, validated direct task-create caller map, direct-call and literal-load xrefs, command table and disassembly manifest. These files are the preferred resume point for follow-on analysis.
+
+
+## MTS and SPP cross-component paths
+
+The component-05 verifier now exports the MTS service/event API veneers and the SPP callback/packet-processing windows. The task-create analyzer invalidates caller-saved registers across BL/BLX and distinguishes nested wrapper calls from independent task creators. Read the 2026-12-07 component-03 SPP/callback report before repeating cross-component analysis.

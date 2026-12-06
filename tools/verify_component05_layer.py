@@ -68,9 +68,9 @@ REGIONS = [
     ("cmsis_thread_create_caller", 0x100B78E4, 0x100),
     ("mts_event_table_registration", 0x10187B00, 0x300),
     ("mts_table_register_helper", 0x10187AB8, 0x80),
-    ("mts_descriptor_registration_a", 0x10107780, 0x120),
-    ("mts_descriptor_registration_b", 0x10107900, 0x120),
-    ("mts_descriptor_registration_c", 0x10108400, 0x120),
+    ("mts_descriptor_registration_a", 0x101876B0, 0x180),
+    ("mts_descriptor_registration_b", 0x101877D0, 0x180),
+    ("mts_descriptor_registration_c", 0x101882B0, 0x180),
     ("cmsis_thread_entry_candidate", 0x100B777C, 0x180),
 ]
 

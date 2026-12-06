@@ -53,7 +53,11 @@ REGIONS = [
     ("daemon_task_entry", 0x100958F4, 0x120),
     ("daemon_callback_register", 0x10095B48, 0x80),
     ("daemon_callback_register_caller", 0x100D6780, 0x100),
-    ("mts_service_and_upload_region", 0x10188400, 0x500),
+    ("mts_service_loop_candidate", 0x101885C8, 0x200),
+    ("mts_upload_branch_a", 0x101884DA, 0x90),
+    ("mts_upload_branch_b", 0x1018872C, 0xB0),
+    ("mts_api_veneer_a", 0x101CE678, 0x20),
+    ("mts_api_veneer_b", 0x101CE6A8, 0x20),
     ("mts_upload_helper", 0x10188288, 0x120),
 ]
 
@@ -62,6 +66,8 @@ VENEERS = [
     ("at_ht_numeric_parser", 0x101CE718),
     ("set_ht_dl_numeric_parser", 0x101CE988),
     ("at_response_output", 0x101CECB8),
+    ("mts_api_a", 0x101CE678),
+    ("mts_api_b", 0x101CE6A8),
 ]
 
 COPY_SOURCE_BASE = 0x10094650

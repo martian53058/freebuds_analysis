@@ -88,11 +88,16 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 43)
+            self.assertEqual(len(manifest["regions"]), 47)
             by_name = {x["name"]: x for x in manifest["regions"]}
-            mts_targets = {x["target"] for x in by_name["mts_service_and_upload_region"]["calls"]}
-            self.assertIn("0x10188288", mts_targets)
-            self.assertIn("0x101ce678", mts_targets)
+            branch_a_targets = {x["target"] for x in by_name["mts_upload_branch_a"]["calls"]}
+            branch_b_targets = {x["target"] for x in by_name["mts_upload_branch_b"]["calls"]}
+            self.assertIn("0x10188288", branch_a_targets)
+            self.assertIn("0x101ce678", branch_a_targets)
+            self.assertIn("0x10188288", branch_b_targets)
+            veneers = {x["name"]: x for x in manifest["veneer_targets"]}
+            self.assertIsNotNone(veneers["mts_api_a"]["literal_target_thumb_pointer"])
+            self.assertIsNotNone(veneers["mts_api_b"]["literal_target_thumb_pointer"])
             self.assertTrue(by_name["task_create_wrapper"]["decoded_instruction_count"] > 10)
             self.assertTrue(by_name["sensor_ingest_callback"]["decoded_instruction_count"] > 10)
             by_name = {x["name"]: x for x in manifest["regions"]}

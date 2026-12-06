@@ -1,0 +1,571 @@
+{
+  "schema_version": 2,
+  "source": {
+    "path": ".ci/component_05.bin",
+    "size_bytes": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "mapping_base": "0x10090000"
+  },
+  "wrapper": "0x100A0248",
+  "argument_contract": {
+    "r0": "task index",
+    "r1": "entry Thumb pointer",
+    "r2": "additional argument/attributes"
+  },
+  "direct_callsite_count": 12,
+  "validated_task_indices": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    9,
+    10,
+    13,
+    16,
+    19,
+    28,
+    34
+  ],
+  "unresolved_target_indices": [
+    15,
+    37,
+    44,
+    47
+  ],
+  "callsites": [
+    {
+      "index": 0,
+      "name": "app_task",
+      "entry_thumb_pointer": "0x803bd",
+      "entry_code_address": "0x803bc",
+      "component05_source_address": "0x10094884",
+      "payload_offset": "0x4884",
+      "callsite": "0x10094984",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 768,
+      "entry_prologue": [
+        {
+          "address": "0x10094884",
+          "bytes": "7fb5",
+          "mnemonic": "push",
+          "op_str": "{r0, r1, r2, r3, r4, r5, r6, lr}"
+        },
+        {
+          "address": "0x10094886",
+          "bytes": "1c4b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x70]"
+        },
+        {
+          "address": "0x10094888",
+          "bytes": "0025",
+          "mnemonic": "movs",
+          "op_str": "r5, #0"
+        },
+        {
+          "address": "0x1009488a",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x1009488c",
+          "bytes": "0593",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0x14]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 1,
+      "name": "forward_task",
+      "entry_thumb_pointer": "0x83331",
+      "entry_code_address": "0x83330",
+      "component05_source_address": "0x100977f8",
+      "payload_offset": "0x77f8",
+      "callsite": "0x10097a8e",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 1024,
+      "entry_prologue": [
+        {
+          "address": "0x100977f8",
+          "bytes": "2de9f047",
+          "mnemonic": "push.w",
+          "op_str": "{r4, r5, r6, r7, r8, sb, sl, lr}"
+        },
+        {
+          "address": "0x100977fc",
+          "bytes": "7c4b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x1f0]"
+        },
+        {
+          "address": "0x100977fe",
+          "bytes": "8eb0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x38"
+        },
+        {
+          "address": "0x10097800",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x10097802",
+          "bytes": "0d93",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0x34]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 2,
+      "name": "commu_task",
+      "entry_thumb_pointer": "0x80f5d",
+      "entry_code_address": "0x80f5c",
+      "component05_source_address": "0x10095424",
+      "payload_offset": "0x5424",
+      "callsite": "0x100956fa",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 1536,
+      "entry_prologue": [
+        {
+          "address": "0x10095424",
+          "bytes": "2de9f04f",
+          "mnemonic": "push.w",
+          "op_str": "{r4, r5, r6, r7, r8, sb, sl, fp, lr}"
+        },
+        {
+          "address": "0x10095428",
+          "bytes": "904b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x240]"
+        },
+        {
+          "address": "0x1009542a",
+          "bytes": "99b0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x64"
+        },
+        {
+          "address": "0x1009542c",
+          "bytes": "0220",
+          "mnemonic": "movs",
+          "op_str": "r0, #2"
+        },
+        {
+          "address": "0x1009542e",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 3,
+      "name": "device_misc_task",
+      "entry_thumb_pointer": "0x82d65",
+      "entry_code_address": "0x82d64",
+      "component05_source_address": "0x1009722c",
+      "payload_offset": "0x722c",
+      "callsite": "0x1009774e",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 2048,
+      "entry_prologue": [
+        {
+          "address": "0x1009722c",
+          "bytes": "2de9f041",
+          "mnemonic": "push.w",
+          "op_str": "{r4, r5, r6, r7, r8, lr}"
+        },
+        {
+          "address": "0x10097230",
+          "bytes": "764b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x1d8]"
+        },
+        {
+          "address": "0x10097232",
+          "bytes": "88b0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x20"
+        },
+        {
+          "address": "0x10097234",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x10097236",
+          "bytes": "0793",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0x1c]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 5,
+      "name": "power_task",
+      "entry_thumb_pointer": "0xbfd79",
+      "entry_code_address": "0xbfd78",
+      "component05_source_address": "0x100d4240",
+      "payload_offset": "0x44240",
+      "callsite": "0x100d3f36",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 2048,
+      "entry_prologue": [
+        {
+          "address": "0x100d4240",
+          "bytes": "10b5",
+          "mnemonic": "push",
+          "op_str": "{r4, lr}"
+        },
+        {
+          "address": "0x100d4242",
+          "bytes": "824b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x208]"
+        },
+        {
+          "address": "0x100d4244",
+          "bytes": "96b0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x58"
+        },
+        {
+          "address": "0x100d4246",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x100d4248",
+          "bytes": "1593",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0x54]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 9,
+      "name": "manufacture_task",
+      "entry_thumb_pointer": "0x8b105",
+      "entry_code_address": "0x8b104",
+      "component05_source_address": "0x1009f5cc",
+      "payload_offset": "0xf5cc",
+      "callsite": "0x1009f75a",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 4096,
+      "entry_prologue": [
+        {
+          "address": "0x1009f5cc",
+          "bytes": "70b5",
+          "mnemonic": "push",
+          "op_str": "{r4, r5, r6, lr}"
+        },
+        {
+          "address": "0x1009f5ce",
+          "bytes": "234b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x8c]"
+        },
+        {
+          "address": "0x1009f5d0",
+          "bytes": "8cb0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x30"
+        },
+        {
+          "address": "0x1009f5d2",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x1009f5d4",
+          "bytes": "0b93",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0x2c]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 10,
+      "name": "mass_data",
+      "entry_thumb_pointer": "0xc8505",
+      "entry_code_address": "0xc8504",
+      "component05_source_address": "0x100dc9cc",
+      "payload_offset": "0x4c9cc",
+      "callsite": "0x100dca5a",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 1280,
+      "entry_prologue": [
+        {
+          "address": "0x100dc9cc",
+          "bytes": "10b5",
+          "mnemonic": "push",
+          "op_str": "{r4, lr}"
+        },
+        {
+          "address": "0x100dc9ce",
+          "bytes": "194b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x64]"
+        },
+        {
+          "address": "0x100dc9d0",
+          "bytes": "194c",
+          "mnemonic": "ldr",
+          "op_str": "r4, [pc, #0x64]"
+        },
+        {
+          "address": "0x100dc9d2",
+          "bytes": "88b0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x20"
+        },
+        {
+          "address": "0x100dc9d4",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 13,
+      "name": "wear_task",
+      "entry_thumb_pointer": "0xb2189",
+      "entry_code_address": "0xb2188",
+      "component05_source_address": "0x100c6650",
+      "payload_offset": "0x36650",
+      "callsite": "0x100c627e",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 1600,
+      "entry_prologue": [
+        {
+          "address": "0x100c6650",
+          "bytes": "2de9f04f",
+          "mnemonic": "push.w",
+          "op_str": "{r4, r5, r6, r7, r8, sb, sl, fp, lr}"
+        },
+        {
+          "address": "0x100c6654",
+          "bytes": "a94b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x2a4]"
+        },
+        {
+          "address": "0x100c6656",
+          "bytes": "adb0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0xb4"
+        },
+        {
+          "address": "0x100c6658",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x100c665a",
+          "bytes": "2b93",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0xac]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 16,
+      "name": "press_task",
+      "entry_thumb_pointer": "0xb7d81",
+      "entry_code_address": "0xb7d80",
+      "component05_source_address": "0x100cc248",
+      "payload_offset": "0x3c248",
+      "callsite": "0x100ccd82",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 2048,
+      "entry_prologue": [
+        {
+          "address": "0x100cc248",
+          "bytes": "2de9f04f",
+          "mnemonic": "push.w",
+          "op_str": "{r4, r5, r6, r7, r8, sb, sl, fp, lr}"
+        },
+        {
+          "address": "0x100cc24c",
+          "bytes": "a44b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x290]"
+        },
+        {
+          "address": "0x100cc24e",
+          "bytes": "c5b0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x114"
+        },
+        {
+          "address": "0x100cc250",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x100cc252",
+          "bytes": "4393",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0x10c]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 19,
+      "name": "hall_task",
+      "entry_thumb_pointer": "0xbf2a5",
+      "entry_code_address": "0xbf2a4",
+      "component05_source_address": "0x100d376c",
+      "payload_offset": "0x4376c",
+      "callsite": "0x100d3902",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 0,
+      "entry_prologue": [
+        {
+          "address": "0x100d376c",
+          "bytes": "00b5",
+          "mnemonic": "push",
+          "op_str": "{lr}"
+        },
+        {
+          "address": "0x100d376e",
+          "bytes": "0d4b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x34]"
+        },
+        {
+          "address": "0x100d3770",
+          "bytes": "8db0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x34"
+        },
+        {
+          "address": "0x100d3772",
+          "bytes": "0022",
+          "mnemonic": "movs",
+          "op_str": "r2, #0"
+        },
+        {
+          "address": "0x100d3774",
+          "bytes": "0c49",
+          "mnemonic": "ldr",
+          "op_str": "r1, [pc, #0x30]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 28,
+      "name": "sys_task",
+      "entry_thumb_pointer": "0x8b939",
+      "entry_code_address": "0x8b938",
+      "component05_source_address": "0x1009fe00",
+      "payload_offset": "0xfe00",
+      "callsite": "0x1009fd0c",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 4096,
+      "entry_prologue": [
+        {
+          "address": "0x1009fe00",
+          "bytes": "2de9f043",
+          "mnemonic": "push.w",
+          "op_str": "{r4, r5, r6, r7, r8, sb, lr}"
+        },
+        {
+          "address": "0x1009fe04",
+          "bytes": "ba4b",
+          "mnemonic": "ldr",
+          "op_str": "r3, [pc, #0x2e8]"
+        },
+        {
+          "address": "0x1009fe06",
+          "bytes": "a3b0",
+          "mnemonic": "sub",
+          "op_str": "sp, #0x8c"
+        },
+        {
+          "address": "0x1009fe08",
+          "bytes": "1b68",
+          "mnemonic": "ldr",
+          "op_str": "r3, [r3]"
+        },
+        {
+          "address": "0x1009fe0a",
+          "bytes": "2193",
+          "mnemonic": "str",
+          "op_str": "r3, [sp, #0x84]"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    },
+    {
+      "index": 34,
+      "name": "daemon_thread_task",
+      "entry_thumb_pointer": "0x8142d",
+      "entry_code_address": "0x8142c",
+      "component05_source_address": "0x100958f4",
+      "payload_offset": "0x58f4",
+      "callsite": "0x10095b08",
+      "call_target": "0x100a0248",
+      "stack_size_bytes": 1024,
+      "entry_prologue": [
+        {
+          "address": "0x100958f4",
+          "bytes": "2de9f047",
+          "mnemonic": "push.w",
+          "op_str": "{r4, r5, r6, r7, r8, sb, sl, lr}"
+        },
+        {
+          "address": "0x100958f8",
+          "bytes": "0022",
+          "mnemonic": "movs",
+          "op_str": "r2, #0"
+        },
+        {
+          "address": "0x100958fa",
+          "bytes": "1349",
+          "mnemonic": "ldr",
+          "op_str": "r1, [pc, #0x4c]"
+        },
+        {
+          "address": "0x100958fc",
+          "bytes": "1348",
+          "mnemonic": "ldr",
+          "op_str": "r0, [pc, #0x4c]"
+        },
+        {
+          "address": "0x100958fe",
+          "bytes": "03f0f9fd",
+          "mnemonic": "bl",
+          "op_str": "#0x100994f4"
+        }
+      ],
+      "entry_mapping_provenance": "curated prior function-boundary analysis; this validator checks the call BL, task table, inverse copy map and target code"
+    }
+  ],
+  "limitations": [
+    "The 12 caller-to-entry mappings are retained from the previous function-boundary/data-flow analysis; a blind linear sweep cannot safely reconstruct r0/r1 because code and data/NEON regions are interleaved.",
+    "The four head-tracking/MTS task entrypoints remain unresolved.",
+    "Indirect creation paths and other OS thread APIs are separate from this 12-callsite set."
+  ]
+}

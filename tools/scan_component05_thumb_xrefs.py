@@ -45,6 +45,16 @@ POINTERS = {
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
+def context_around(data: bytes, off: int):
+    start = max(0, off - 0x20)
+    end = min(len(data), off + 0x0C)
+    md = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_LITTLE_ENDIAN)
+    return [
+        {"address": hex(insn.address), "bytes": insn.bytes.hex(),
+         "mnemonic": insn.mnemonic, "op_str": insn.op_str}
+        for insn in md.disasm(data[start:end], BASE + start)
+    ]
+
 def scan_direct_calls(data: bytes):
     md = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_LITTLE_ENDIAN)
     md.detail = True
@@ -73,6 +83,7 @@ def scan_direct_calls(data: bytes):
             "mnemonic": insn.mnemonic,
             "target_address": hex(target),
             "target_name": target_by_addr[target],
+            "context": context_around(data, off),
         })
     return found
 
@@ -108,6 +119,9 @@ def main():
                    "mapping_base": hex(BASE)},
         "method": "2-byte-aligned Thumb-2 candidate scan; Capstone validates each decoded BL/BLX immediate",
         "direct_call_xrefs": direct,
+        "task_creation_callsite_contexts": [x for x in direct if x["target_name"] in (
+            "task_create_wrapper", "task_descriptor_wrapper", "cmsis_task_create_candidate"
+        )],
         "raw_pointer_references": pointers,
         "limitations": [
             "A linear byte scan can produce false candidates in literal/data areas; inspect instruction context before promoting a hit.",

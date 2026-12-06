@@ -18,6 +18,8 @@ class Component05XrefScanTests(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             parsed=json.loads(out.read_text(encoding="utf-8"))
             self.assertEqual(parsed["source"]["sha256"],EXPECTED_SHA)
+            self.assertTrue(parsed["direct_call_xrefs"])
+            self.assertTrue(all(x["context"] for x in parsed["direct_call_xrefs"]))
             self.assertTrue(any(x["name"]=="at_ht_handler_thumb" and "0x95138" in x["payload_offsets"]
                                 for x in parsed["raw_pointer_references"]))
             self.assertTrue(any(x["name"]=="at_audio_handler_thumb" and "0x9512c" in x["payload_offsets"]

@@ -275,3 +275,8 @@ The mandatory layer-first workflow is documented in docs/RESEARCH_HANDOFF_PROTOC
 The exact user-provided path `firmware/components/component_05.bin.xz` exists on `main`, GitHub blob SHA `11112ffbc947bafae9e7cd4a312c37ef0f0515e5`, size 660,232 bytes. Upload commit: `dcc9144df12b5f68c3142323aa41092cd8d71707`. The compressed bytes were independently read from GitHub and SHA-256 matched `d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157`.
 
 A new CI stage now decompresses this exact repository artifact, checks the raw component SHA-256, exports selected ARM Thumb disassembly windows, and sets `FBPRO3_COMPONENT05` so existing component-05 integration tests execute against the real firmware instead of being skipped. This remains static/host validation; physical transport and real-time pose output are not yet proven.
+
+
+## 2026-12-06 — component-05 AT/HT call graph extended
+
+The first real-firmware CI pass decoded 921 Thumb instructions across 16 windows. A follow-up checkpoint extends the AT^AUDIO dispatcher window through the indirect handler call at 0x101AB356 and adds the actual set_ht_dl state helper at 0x101BEB28. The previously selected 0x1015EB28 region was a wrong address and must not be treated as the set_ht_dl helper. Veneer literal targets are now recorded separately from the veneers themselves and mapped back through the startup copy table.

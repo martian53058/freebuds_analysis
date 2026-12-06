@@ -88,7 +88,24 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 16)
+            self.assertEqual(len(manifest["regions"]), 28)
+            by_name = {x["name"]: x for x in manifest["regions"]}
+            def targets(name):
+                return {c["target"] for c in by_name[name]["calls"] if c.get("target") != "indirect"}
+            self.assertTrue({"0x101ce718", "0x101c03c8", "0x101c042c"} <= targets("at_ht_handler"))
+            self.assertTrue({"0x1019f764", "0x1019f7b6", "0x1019f7b0"} <= targets("ancht_set_param_handler"))
+            self.assertTrue({"0x101beb28", "0x101ba164"} <= targets("set_ht_dl_handler"))
+            self.assertIn("0x101ab356", {c["instruction"] for c in by_name["at_audio_dispatcher"]["calls"] if c["target"] == "indirect"})
+            veneers = {x["name"]: x for x in manifest["veneer_targets"]}
+            expected_veneers = {
+                "at_audio_token": ("0xa79fd", "0x100bbec4"),
+                "at_ht_numeric_parser": ("0x8f7dd", "0x100a3ca4"),
+                "set_ht_dl_numeric_parser": ("0xa7bf5", "0x100bc0bc"),
+                "at_response_output": ("0x8acd5", "0x1009f19c"),
+            }
+            for name, (target, source) in expected_veneers.items():
+                self.assertEqual(veneers[name]["literal_target_thumb_pointer"], target)
+                self.assertEqual(veneers[name]["copied_code_source_target"], source)
             self.assertTrue(all(x["decoded_instruction_count"] > 0 for x in manifest["regions"]))
             self.assertTrue((out / "disassembly" / "at_ht_handler.asm").is_file())
             self.assertTrue((out / "disassembly" / "at_audio_dispatcher.asm").is_file())

@@ -1,3 +1,11 @@
+## 2026-12-06 — deepen component-05 AT/HT call graph
+
+- Extended Thumb disassembly through the AT^AUDIO indirect handler call site at 0x101AB356.
+- Added the actual set_ht_dl state helper at 0x101BEB28 (correcting the earlier mistaken 0x1015EB28 region selection).
+- Added ANCHT state/lifecycle helper windows and copied-code parser targets.
+- Recorded veneer literal words and inverse copy-map source addresses for AT^AUDIO tokenization, AT^HT numeric parsing, set_ht_dl numeric parsing, and AT response output.
+- Added dynamic assertions for the observed direct-call edges and veneer mappings; no physical transport or pose output is claimed.
+
 ## 2026-12-06 — verify uploaded component-05 layer in CI
 
 - Confirmed the exact user-provided GitHub path and upload commit for component_05.bin.xz.

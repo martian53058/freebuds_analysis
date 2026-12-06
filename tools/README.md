@@ -11,7 +11,7 @@ python tools/verify_component05_layer.py firmware/components/component_05.bin.xz
   --out artifacts/component05-ht-layer
 ~~~
 
-The command verifies compressed and decompressed SHA-256 values, writes a local raw component for downstream scripts, and exports selected ARM Thumb instruction windows plus a machine-readable manifest. Linear disassembly windows do not prove function boundaries or hardware behavior. GitHub Actions runs this command against the repository copy and publishes the output as a workflow artifact.
+The command verifies compressed and decompressed SHA-256 values, writes a local raw component for downstream scripts, and exports selected ARM Thumb instruction windows, veneer literal targets, copied-code inverse mappings, direct-call edges, and a machine-readable manifest. Linear disassembly windows do not prove function boundaries or hardware behavior. GitHub Actions runs this command against the repository copy and publishes the output as a workflow artifact.
 
 ## Inspect the AT^AUDIO module registry
 

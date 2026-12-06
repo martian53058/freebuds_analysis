@@ -13,7 +13,7 @@ SOURCE_BASE = 0x10090000
 
 REGIONS = [
     ("at_ht_handler", 0x101AAB6C, 0x90),
-    ("at_audio_dispatcher", 0x101AB168, 0x140),
+    ("at_audio_dispatcher", 0x101AB168, 0x260),
     ("ancht_set_param_handler", 0x101A0BFC, 0x120),
     ("set_ht_dl_handler", 0x101BBE84, 0xA0),
     ("shared_state_setter", 0x1019F764, 0xC0),
@@ -21,7 +21,18 @@ REGIONS = [
     ("ht_value_zero_helper", 0x101C042C, 0x80),
     ("numeric_parser_wrapper", 0x100BBFC4, 0x60),
     ("numeric_parser_core", 0x100BBECC, 0x140),
-    ("set_ht_dl_global_store_helper", 0x1015EB28, 0x40),
+    ("set_ht_dl_state_helper", 0x101BEB28, 0x80),
+    ("ancht_state_probe", 0x101C0560, 0x100),
+    ("ancht_state_post", 0x101C057C, 0x80),
+    ("ancht_state_helper_5", 0x1019F7B0, 0x50),
+    ("ancht_state_helper_6", 0x1019F7B6, 0x50),
+    ("ancht_resource_helper", 0x1017FAF8, 0x80),
+    ("ancht_state_release_helper", 0x101C0D2C, 0x80),
+    ("ancht_param_helper_10", 0x1019F390, 0x60),
+    ("ancht_param_helper_5", 0x1019F4AC, 0x60),
+    ("at_ht_parser_copy_stub", 0x100A3CA4, 0x40),
+    ("at_audio_token_copy_target", 0x100BBEC4, 0x60),
+    ("set_ht_dl_parser_copy_target", 0x100BC0BC, 0xA0),
     ("register_bitfield_helper", 0x101BA164, 0x70),
     ("at_audio_token_veneer", 0x101CE408, 0x20),
     ("at_ht_parser_veneer", 0x101CE718, 0x20),
@@ -29,6 +40,17 @@ REGIONS = [
     ("at_response_veneer", 0x101CECB8, 0x20),
     ("at_response_output", 0x1009F19C, 0x100),
 ]
+
+VENEERS = [
+    ("at_audio_token", 0x101CE408),
+    ("at_ht_numeric_parser", 0x101CE718),
+    ("set_ht_dl_numeric_parser", 0x101CE988),
+    ("at_response_output", 0x101CECB8),
+]
+
+COPY_SOURCE_BASE = 0x10094650
+COPY_DEST_BASE = 0x00080188
+COPY_LENGTH = 0x52AB8
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -103,11 +125,29 @@ def main():
         "AT^HT": {"entry_payload_offset": "0x95130", "name_pointer": hex(u32(raw, 0x95130)),
                   "type": u32(raw, 0x95134), "handler_thumb_pointer": hex(u32(raw, 0x95138))},
     }
+    veneer_targets = []
+    for name, address in VENEERS:
+        offset = address - SOURCE_BASE
+        literal_offset = (((address + 4) & ~3) - SOURCE_BASE)
+        target = u32(raw, literal_offset)
+        target_code = target & ~1
+        mapped_source = None
+        if COPY_DEST_BASE <= target_code < COPY_DEST_BASE + COPY_LENGTH:
+            mapped_source = hex(COPY_SOURCE_BASE + (target_code - COPY_DEST_BASE))
+        veneer_targets.append({
+            "name": name,
+            "veneer_source_address": hex(address),
+            "veneer_payload_offset": hex(offset),
+            "literal_payload_offset": hex(literal_offset),
+            "literal_target_thumb_pointer": hex(target),
+            "copied_code_source_target": mapped_source,
+        })
     manifest = {
-        "schema_version": 1, "artifact": "component-05-verified-thumb-disassembly",
+        "schema_version": 2, "artifact": "component-05-verified-thumb-disassembly",
         "source": source,
         "address_rule": "payload_offset = source_address - 0x10090000; copied-code RAM pointers require a separate inverse copy-map",
         "command_entries": command_entries,
+        "veneer_targets": veneer_targets,
         "regions": [{k:v for k,v in item.items() if k != "instructions"} for item in regions],
         "limitations": [
             "Linear disassembly windows do not prove function boundaries.",

@@ -67,3 +67,12 @@ python tools/scan_component05_thumb_xrefs.py .ci/component_05.bin --out artifact
 ~~~
 
 The scanner checks 2-byte-aligned Thumb-2 BL/BLX candidates with Capstone, then reports direct references to the AT handlers, task-create wrappers, response writer, packet router and MTS candidates. It also lists raw 32-bit pointer occurrences. Candidate hits in data/literal areas must be reviewed in context; this is not a substitute for control-flow analysis.
+
+
+## Resolve direct task-create callsites
+
+~~~bash
+python tools/analyze_task_create_callsites.py .ci/component_05.bin --out artifacts/component05-ht-layer/task-create-callers.json
+~~~
+
+This resolves r0 task indices and r1 entrypoint literals for direct calls to 0x100A0248. It deliberately does not claim to cover indirect calls or other OS task-creation APIs. Current direct-call indices are dynamically checked against the uploaded component-05 payload; indices 15, 37, 44 and 47 remain unresolved.

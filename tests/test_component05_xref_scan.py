@@ -30,6 +30,8 @@ class Component05XrefScanTests(unittest.TestCase):
             table_b = [x for x in literal_xrefs if x["literal_payload_offset"] == "0xf7ce8"]
             self.assertTrue(any(x["instruction_address"] == "0x10187b1e" and x["literal_value"] == "0x2a1b68" for x in table_a))
             self.assertTrue(any(x["instruction_address"] == "0x10187b3a" and x["literal_value"] == "0x2a1b04" for x in table_b))
+            pointer_names = {x["name"] for x in parsed["raw_pointer_references"]}
+            self.assertTrue({"task_create_wrapper_thumb", "task_descriptor_wrapper_thumb", "cmsis_task_create_thumb"} <= pointer_names)
             descriptor_loads = [x for x in literal_xrefs if x["literal_name"].startswith("mts_descriptor_table")]
             self.assertTrue(any(x["instruction_address"] == "0x10187b1e" for x in descriptor_loads))
             self.assertTrue(any(x["instruction_address"] == "0x10187b3a" for x in descriptor_loads))

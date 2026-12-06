@@ -51,6 +51,11 @@ POINTERS = {
     "mts_service_entry_thumb": 0x101885C9,
     "mts_register_entry_thumb": 0x10187B01,
     "cmsis_thread_entry_thumb": 0x100B777D,
+    "task_create_wrapper_thumb": 0x100A0249,
+    "task_descriptor_wrapper_thumb": 0x100B5185,
+    "cmsis_task_create_thumb": 0x100B8665,
+    "cmsis_thread_create_caller_thumb": 0x100B78E5,
+    "task_entry_trampoline_thumb": 0x10094A45,
     "mts_task_create_api_impl_thumb": 0x100A7F01,
 }
 

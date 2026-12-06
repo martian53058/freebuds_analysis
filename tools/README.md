@@ -98,3 +98,6 @@ The CI artifact also contains task-registry.json, a full 48-slot dump of task na
 
 
 The MTS initialization veneers are resolved through the component-05 copy map. Current source targets include 0x100A7F00, 0x1009FEE8, and 0x1009FEE4; their callers are tracked separately from the top-level task-create wrapper.
+
+
+The latest verified CI also commits reusable derived outputs under analysis/component05/: full task registry, validated direct task-create caller map, direct-call and literal-load xrefs, command table and disassembly manifest. These files are the preferred resume point for follow-on analysis.

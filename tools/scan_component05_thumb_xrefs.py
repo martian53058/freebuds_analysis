@@ -100,6 +100,32 @@ def scan_direct_calls(data: bytes):
         })
     return found
 
+def scan_literal_load_xrefs(data: bytes):
+    # Thumb-1 LDR Rt,[PC,#imm8*4] literal references. These are useful for
+    # finding code that consumes the MTS dispatch-table pointers.
+    wanted = {0xF7CE0, 0xF7CEC, 0xF882C, 0xF883C}
+    found = []
+    for off in range(0, len(data) - 1, 2):
+        half = int.from_bytes(data[off:off+2], "little")
+        if (half & 0xF800) != 0x4800:
+            continue
+        address = BASE + off
+        literal_address = ((address + 4) & ~3) + ((half & 0xFF) * 4)
+        literal_offset = literal_address - BASE
+        if literal_offset not in wanted:
+            continue
+        value = int.from_bytes(data[literal_offset:literal_offset+4], "little")
+        found.append({
+            "instruction_address": hex(address),
+            "payload_offset": hex(off),
+            "instruction_bytes": data[off:off+2].hex(),
+            "destination_register": "r" + str((half >> 8) & 7),
+            "literal_address": hex(literal_address),
+            "literal_payload_offset": hex(literal_offset),
+            "literal_value": hex(value),
+        })
+    return found
+
 def scan_pointer_refs(data: bytes):
     found = []
     for name, value in POINTERS.items():
@@ -132,6 +158,7 @@ def main():
                    "mapping_base": hex(BASE)},
         "method": "2-byte-aligned Thumb-2 candidate scan; Capstone validates each decoded BL/BLX immediate",
         "direct_call_xrefs": direct,
+        "literal_load_xrefs": scan_literal_load_xrefs(data),
         "task_creation_callsite_contexts": [x for x in direct if x["target_name"] in (
             "task_create_wrapper", "task_descriptor_wrapper", "cmsis_task_create_candidate"
         )],

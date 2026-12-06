@@ -69,3 +69,14 @@ Add runtime tests for scripts. State what tests prove and do not prove. Host tes
 - For copied-code Thumb pointers, invert the verified copy map 0x10094650 -> 0x00080188, length 0x52AB8.
 - Read research/2026-12-06-component05-at-ht-static-callchain.md and disassembly/component_05/at_ht_control/manifest.json before repeating AT/HT analysis.
 - The set_ht_dl store helper is 0x101BEB28, global literal 0x002A4EB8; do not reuse withdrawn address 0x5837B8B8.
+
+
+## MTS event dispatch checkpoint
+
+- Service loop: 0x101885C8; event ID at record offset 0x52.
+- Dispatch tables: 0x002B4210 and 0x002B3EAC.
+- Descriptor arrays: 0x002A1B68 (3 records) and 0x002A1B04 (4 records).
+- Registration: 0x10187B00; descriptor validator/list helper: 0x10187AB8.
+- Descriptor stride: 0x18; event ID offset +0; handler pointer offset +8.
+- Read research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md before repeating this work.
+- Do not infer the four target task entrypoints from MTS loop names or stack-size coincidences.

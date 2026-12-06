@@ -263,3 +263,24 @@ A string is not proof of execution. A command table entry is not proof of its se
 | CMD-041 | AT response veneer 0x101CECB8 -> 0x0008ACD5 -> source 0x1009F19C -> queue writer 0x1009F0D0 | CONFIRMED_STATIC | copied-code inverse mapping; physical transport unknown |
 
 The earlier set_ht_dl global address 0x5837B8B8 is withdrawn. The verified address is 0x002A4EB8. The actual store helper is 0x101BEB28, not 0x1015EB28.
+
+
+## MTS event dispatch and task-creation paths (2026-12-06)
+
+| ID | Claim | Level | Evidence / limitation |
+|---|---|---|---|
+| MTS-001 | MTS service loop candidate is 0x101885C8 and reads event ID at record offset 0x52 | CONFIRMED_STATIC | Thumb disassembly |
+| MTS-002 | Dispatch table A is 0x002B4210 and table B is 0x002B3EAC | CONFIRMED_STATIC | PC-relative literal loads in service loop |
+| MTS-003 | Descriptor array A is 0x002A1B68, count 3; descriptor array B is 0x002A1B04, count 4 | CONFIRMED_STATIC | literal loads in registration routine |
+| MTS-004 | Registration routine 0x10187B00 copies handler pointers from descriptor +0x08 into dispatch table indexed by event ID at descriptor +0x00 | CONFIRMED_STATIC | STRLS.W stores at 0x10187B30 and 0x10187B4E; descriptor stride 0x18 |
+| MTS-005 | Service loop dispatches through BLX r2 at 0x101886A4 and 0x101886D8 | CONFIRMED_STATIC | direct disassembly |
+| MTS-006 | Descriptor helper 0x10187AB8 validates entries through 0x101CE820 and builds accepted event ID list | CONFIRMED_STATIC | Thumb disassembly; event semantics unknown |
+| MTS-007 | MTS veneers 0x101CE678 and 0x101CE6A8 resolve to component05 source 0x100994F4 and 0x100BEA56 | CONFIRMED_STATIC | literal words and inverse copy map |
+| MTS-008 | MTS init veneers 0x101CEB20, 0x101CE4A0, 0x101CE4C0 resolve to component05 source 0x100A7F00, 0x1009FEE8, 0x1009FEE4 | CONFIRMED_STATIC | literal words and inverse copy map |
+| TASK-001 | Direct callsite counts are 12 for 0x100A0248, 4 for 0x100B5184 and 2 for 0x100B8664 | CONFIRMED_STATIC | component05 Thumb direct-call scan; indirect paths remain open |
+| TASK-002 | CMSIS candidate at 0x100B78E4 creates entry 0x100B777C with stack field 0x500 | CONFIRMED_STATIC | literal 0x000A32B5 inverse-maps to source 0x100B777C |
+| TASK-003 | CMSIS candidate likely corresponds to uxbox_commu_task (1280-byte stack) | INFERRED | stack size matches task registry; name/entry association not proven |
+| TASK-004 | Descriptor factory at 0x10094A9C passes 0x00080581 and 0x0008D3DD to 0x100B5184 with common argument 0x10094A44 | CONFIRMED_STATIC | callsite arguments and copy-map |
+| TASK-005 | Task entrypoints for indices 15, 37, 44 and 47 remain unresolved | UNKNOWN | no proven creation edge yet |
+
+The MTS descriptor arrays are RAM objects; their initial population path is still unknown. Do not assign event names or task names based only on table shape or stack-size coincidence.

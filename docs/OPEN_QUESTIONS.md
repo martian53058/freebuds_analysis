@@ -199,3 +199,13 @@
 - [ ] Resolve MTS event tables 0x002B4210 and 0x002B3EAC, then map task indices 15, 37, 44 and 47 without inferring from names.
 - [ ] Only after a concrete cross-component edge is found, upload component03 as the next input layer and trace SPP/Bluetooth receive callbacks.
 - [ ] Distinguish AT OK/ERROR output from pose telemetry; final pose packet remains unknown.
+
+
+## 2026-12-06 — MTS descriptor population and task creation
+
+- [ ] Identify all writers/initializers of descriptor arrays 0x002A1B68 and 0x002A1B04.
+- [ ] Resolve the event IDs and callback meanings for the three A and four B descriptor records.
+- [ ] Trace the MTS service loop 0x101885C8 back to the actual UART/Bluetooth receive driver.
+- [ ] Resolve indirect task-create calls through function-pointer tables.
+- [ ] Prove creation callsites and entrypoints for task indices 15, 37, 44 and 47.
+- [ ] Do not label 0x101CEB20 as a task-creation API until its source implementation proves it.

@@ -594,7 +594,82 @@
         "reason": "actual helper at 0x101BEB28 stores through literal 0x002A4EB8",
         "status": "withdrawn"
       }
-    ]
+    ],
+    "mts_event_dispatch": {
+      "service_loop": "0x101885C8",
+      "table_registration": "0x10187B00",
+      "descriptor_validation_helper": "0x10187AB8",
+      "event_id_offset_in_record": "0x52",
+      "event_table_a": {
+        "dispatch_base": "0x002B4210",
+        "descriptor_base": "0x002A1B68",
+        "descriptor_count": 3,
+        "descriptor_stride": "0x18",
+        "event_id_offset": "0x00",
+        "handler_pointer_offset": "0x08",
+        "dispatch_indirect_call": "0x101886A4"
+      },
+      "event_table_b": {
+        "dispatch_base": "0x002B3EAC",
+        "descriptor_base": "0x002A1B04",
+        "descriptor_count": 4,
+        "descriptor_stride": "0x18",
+        "event_id_offset": "0x00",
+        "handler_pointer_offset": "0x08",
+        "dispatch_indirect_call": "0x101886D8"
+      },
+      "descriptor_uses": [
+        "0x101876D4",
+        "0x101877F6",
+        "0x101878AA",
+        "0x101878AC",
+        "0x10187B1E",
+        "0x10187B3A",
+        "0x10187C26",
+        "0x10187BD4",
+        "0x101882E8",
+        "0x101883AA"
+      ],
+      "internal_api_targets": {
+        "0x101CE678": "0x100994F4",
+        "0x101CE6A8": "0x100BEA56",
+        "0x101CEB20": "0x100A7F00",
+        "0x101CE4A0": "0x1009FEE8",
+        "0x101CE4C0": "0x1009FEE4"
+      },
+      "hardware_uart_proven": false,
+      "descriptor_population_owner": "unresolved; descriptor arrays are RAM objects and their population path is not yet identified"
+    },
+    "task_creation_paths": {
+      "indexed_wrapper": "0x100A0248",
+      "indexed_wrapper_direct_call_count": 12,
+      "descriptor_wrapper": "0x100B5184",
+      "descriptor_wrapper_direct_call_count": 4,
+      "cmsis_task_object_create_candidate": "0x100B8664",
+      "cmsis_task_object_create_direct_call_count": 2,
+      "target_task_indices_unresolved": [
+        15,
+        37,
+        44,
+        47
+      ],
+      "cmsis_thread_candidate": {
+        "entry_source": "0x100B777C",
+        "entry_thumb_pointer": "0x000A32B5",
+        "stack_size": "0x500",
+        "candidate_task_name": "uxbox_commu_task",
+        "confidence": "inferred_only"
+      },
+      "descriptor_factory": {
+        "function": "0x10094A9C",
+        "trampoline": "0x10094A44",
+        "descriptor_pointers": [
+          "0x00080581",
+          "0x0008D3DD"
+        ],
+        "relationship_to_target_tasks": "unresolved"
+      }
+    }
   },
   "component_04": {
     "header": "HIF:",
@@ -781,13 +856,13 @@
     "current_source_layer_manifest": "docs/artifacts/source-layer-2026-12-06.json",
     "source_archive_status": "pending_binary_upload",
     "component_payloads_status": "extracted_and_hash_verified_locally; pending_binary_upload",
-    "next_stage": "HT-AT-INGRESS-02",
+    "next_stage": "HT-AT-INGRESS-03",
     "next_stage_gate": "upload firmware/components/component_05.bin and verify its repository SHA-256 before beginning new disassembly or xref work",
-    "current_stage": "HT-AT-CONTROL-01",
-    "current_stage_status": "static_control_chain_revalidated",
-    "current_stage_report": "research/2026-12-06-component05-at-ht-static-callchain.md",
+    "current_stage": "HT-MTS-DISPATCH-02",
+    "current_stage_status": "MTS_event_table_registration_and_dispatch_static_path_confirmed",
+    "current_stage_report": "research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
-    "next_stage_scope": "direct xrefs to task creation and AT dispatcher; generic AT input buffer producer; MTS indirect tables and unresolved task entrypoints",
+    "next_stage_scope": "resolve MTS descriptor array population, identify task creation for indices 15/37/44/47, then trace component03 SPP receive only after relevant component03 layer is staged",
     "do_not_repeat": [
       "source ZIP verification",
       "updatepkg extraction",

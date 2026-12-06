@@ -94,3 +94,8 @@ The component-05 upload is verified at [firmware/components/component_05.bin.xz]
 ## Current research checkpoint
 
 The uploaded component-05 layer is verified and the AT/HT static control chain has been revalidated. Start with firmware/components/component_05.bin.xz, then read research/2026-12-06-component05-at-ht-static-callchain.md and disassembly/component_05/at_ht_control/manifest.json. Do not restart from the original firmware archive.
+
+
+## MTS event dispatch checkpoint
+
+Read research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md before repeating MTS analysis. The event table registration mechanism and service-loop indirect dispatch are statically confirmed. The descriptor array population owner and physical transport remain unresolved.

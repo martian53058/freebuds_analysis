@@ -293,3 +293,10 @@ The user-provided component path is confirmed and the repository copy is SHA-256
 - AT response path resolves to internal queue writer 0x1009F19C -> 0x1009F0D0. Physical transport and pose telemetry remain unknown.
 
 The former set_ht_dl global address 0x5837B8B8 is withdrawn. The helper is 0x101BEB28, not 0x1015EB28.
+
+
+## 2026-12-06 — MTS event dispatch and task creation
+
+A new report, research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md, documents the component-05 MTS event system. The service loop at 0x101885C8 uses two dispatch tables at 0x002B4210 and 0x002B3EAC. Registration at 0x10187B00 populates them from descriptor arrays at 0x002A1B68 and 0x002A1B04 (3 and 4 records respectively), using 0x18-byte records with event ID at +0 and handler pointer at +8. The service loop invokes callbacks indirectly at 0x101886A4 and 0x101886D8.
+
+The MTS API veneers resolve back into component 05, not component 09. Physical transport remains unknown. Task indices 15, 37, 44 and 47 still lack proven creation edges and entrypoints.

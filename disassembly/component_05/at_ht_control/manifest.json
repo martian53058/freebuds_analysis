@@ -2231,6 +2231,30 @@
       ]
     },
     {
+      "name": "mts_descriptor_registration_a",
+      "source_address": "0x10107780",
+      "payload_offset": "0x77780",
+      "requested_size": 288,
+      "decoded_instruction_count": 1,
+      "calls": []
+    },
+    {
+      "name": "mts_descriptor_registration_b",
+      "source_address": "0x10107900",
+      "payload_offset": "0x77900",
+      "requested_size": 288,
+      "decoded_instruction_count": 53,
+      "calls": []
+    },
+    {
+      "name": "mts_descriptor_registration_c",
+      "source_address": "0x10108400",
+      "payload_offset": "0x78400",
+      "requested_size": 288,
+      "decoded_instruction_count": 3,
+      "calls": []
+    },
+    {
       "name": "cmsis_thread_entry_candidate",
       "source_address": "0x100b777c",
       "payload_offset": "0x2777c",

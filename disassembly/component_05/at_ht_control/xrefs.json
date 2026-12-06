@@ -6263,13 +6263,54 @@
   ],
   "literal_load_xrefs": [
     {
+      "instruction_address": "0x101876d4",
+      "payload_offset": "0xf76d4",
+      "instruction_bytes": "354d",
+      "destination_register": "r5",
+      "literal_address": "0x101877ac",
+      "literal_payload_offset": "0xf77ac",
+      "literal_value": "0x2a1b68",
+      "literal_name": "mts_descriptor_table_a"
+    },
+    {
+      "instruction_address": "0x101877f6",
+      "payload_offset": "0xf77f6",
+      "instruction_bytes": "214c",
+      "destination_register": "r4",
+      "literal_address": "0x1018787c",
+      "literal_payload_offset": "0xf787c",
+      "literal_value": "0x2a1b04",
+      "literal_name": "mts_descriptor_table_b"
+    },
+    {
+      "instruction_address": "0x101878aa",
+      "payload_offset": "0xf78aa",
+      "instruction_bytes": "234c",
+      "destination_register": "r4",
+      "literal_address": "0x10187938",
+      "literal_payload_offset": "0xf7938",
+      "literal_value": "0x2a1b68",
+      "literal_name": "mts_descriptor_table_a"
+    },
+    {
+      "instruction_address": "0x101878ac",
+      "payload_offset": "0xf78ac",
+      "instruction_bytes": "234f",
+      "destination_register": "r7",
+      "literal_address": "0x1018793c",
+      "literal_payload_offset": "0xf793c",
+      "literal_value": "0x2a1b04",
+      "literal_name": "mts_descriptor_table_b"
+    },
+    {
       "instruction_address": "0x10187b1c",
       "payload_offset": "0xf7b1c",
       "instruction_bytes": "7048",
       "destination_register": "r0",
       "literal_address": "0x10187ce0",
       "literal_payload_offset": "0xf7ce0",
-      "literal_value": "0x2b4210"
+      "literal_value": "0x2b4210",
+      "literal_name": "mts_event_table_a"
     },
     {
       "instruction_address": "0x10187b1e",
@@ -6278,7 +6319,8 @@
       "destination_register": "r3",
       "literal_address": "0x10187ce4",
       "literal_payload_offset": "0xf7ce4",
-      "literal_value": "0x2a1b68"
+      "literal_value": "0x2a1b68",
+      "literal_name": "mts_descriptor_table_a"
     },
     {
       "instruction_address": "0x10187b3a",
@@ -6287,7 +6329,8 @@
       "destination_register": "r3",
       "literal_address": "0x10187ce8",
       "literal_payload_offset": "0xf7ce8",
-      "literal_value": "0x2a1b04"
+      "literal_value": "0x2a1b04",
+      "literal_name": "mts_descriptor_table_b"
     },
     {
       "instruction_address": "0x10187b3c",
@@ -6296,7 +6339,8 @@
       "destination_register": "r0",
       "literal_address": "0x10187cec",
       "literal_payload_offset": "0xf7cec",
-      "literal_value": "0x2b3eac"
+      "literal_value": "0x2b3eac",
+      "literal_name": "mts_event_table_b"
     },
     {
       "instruction_address": "0x10187bd4",
@@ -6305,7 +6349,8 @@
       "destination_register": "r3",
       "literal_address": "0x10187ce8",
       "literal_payload_offset": "0xf7ce8",
-      "literal_value": "0x2a1b04"
+      "literal_value": "0x2a1b04",
+      "literal_name": "mts_descriptor_table_b"
     },
     {
       "instruction_address": "0x10187c26",
@@ -6314,7 +6359,28 @@
       "destination_register": "r3",
       "literal_address": "0x10187ce4",
       "literal_payload_offset": "0xf7ce4",
-      "literal_value": "0x2a1b68"
+      "literal_value": "0x2a1b68",
+      "literal_name": "mts_descriptor_table_a"
+    },
+    {
+      "instruction_address": "0x101882e8",
+      "payload_offset": "0xf82e8",
+      "instruction_bytes": "5f4e",
+      "destination_register": "r6",
+      "literal_address": "0x10188468",
+      "literal_payload_offset": "0xf8468",
+      "literal_value": "0x2a1b04",
+      "literal_name": "mts_descriptor_table_b"
+    },
+    {
+      "instruction_address": "0x101883aa",
+      "payload_offset": "0xf83aa",
+      "instruction_bytes": "354e",
+      "destination_register": "r6",
+      "literal_address": "0x10188480",
+      "literal_payload_offset": "0xf8480",
+      "literal_value": "0x2a1b68",
+      "literal_name": "mts_descriptor_table_a"
     },
     {
       "instruction_address": "0x10188660",
@@ -6323,7 +6389,8 @@
       "destination_register": "r2",
       "literal_address": "0x1018882c",
       "literal_payload_offset": "0xf882c",
-      "literal_value": "0x2b4210"
+      "literal_value": "0x2b4210",
+      "literal_name": "mts_event_table_a"
     },
     {
       "instruction_address": "0x10188694",
@@ -6332,7 +6399,8 @@
       "destination_register": "r2",
       "literal_address": "0x1018883c",
       "literal_payload_offset": "0xf883c",
-      "literal_value": "0x2b3eac"
+      "literal_value": "0x2b3eac",
+      "literal_name": "mts_event_table_b"
     }
   ],
   "task_creation_callsite_contexts": [

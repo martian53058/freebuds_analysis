@@ -106,31 +106,45 @@ def scan_direct_calls(data: bytes):
     return found
 
 def scan_literal_load_xrefs(data: bytes):
-    # Thumb-1 LDR Rt,[PC,#imm8*4] literal references. These are useful for
-    # finding code that consumes the MTS dispatch-table pointers.
-    wanted = {0xF7CE0, 0xF7CE4, 0xF7CE8, 0xF7CEC, 0xF882C, 0xF883C}
+    # Find all literal-pool loads of the four MTS descriptor/dispatch table bases.
+    values = {
+        0x002A1B68: 'mts_descriptor_table_a',
+        0x002A1B04: 'mts_descriptor_table_b',
+        0x002B4210: 'mts_event_table_a',
+        0x002B3EAC: 'mts_event_table_b',
+    }
+    literal_offsets = {}
+    for value, name in values.items():
+        needle = value.to_bytes(4, 'little')
+        pos = 0
+        while True:
+            pos = data.find(needle, pos)
+            if pos < 0:
+                break
+            literal_offsets[pos] = (value, name)
+            pos += 1
     found = []
     for off in range(0, len(data) - 1, 2):
-        half = int.from_bytes(data[off:off+2], "little")
+        half = int.from_bytes(data[off:off+2], 'little')
         if (half & 0xF800) != 0x4800:
             continue
         address = BASE + off
         literal_address = ((address + 4) & ~3) + ((half & 0xFF) * 4)
         literal_offset = literal_address - BASE
-        if literal_offset not in wanted:
+        if literal_offset not in literal_offsets:
             continue
-        value = int.from_bytes(data[literal_offset:literal_offset+4], "little")
+        value, name = literal_offsets[literal_offset]
         found.append({
-            "instruction_address": hex(address),
-            "payload_offset": hex(off),
-            "instruction_bytes": data[off:off+2].hex(),
-            "destination_register": "r" + str((half >> 8) & 7),
-            "literal_address": hex(literal_address),
-            "literal_payload_offset": hex(literal_offset),
-            "literal_value": hex(value),
+            'instruction_address': hex(address),
+            'payload_offset': hex(off),
+            'instruction_bytes': data[off:off+2].hex(),
+            'destination_register': 'r' + str((half >> 8) & 7),
+            'literal_address': hex(literal_address),
+            'literal_payload_offset': hex(literal_offset),
+            'literal_value': hex(value),
+            'literal_name': name,
         })
     return found
-
 def scan_pointer_refs(data: bytes):
     found = []
     for name, value in POINTERS.items():

@@ -88,7 +88,7 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 57)
+            self.assertEqual(len(manifest["regions"]), 60)
             by_name = {x["name"]: x for x in manifest["regions"]}
             branch_a_targets = {x["target"] for x in by_name["mts_upload_branch_a"]["calls"]}
             branch_b_targets = {x["target"] for x in by_name["mts_upload_branch_b"]["calls"]}

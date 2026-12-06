@@ -52,7 +52,7 @@ The `cc0401` command table contains:
 - handler Thumb pointer 0x101BBE85;
 - handler instruction address 0x101BBE84.
 
-The handler accepts 0/1, stores the input to global address 0x5837B8B8, and calls a bitfield helper to update mask 0x8000 at register address 0x5837B380 (computed from base parameter 0x2380 plus literal offset 0x58379000). Input 1 clears the bit; input 0 sets it. The function name strongly suggests an HT downlink control. Its registration under cc0401 is confirmed; whether the bit gates pose-data transport, an audio routing gate, or a DSP control is not yet proven.
+The handler accepts 0/1, stores the input to global address 0x002A4EB8, and calls a bitfield helper to update mask 0x8000 at register address 0x5837B380 (computed from base parameter 0x2380 plus literal offset 0x58379000). Input 1 clears the bit; input 0 sets it. The function name strongly suggests an HT downlink control. Its registration under cc0401 is confirmed; whether the bit gates pose-data transport, an audio routing gate, or a DSP control is not yet proven.
 
 Candidate invocations:
 
@@ -99,3 +99,14 @@ The `AUDIO_AT_CMDS` table also registers `AT^HT` to handler 0x101AAB6C. It parse
 The AT^HT handler calls external veneer 0x101CECB8. Its literal target is Thumb pointer 0x0008ACD5. Under component05's startup copy map this address resolves to component05 source routine 0x1009F19C, which wraps queue writer 0x1009F0D0 and OS queue/callback helpers. This is evidence of an internal response queue/output path, not a confirmed UART or Bluetooth transport. Do not attribute the numeric address 0x0008ACD4 to component09: that image has a separate, overlapping address space.
 
 The MTS service loop at 0x101885C8 calls upload helper 0x10188288 and dispatches through external tables at 0x002B4210 and 0x002B3EAC. No direct call to AudioCmdProcess is found; indirect dispatch contents remain unresolved.
+
+
+## 2026-12-06: corrected component-05 control-chain evidence
+
+The source mapping base is 0x10090000. Correct offsets are AT^HT 0x11AB6C, AT^AUDIO dispatcher 0x11B168, ancht_set_param 0x110BFC, set_ht_dl 0x12BE84.
+
+- AT^HT parser veneer 0x101CE718 loads Thumb pointer 0x0008F7DD, inverse-mapped to source stub 0x100A3CA4; the stub branches to wrapper 0x100BBFC4, which branches to parser core 0x100BBECC.
+- AT^AUDIO tokenization veneer 0x101CE408 loads 0x000A79FD, inverse-mapped to source thunk 0x100BBEC4, which branches to 0x100BBE74.
+- AT^AUDIO dispatcher 0x101AB168 invokes the command-entry handler indirectly via BLX r3 at 0x101AB356. A second indirect call at 0x101AB3C6 is present but not yet assigned a role.
+- set_ht_dl calls store helper 0x101BEB28, whose literal is 0x002A4EB8 (correcting the old global address 0x5837B8B8). It then updates bit 15 at 0x5837B380, computed from base literal 0x58379000 plus 0x2380; input 1 clears the bit and input 0 sets it.
+- AT^HT value 1 and value 0 take distinct state/lifecycle paths; whether they correspond to user-visible start/stop remains inferred until hardware validation.

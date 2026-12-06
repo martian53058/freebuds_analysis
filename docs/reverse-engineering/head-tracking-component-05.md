@@ -115,3 +115,10 @@ The response veneer at 0x101CECB8 points to Thumb address 0x0008ACD5, code 0x000
 Component03 payload offset 0x92CE8 contains message ID 0x2032 with callback pointer 0x000CF489. Through the component-05 copy map this is source function 0x100E3950, which updates sensor history and calls the filter/quaternion helpers. This is a cross-component callback link; it does not prove that 0x100E3950 is an RTOS task entrypoint.
 
 The function 0x1009F5CC maps to copy destination 0x0008B104 and is task index 9 `manufacture_task`, not `mts_uart_service_task`.
+
+
+## 2026-12-06: verified control-chain call graph
+
+See research/2026-12-06-component05-at-ht-static-callchain.md and the generated disassembly in disassembly/component_05/at_ht_control/. The exact input component is the uploaded and hash-verified firmware/components/component_05.bin.xz.
+
+The correct set_ht_dl global store helper is 0x101BEB28 (three instructions); its literal at 0x101BEB30 is 0x002A4EB8. The previous global address 0x5837B8B8 is withdrawn. The hardware bitfield helper is 0x101BA164, with base literal 0x58379000 plus 0x2380 and mask 0x8000.

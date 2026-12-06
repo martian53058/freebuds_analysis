@@ -89,3 +89,8 @@ Continue from the latest docs/artifacts/ manifest and its referenced uploaded ar
 ## Latest research checkpoint
 
 The component-05 upload is verified at [firmware/components/component_05.bin.xz](firmware/components/component_05.bin.xz). Start from this layer, not from the original archive. The CI workflow now verifies the compressed and raw hashes and exports selected ARM Thumb disassembly windows. See `tools/verify_component05_layer.py` and the workflow artifact from the latest run.
+
+
+## Current research checkpoint
+
+The uploaded component-05 layer is verified and the AT/HT static control chain has been revalidated. Start with firmware/components/component_05.bin.xz, then read research/2026-12-06-component05-at-ht-static-callchain.md and disassembly/component_05/at_ht_control/manifest.json. Do not restart from the original firmware archive.

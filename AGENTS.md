@@ -61,3 +61,11 @@ Add runtime tests for scripts. State what tests prove and do not prove. Host tes
 - Keep immutable originals and extracted payloads separate from generated/annotated analysis outputs. Never overwrite an original binary with a patched or normalized version.
 - Use one atomic Git tree/commit for a logical checkpoint. Avoid one-commit-per-file CI storms. Update PROJECT_STATUS.md, EVIDENCE_LEDGER.md, OPEN_QUESTIONS.md, research-state.json, and CHANGELOG.md as part of each completed milestone.
 - A manifest marked local_only or pending_upload is not an uploaded research layer and must not be treated as available to the next AI.
+
+
+## Component-05 control-chain checkpoint
+
+- The canonical source-image mapping base is 0x10090000; payload offset = source address - base.
+- For copied-code Thumb pointers, invert the verified copy map 0x10094650 -> 0x00080188, length 0x52AB8.
+- Read research/2026-12-06-component05-at-ht-static-callchain.md and disassembly/component_05/at_ht_control/manifest.json before repeating AT/HT analysis.
+- The set_ht_dl store helper is 0x101BEB28, global literal 0x002A4EB8; do not reuse withdrawn address 0x5837B8B8.

@@ -53,3 +53,8 @@ python tools/run_tests_with_timeout.py --per-module-timeout 60 --overall-timeout
 ~~~
 
 GitHub Actions sets \`FBPRO3_COMPONENT05\` to the hash-verified decompressed component. Component-05 integration tests therefore run against the uploaded firmware layer instead of skipping due to a missing local file. Tests for other components remain skipped until those layers are uploaded.
+
+
+## Latest component-05 control-chain outputs
+
+The uploaded component-05 layer is decompressed and verified by CI. The selected Thumb disassembly, veneer literals, inverse copy-map resolutions and call edges are committed under disassembly/component_05/at_ht_control/. Read research/2026-12-06-component05-at-ht-static-callchain.md for evidence classification and unresolved questions.

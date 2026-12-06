@@ -127,7 +127,7 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertIn("0x10188660", service_asm)
             self.assertIn("0x10188694", service_asm)
             self.assertIn("0x101886a4", service_asm)
-            self.assertIn("blx\\tr2", service_asm)
+            self.assertIn("blx r2", service_asm)
             factory_targets = {x["target"] for x in by_name["task_descriptor_factory"]["calls"]}
             self.assertIn("0x100b5184", factory_targets)
             self.assertIn("0x100b8664", {x["target"] for x in by_name["cmsis_thread_create_caller"]["calls"]})

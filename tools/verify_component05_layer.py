@@ -59,6 +59,10 @@ REGIONS = [
     ("mts_api_veneer_a", 0x101CE678, 0x20),
     ("mts_api_veneer_b", 0x101CE6A8, 0x20),
     ("mts_upload_helper", 0x10188288, 0x120),
+    ("mts_api_copy_target_a", 0x100994F4, 0x180),
+    ("mts_api_copy_target_b", 0x100BEA56, 0x120),
+    ("mts_service_init_helper", 0x1018A7E8, 0x180),
+    ("mts_table_registration_region", 0x10107C80, 0x180),
 ]
 
 VENEERS = [
@@ -68,6 +72,15 @@ VENEERS = [
     ("at_response_output", 0x101CECB8),
     ("mts_api_a", 0x101CE678),
     ("mts_api_b", 0x101CE6A8),
+    ("mts_setup_veneer", 0x101CE588),
+    ("mts_event_wait_veneer", 0x101CE638),
+    ("mts_event_dispatch_veneer", 0x101CE978),
+    ("mts_clock_veneer", 0x101CEA28),
+    ("mts_event_get_veneer", 0x101CE820),
+    ("mts_event_record_veneer", 0x101CEC38),
+    ("mts_status_veneer", 0x101CE4E8),
+    ("mts_callback_veneer_a", 0x101CE8B0),
+    ("mts_callback_veneer_b", 0x101CE898),
 ]
 
 COPY_SOURCE_BASE = 0x10094650

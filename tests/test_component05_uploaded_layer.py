@@ -88,7 +88,7 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 47)
+            self.assertEqual(len(manifest["regions"]), 51)
             by_name = {x["name"]: x for x in manifest["regions"]}
             branch_a_targets = {x["target"] for x in by_name["mts_upload_branch_a"]["calls"]}
             branch_b_targets = {x["target"] for x in by_name["mts_upload_branch_b"]["calls"]}
@@ -98,6 +98,8 @@ class UploadedComponent05Tests(unittest.TestCase):
             veneers = {x["name"]: x for x in manifest["veneer_targets"]}
             self.assertIsNotNone(veneers["mts_api_a"]["literal_target_thumb_pointer"])
             self.assertIsNotNone(veneers["mts_api_b"]["literal_target_thumb_pointer"])
+            self.assertEqual(veneers["mts_api_a"]["copied_code_source_target"], "0x100994f4")
+            self.assertEqual(veneers["mts_api_b"]["copied_code_source_target"], "0x100bea56")
             self.assertTrue(by_name["task_create_wrapper"]["decoded_instruction_count"] > 10)
             self.assertTrue(by_name["sensor_ingest_callback"]["decoded_instruction_count"] > 10)
             by_name = {x["name"]: x for x in manifest["regions"]}

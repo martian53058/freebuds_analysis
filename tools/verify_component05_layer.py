@@ -148,6 +148,23 @@ def main():
         "address_rule": "payload_offset = source_address - 0x10090000; copied-code RAM pointers require a separate inverse copy-map",
         "command_entries": command_entries,
         "veneer_targets": veneer_targets,
+        "global_pointer_literals": {
+            "set_ht_dl_state_global": {
+                "literal_source_address": "0x101BEB30",
+                "payload_offset": "0x12EB30",
+                "value": hex(u32(raw, 0x12EB30)),
+            },
+            "register_base_for_set_ht_dl": {
+                "literal_source_address": "0x101BA194",
+                "payload_offset": "0x12A194",
+                "value": hex(u32(raw, 0x12A194)),
+            },
+            "ancht_state_structure_base": {
+                "literal_source_address": "0x1019F7AC",
+                "payload_offset": "0x10F7AC",
+                "value": hex(u32(raw, 0x10F7AC)),
+            },
+        },
         "regions": [{k:v for k,v in item.items() if k != "instructions"} for item in regions],
         "limitations": [
             "Linear disassembly windows do not prove function boundaries.",

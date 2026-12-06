@@ -6272,6 +6272,24 @@
       "literal_value": "0x2b4210"
     },
     {
+      "instruction_address": "0x10187b1e",
+      "payload_offset": "0xf7b1e",
+      "instruction_bytes": "714b",
+      "destination_register": "r3",
+      "literal_address": "0x10187ce4",
+      "literal_payload_offset": "0xf7ce4",
+      "literal_value": "0x2a1b68"
+    },
+    {
+      "instruction_address": "0x10187b3a",
+      "payload_offset": "0xf7b3a",
+      "instruction_bytes": "6b4b",
+      "destination_register": "r3",
+      "literal_address": "0x10187ce8",
+      "literal_payload_offset": "0xf7ce8",
+      "literal_value": "0x2a1b04"
+    },
+    {
       "instruction_address": "0x10187b3c",
       "payload_offset": "0xf7b3c",
       "instruction_bytes": "6b48",
@@ -6279,6 +6297,24 @@
       "literal_address": "0x10187cec",
       "literal_payload_offset": "0xf7cec",
       "literal_value": "0x2b3eac"
+    },
+    {
+      "instruction_address": "0x10187bd4",
+      "payload_offset": "0xf7bd4",
+      "instruction_bytes": "444b",
+      "destination_register": "r3",
+      "literal_address": "0x10187ce8",
+      "literal_payload_offset": "0xf7ce8",
+      "literal_value": "0x2a1b04"
+    },
+    {
+      "instruction_address": "0x10187c26",
+      "payload_offset": "0xf7c26",
+      "instruction_bytes": "2f4b",
+      "destination_register": "r3",
+      "literal_address": "0x10187ce4",
+      "literal_payload_offset": "0xf7ce4",
+      "literal_value": "0x2a1b68"
     },
     {
       "instruction_address": "0x10188660",
@@ -8739,6 +8775,41 @@
     {
       "name": "component03_sensor_message_id",
       "value": "0x2032",
+      "payload_offsets": []
+    },
+    {
+      "name": "mts_descriptor_table_a",
+      "value": "0x2a1b68",
+      "payload_offsets": [
+        "0xf77ac",
+        "0xf7938",
+        "0xf7ce4",
+        "0xf8480"
+      ]
+    },
+    {
+      "name": "mts_descriptor_table_b",
+      "value": "0x2a1b04",
+      "payload_offsets": [
+        "0xf787c",
+        "0xf793c",
+        "0xf7ce8",
+        "0xf8468"
+      ]
+    },
+    {
+      "name": "mts_service_entry_thumb",
+      "value": "0x101885c9",
+      "payload_offsets": []
+    },
+    {
+      "name": "mts_register_entry_thumb",
+      "value": "0x10187b01",
+      "payload_offsets": []
+    },
+    {
+      "name": "cmsis_thread_entry_thumb",
+      "value": "0x100b777d",
       "payload_offsets": []
     }
   ],

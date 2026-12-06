@@ -1,0 +1,14 @@
+{
+  "AT^AUDIO": {
+    "entry_payload_offset": "0x95124",
+    "name_pointer": "0x100f3a04",
+    "type": 2,
+    "handler_thumb_pointer": "0x101ab455"
+  },
+  "AT^HT": {
+    "entry_payload_offset": "0x95130",
+    "name_pointer": "0x100f3a0d",
+    "type": 2,
+    "handler_thumb_pointer": "0x101aab6d"
+  }
+}

@@ -1,0 +1,908 @@
+{
+  "schema_version": 2,
+  "artifact": "component-05-verified-thumb-disassembly",
+  "source": {
+    "stored": {
+      "path": "firmware/components/component_05.bin.xz",
+      "format": "xz",
+      "size_bytes": 660232,
+      "sha256": "d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157"
+    },
+    "raw_size_bytes": 1307384,
+    "raw_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_mapping_base": "0x10090000"
+  },
+  "address_rule": "payload_offset = source_address - 0x10090000; copied-code RAM pointers require a separate inverse copy-map",
+  "command_entries": {
+    "AT^AUDIO": {
+      "entry_payload_offset": "0x95124",
+      "name_pointer": "0x100f3a04",
+      "type": 2,
+      "handler_thumb_pointer": "0x101ab455"
+    },
+    "AT^HT": {
+      "entry_payload_offset": "0x95130",
+      "name_pointer": "0x100f3a0d",
+      "type": 2,
+      "handler_thumb_pointer": "0x101aab6d"
+    }
+  },
+  "veneer_targets": [
+    {
+      "name": "at_audio_token",
+      "veneer_source_address": "0x101ce408",
+      "veneer_payload_offset": "0x13e408",
+      "literal_payload_offset": "0x13e40c",
+      "literal_target_thumb_pointer": "0xa79fd",
+      "copied_code_source_target": "0x100bbec4"
+    },
+    {
+      "name": "at_ht_numeric_parser",
+      "veneer_source_address": "0x101ce718",
+      "veneer_payload_offset": "0x13e718",
+      "literal_payload_offset": "0x13e71c",
+      "literal_target_thumb_pointer": "0x8f7dd",
+      "copied_code_source_target": "0x100a3ca4"
+    },
+    {
+      "name": "set_ht_dl_numeric_parser",
+      "veneer_source_address": "0x101ce988",
+      "veneer_payload_offset": "0x13e988",
+      "literal_payload_offset": "0x13e98c",
+      "literal_target_thumb_pointer": "0xa7bf5",
+      "copied_code_source_target": "0x100bc0bc"
+    },
+    {
+      "name": "at_response_output",
+      "veneer_source_address": "0x101cecb8",
+      "veneer_payload_offset": "0x13ecb8",
+      "literal_payload_offset": "0x13ecbc",
+      "literal_target_thumb_pointer": "0x8acd5",
+      "copied_code_source_target": "0x1009f19c"
+    }
+  ],
+  "global_pointer_literals": {
+    "set_ht_dl_state_global": {
+      "literal_source_address": "0x101BEB30",
+      "payload_offset": "0x12EB30",
+      "value": "0x2a4eb8"
+    },
+    "register_base_for_set_ht_dl": {
+      "literal_source_address": "0x101BA190",
+      "payload_offset": "0x12A190",
+      "value": "0x58379000"
+    },
+    "ancht_state_structure_base": {
+      "literal_source_address": "0x1019F7AC",
+      "payload_offset": "0x10F7AC",
+      "value": "0x2a3ed0"
+    }
+  },
+  "regions": [
+    {
+      "name": "at_ht_handler",
+      "source_address": "0x101aab6c",
+      "payload_offset": "0x11ab6c",
+      "requested_size": 144,
+      "decoded_instruction_count": 56,
+      "calls": [
+        {
+          "instruction": "0x101aab76",
+          "mnemonic": "bl",
+          "target": "0x101ce718"
+        },
+        {
+          "instruction": "0x101aab8a",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101aab9c",
+          "mnemonic": "bl",
+          "target": "0x101c03c8"
+        },
+        {
+          "instruction": "0x101aabb0",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101aabbc",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101aabda",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101aabde",
+          "mnemonic": "bl",
+          "target": "0x101c042c"
+        }
+      ]
+    },
+    {
+      "name": "at_audio_dispatcher",
+      "source_address": "0x101ab168",
+      "payload_offset": "0x11b168",
+      "requested_size": 608,
+      "decoded_instruction_count": 244,
+      "calls": [
+        {
+          "instruction": "0x101ab17e",
+          "mnemonic": "bl",
+          "target": "0x101ce8f0"
+        },
+        {
+          "instruction": "0x101ab188",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101ab1a0",
+          "mnemonic": "bl",
+          "target": "0x101cec28"
+        },
+        {
+          "instruction": "0x101ab1a8",
+          "mnemonic": "bl",
+          "target": "0x101ce4a0"
+        },
+        {
+          "instruction": "0x101ab1ba",
+          "mnemonic": "bl",
+          "target": "0x101ce6a8"
+        },
+        {
+          "instruction": "0x101ab1c4",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101ab1ca",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        },
+        {
+          "instruction": "0x101ab1e4",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101ab1ec",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101ab1f8",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101ab208",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101ab228",
+          "mnemonic": "bl",
+          "target": "0x101ce3d0"
+        },
+        {
+          "instruction": "0x101ab252",
+          "mnemonic": "bl",
+          "target": "0x101ce3d0"
+        },
+        {
+          "instruction": "0x101ab26a",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101ab280",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101ab28a",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101ab2aa",
+          "mnemonic": "bl",
+          "target": "0x101ce4a0"
+        },
+        {
+          "instruction": "0x101ab2c2",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        },
+        {
+          "instruction": "0x101ab2d6",
+          "mnemonic": "bl",
+          "target": "0x101ce6a8"
+        },
+        {
+          "instruction": "0x101ab2e2",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        },
+        {
+          "instruction": "0x101ab2ee",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101ab300",
+          "mnemonic": "bl",
+          "target": "0x101ce448"
+        },
+        {
+          "instruction": "0x101ab310",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101ab316",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        },
+        {
+          "instruction": "0x101ab31e",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        },
+        {
+          "instruction": "0x101ab334",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101ab344",
+          "mnemonic": "bl",
+          "target": "0x101aafc4"
+        },
+        {
+          "instruction": "0x101ab356",
+          "mnemonic": "blx",
+          "target": "indirect",
+          "operands": "r3"
+        },
+        {
+          "instruction": "0x101ab35a",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        },
+        {
+          "instruction": "0x101ab366",
+          "mnemonic": "bl",
+          "target": "0x101ce4a0"
+        },
+        {
+          "instruction": "0x101ab378",
+          "mnemonic": "bl",
+          "target": "0x101ce6a8"
+        },
+        {
+          "instruction": "0x101ab380",
+          "mnemonic": "bl",
+          "target": "0x101ce958"
+        },
+        {
+          "instruction": "0x101ab38e",
+          "mnemonic": "bl",
+          "target": "0x101ce448"
+        },
+        {
+          "instruction": "0x101ab3aa",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101ab3b4",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101ab3c6",
+          "mnemonic": "blx",
+          "target": "indirect",
+          "operands": "r3"
+        }
+      ]
+    },
+    {
+      "name": "ancht_set_param_handler",
+      "source_address": "0x101a0bfc",
+      "payload_offset": "0x110bfc",
+      "requested_size": 168,
+      "decoded_instruction_count": 67,
+      "calls": [
+        {
+          "instruction": "0x101a0c0c",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101a0c1a",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101a0c26",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101a0c32",
+          "mnemonic": "bl",
+          "target": "0x101ce408"
+        },
+        {
+          "instruction": "0x101a0c3e",
+          "mnemonic": "bl",
+          "target": "0x101ce718"
+        },
+        {
+          "instruction": "0x101a0c46",
+          "mnemonic": "bl",
+          "target": "0x101ce718"
+        },
+        {
+          "instruction": "0x101a0c4e",
+          "mnemonic": "bl",
+          "target": "0x101ce718"
+        },
+        {
+          "instruction": "0x101a0c64",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101a0c76",
+          "mnemonic": "bl",
+          "target": "0x101cec28"
+        },
+        {
+          "instruction": "0x101a0c7c",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101a0c8e",
+          "mnemonic": "bl",
+          "target": "0x1019f764"
+        },
+        {
+          "instruction": "0x101a0c96",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        }
+      ]
+    },
+    {
+      "name": "set_ht_dl_handler",
+      "source_address": "0x101bbe84",
+      "payload_offset": "0x12be84",
+      "requested_size": 64,
+      "decoded_instruction_count": 25,
+      "calls": [
+        {
+          "instruction": "0x101bbe8a",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        },
+        {
+          "instruction": "0x101bbe96",
+          "mnemonic": "bl",
+          "target": "0x101ce988"
+        },
+        {
+          "instruction": "0x101bbea0",
+          "mnemonic": "bl",
+          "target": "0x101beb28"
+        },
+        {
+          "instruction": "0x101bbeb4",
+          "mnemonic": "bl",
+          "target": "0x101ba164"
+        },
+        {
+          "instruction": "0x101bbebc",
+          "mnemonic": "bl",
+          "target": "0x101ab508"
+        }
+      ]
+    },
+    {
+      "name": "shared_state_setter",
+      "source_address": "0x1019f764",
+      "payload_offset": "0x10f764",
+      "requested_size": 80,
+      "decoded_instruction_count": 31,
+      "calls": [
+        {
+          "instruction": "0x1019f76a",
+          "mnemonic": "bl",
+          "target": "0x101c0560"
+        },
+        {
+          "instruction": "0x1019f77a",
+          "mnemonic": "bl",
+          "target": "0x1019f390"
+        },
+        {
+          "instruction": "0x1019f7a0",
+          "mnemonic": "bl",
+          "target": "0x1019f4ac"
+        }
+      ]
+    },
+    {
+      "name": "ht_value_one_helper",
+      "source_address": "0x101c03c8",
+      "payload_offset": "0x1303c8",
+      "requested_size": 84,
+      "decoded_instruction_count": 35,
+      "calls": [
+        {
+          "instruction": "0x101c03d0",
+          "mnemonic": "bl",
+          "target": "0x1017faf8"
+        },
+        {
+          "instruction": "0x101c03de",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101c03e4",
+          "mnemonic": "bl",
+          "target": "0x1019f764"
+        },
+        {
+          "instruction": "0x101c03f4",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101c03fe",
+          "mnemonic": "bl",
+          "target": "0x1019f7b0"
+        },
+        {
+          "instruction": "0x101c0414",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        }
+      ]
+    },
+    {
+      "name": "ht_value_zero_helper",
+      "source_address": "0x101c042c",
+      "payload_offset": "0x13042c",
+      "requested_size": 34,
+      "decoded_instruction_count": 13,
+      "calls": [
+        {
+          "instruction": "0x101c042e",
+          "mnemonic": "bl",
+          "target": "0x1019f7b6"
+        },
+        {
+          "instruction": "0x101c0438",
+          "mnemonic": "bl",
+          "target": "0x1017faf8"
+        },
+        {
+          "instruction": "0x101c0446",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        }
+      ]
+    },
+    {
+      "name": "numeric_parser_wrapper",
+      "source_address": "0x100bbfc4",
+      "payload_offset": "0x2bfc4",
+      "requested_size": 14,
+      "decoded_instruction_count": 6,
+      "calls": []
+    },
+    {
+      "name": "numeric_parser_core",
+      "source_address": "0x100bbecc",
+      "payload_offset": "0x2becc",
+      "requested_size": 244,
+      "decoded_instruction_count": 102,
+      "calls": [
+        {
+          "instruction": "0x100bbeda",
+          "mnemonic": "bl",
+          "target": "0x100bb950"
+        }
+      ]
+    },
+    {
+      "name": "set_ht_dl_state_helper",
+      "source_address": "0x101beb28",
+      "payload_offset": "0x12eb28",
+      "requested_size": 8,
+      "decoded_instruction_count": 4,
+      "calls": []
+    },
+    {
+      "name": "ancht_state_probe",
+      "source_address": "0x101c0560",
+      "payload_offset": "0x130560",
+      "requested_size": 24,
+      "decoded_instruction_count": 10,
+      "calls": [
+        {
+          "instruction": "0x101c056a",
+          "mnemonic": "bl",
+          "target": "0x101ce2a0"
+        }
+      ]
+    },
+    {
+      "name": "ancht_state_dispatch_thunks",
+      "source_address": "0x101c057c",
+      "payload_offset": "0x13057c",
+      "requested_size": 46,
+      "decoded_instruction_count": 15,
+      "calls": []
+    },
+    {
+      "name": "ancht_state_helper_5",
+      "source_address": "0x1019f7b0",
+      "payload_offset": "0x10f7b0",
+      "requested_size": 6,
+      "decoded_instruction_count": 2,
+      "calls": []
+    },
+    {
+      "name": "ancht_state_helper_6",
+      "source_address": "0x1019f7b6",
+      "payload_offset": "0x10f7b6",
+      "requested_size": 48,
+      "decoded_instruction_count": 17,
+      "calls": [
+        {
+          "instruction": "0x1019f7ca",
+          "mnemonic": "bl",
+          "target": "0x101c0560"
+        },
+        {
+          "instruction": "0x1019f7d0",
+          "mnemonic": "bl",
+          "target": "0x1019f4ac"
+        },
+        {
+          "instruction": "0x1019f7d6",
+          "mnemonic": "bl",
+          "target": "0x1019f4ac"
+        },
+        {
+          "instruction": "0x1019f7dc",
+          "mnemonic": "bl",
+          "target": "0x101c0d2c"
+        }
+      ]
+    },
+    {
+      "name": "ancht_resource_helper",
+      "source_address": "0x1017faf8",
+      "payload_offset": "0xefaf8",
+      "requested_size": 128,
+      "decoded_instruction_count": 52,
+      "calls": [
+        {
+          "instruction": "0x1017fb12",
+          "mnemonic": "bl",
+          "target": "0x101803a4"
+        },
+        {
+          "instruction": "0x1017fb22",
+          "mnemonic": "bl",
+          "target": "0x101ce628"
+        },
+        {
+          "instruction": "0x1017fb2e",
+          "mnemonic": "bl",
+          "target": "0x1017e678"
+        },
+        {
+          "instruction": "0x1017fb3c",
+          "mnemonic": "bl",
+          "target": "0x101ceda0"
+        },
+        {
+          "instruction": "0x1017fb44",
+          "mnemonic": "bl",
+          "target": "0x10180d24"
+        },
+        {
+          "instruction": "0x1017fb5a",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        }
+      ]
+    },
+    {
+      "name": "ancht_state_release_helper",
+      "source_address": "0x101c0d2c",
+      "payload_offset": "0x130d2c",
+      "requested_size": 128,
+      "decoded_instruction_count": 49,
+      "calls": [
+        {
+          "instruction": "0x101c0d2e",
+          "mnemonic": "bl",
+          "target": "0x101b5c90"
+        },
+        {
+          "instruction": "0x101c0d3c",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101c0d60",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101c0d66",
+          "mnemonic": "bl",
+          "target": "0x101b4494"
+        },
+        {
+          "instruction": "0x101c0d6c",
+          "mnemonic": "bl",
+          "target": "0x101b8580"
+        },
+        {
+          "instruction": "0x101c0d78",
+          "mnemonic": "bl",
+          "target": "0x101ce590"
+        },
+        {
+          "instruction": "0x101c0d88",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x101c0d96",
+          "mnemonic": "bl",
+          "target": "0x101b520c"
+        },
+        {
+          "instruction": "0x101c0da4",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        }
+      ]
+    },
+    {
+      "name": "ancht_param_helper_10",
+      "source_address": "0x1019f390",
+      "payload_offset": "0x10f390",
+      "requested_size": 96,
+      "decoded_instruction_count": 35,
+      "calls": [
+        {
+          "instruction": "0x1019f3b6",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x1019f3ce",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x1019f3d4",
+          "mnemonic": "bl",
+          "target": "0x1019f34c"
+        }
+      ]
+    },
+    {
+      "name": "ancht_param_helper_5",
+      "source_address": "0x1019f4ac",
+      "payload_offset": "0x10f4ac",
+      "requested_size": 96,
+      "decoded_instruction_count": 41,
+      "calls": [
+        {
+          "instruction": "0x1019f4c6",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x1019f4de",
+          "mnemonic": "bl",
+          "target": "0x101ce678"
+        },
+        {
+          "instruction": "0x1019f4f2",
+          "mnemonic": "blx",
+          "target": "indirect",
+          "operands": "r3"
+        }
+      ]
+    },
+    {
+      "name": "at_ht_parser_copy_stub",
+      "source_address": "0x100a3ca4",
+      "payload_offset": "0x13ca4",
+      "requested_size": 8,
+      "decoded_instruction_count": 3,
+      "calls": []
+    },
+    {
+      "name": "at_audio_token_copy_target",
+      "source_address": "0x100bbec4",
+      "payload_offset": "0x2bec4",
+      "requested_size": 6,
+      "decoded_instruction_count": 2,
+      "calls": []
+    },
+    {
+      "name": "set_ht_dl_parser_copy_target",
+      "source_address": "0x100bc0bc",
+      "payload_offset": "0x2c0bc",
+      "requested_size": 14,
+      "decoded_instruction_count": 6,
+      "calls": []
+    },
+    {
+      "name": "set_ht_dl_numeric_parser_core",
+      "source_address": "0x100bbfd8",
+      "payload_offset": "0x2bfd8",
+      "requested_size": 232,
+      "decoded_instruction_count": 96,
+      "calls": []
+    },
+    {
+      "name": "at_audio_tokenizer_core",
+      "source_address": "0x100bbe74",
+      "payload_offset": "0x2be74",
+      "requested_size": 96,
+      "decoded_instruction_count": 41,
+      "calls": []
+    },
+    {
+      "name": "at_audio_handler_thunk",
+      "source_address": "0x101ab454",
+      "payload_offset": "0x11b454",
+      "requested_size": 8,
+      "decoded_instruction_count": 3,
+      "calls": []
+    },
+    {
+      "name": "register_bitfield_helper",
+      "source_address": "0x101ba164",
+      "payload_offset": "0x12a164",
+      "requested_size": 112,
+      "decoded_instruction_count": 39,
+      "calls": [
+        {
+          "instruction": "0x101ba1a0",
+          "mnemonic": "bl",
+          "target": "0x101ba164"
+        },
+        {
+          "instruction": "0x101ba1ae",
+          "mnemonic": "bl",
+          "target": "0x101ba164"
+        },
+        {
+          "instruction": "0x101ba1bc",
+          "mnemonic": "bl",
+          "target": "0x101ba164"
+        },
+        {
+          "instruction": "0x101ba1c6",
+          "mnemonic": "bl",
+          "target": "0x101ba164"
+        }
+      ]
+    },
+    {
+      "name": "at_audio_token_veneer",
+      "source_address": "0x101ce408",
+      "payload_offset": "0x13e408",
+      "requested_size": 32,
+      "decoded_instruction_count": 12,
+      "calls": []
+    },
+    {
+      "name": "at_ht_parser_veneer",
+      "source_address": "0x101ce718",
+      "payload_offset": "0x13e718",
+      "requested_size": 32,
+      "decoded_instruction_count": 1,
+      "calls": []
+    },
+    {
+      "name": "set_ht_dl_parser_veneer",
+      "source_address": "0x101ce988",
+      "payload_offset": "0x13e988",
+      "requested_size": 32,
+      "decoded_instruction_count": 12,
+      "calls": []
+    },
+    {
+      "name": "at_response_veneer",
+      "source_address": "0x101cecb8",
+      "payload_offset": "0x13ecb8",
+      "requested_size": 32,
+      "decoded_instruction_count": 11,
+      "calls": []
+    },
+    {
+      "name": "at_response_output",
+      "source_address": "0x1009f19c",
+      "payload_offset": "0xf19c",
+      "requested_size": 256,
+      "decoded_instruction_count": 109,
+      "calls": [
+        {
+          "instruction": "0x1009f1aa",
+          "mnemonic": "bl",
+          "target": "0x100bbd84"
+        },
+        {
+          "instruction": "0x1009f1ba",
+          "mnemonic": "bl",
+          "target": "0x1009f0d0"
+        },
+        {
+          "instruction": "0x1009f1c4",
+          "mnemonic": "bl",
+          "target": "0x100bbd84"
+        },
+        {
+          "instruction": "0x1009f1e0",
+          "mnemonic": "bl",
+          "target": "0x100bbd84"
+        },
+        {
+          "instruction": "0x1009f204",
+          "mnemonic": "bl",
+          "target": "0x100e6bf8"
+        },
+        {
+          "instruction": "0x1009f210",
+          "mnemonic": "bl",
+          "target": "0x1009f19c"
+        },
+        {
+          "instruction": "0x1009f220",
+          "mnemonic": "bl",
+          "target": "0x100e6ca0"
+        },
+        {
+          "instruction": "0x1009f25c",
+          "mnemonic": "bl",
+          "target": "0x1009f0d0"
+        },
+        {
+          "instruction": "0x1009f296",
+          "mnemonic": "bl",
+          "target": "0x100994f4"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Linear disassembly windows do not prove function boundaries.",
+    "Direct branch references are static code evidence, not runtime execution.",
+    "No external AT ingress or physical transport is established.",
+    "No real-time head-pose telemetry is established."
+  ]
+}

@@ -46,13 +46,23 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 def context_around(data: bytes, off: int):
-    start = max(0, off - 0x20)
-    end = min(len(data), off + 0x0C)
+    end = min(len(data), off + 4)
     md = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_LITTLE_ENDIAN)
+    candidates = []
+    # Try each halfword-aligned start in the preceding window. Keep only streams
+    # that decode continuously through the known BL/BLX instruction at this site.
+    for start in range(max(0, off - 0x30), off + 1, 2):
+        rows = list(md.disasm(data[start:end], BASE + start))
+        if rows and rows[-1].address == BASE + off and rows[-1].mnemonic in ("bl", "blx"):
+            candidates.append(rows)
+    if candidates:
+        rows = max(candidates, key=len)
+    else:
+        rows = list(md.disasm(data[off:off+4], BASE + off))
     return [
         {"address": hex(insn.address), "bytes": insn.bytes.hex(),
          "mnemonic": insn.mnemonic, "op_str": insn.op_str}
-        for insn in md.disasm(data[start:end], BASE + start)
+        for insn in rows
     ]
 
 def scan_direct_calls(data: bytes):

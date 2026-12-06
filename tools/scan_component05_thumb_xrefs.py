@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Scan the verified component-05 image for direct Thumb calls and raw pointer references."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_LITTLE_ENDIAN, CS_OP_IMM
+
+BASE = 0x10090000
+RAW_SIZE = 1_307_384
+RAW_SHA256 = "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
+
+TARGETS = {
+    "task_create_wrapper": 0x100A0248,
+    "task_descriptor_wrapper": 0x100B5184,
+    "cmsis_task_create_candidate": 0x100B8664,
+    "at_audio_dispatcher": 0x101AB168,
+    "at_ht_handler": 0x101AAB6C,
+    "at_response_output": 0x1009F19C,
+    "at_response_chunk_writer": 0x1009F0D0,
+    "packet_router": 0x100952C0,
+    "sensor_ingest_callback": 0x100E3950,
+    "mts_upload_helper": 0x10188288,
+    "mts_service_loop_candidate": 0x101885C8,
+    "ancht_state_setter": 0x1019F764,
+    "set_ht_dl_store_helper": 0x101BEB28,
+    "ht_value_one_helper": 0x101C03C8,
+    "ht_value_zero_helper": 0x101C042C,
+}
+
+POINTERS = {
+    "at_audio_handler_thumb": 0x101AB455,
+    "at_ht_handler_thumb": 0x101AAB6D,
+    "at_audio_dispatcher": 0x101AB168,
+    "task_create_wrapper": 0x100A0248,
+    "task_descriptor_wrapper": 0x100B5184,
+    "cmsis_task_create_candidate": 0x100B8664,
+    "mts_service_loop_candidate": 0x101885C8,
+    "mts_upload_helper": 0x10188288,
+    "at_response_output": 0x1009F19C,
+    "packet_router": 0x100952C0,
+}
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def scan_direct_calls(data: bytes):
+    md = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_LITTLE_ENDIAN)
+    md.detail = True
+    target_by_addr = {v:k for k,v in TARGETS.items()}
+    found = []
+    # Thumb-2 BL/BLX immediate instructions begin with a 11110 prefix and
+    # have a 10/11 prefix in the second halfword. Capstone validates each hit.
+    for off in range(0, len(data) - 3, 2):
+        h1 = int.from_bytes(data[off:off+2], "little")
+        h2 = int.from_bytes(data[off+2:off+4], "little")
+        if (h1 & 0xF800) != 0xF000 or (h2 & 0x8000) == 0:
+            continue
+        insn = next(md.disasm(data[off:off+4], BASE + off, count=1), None)
+        if insn is None or insn.mnemonic not in ("bl", "blx"):
+            continue
+        imm = next((op.imm for op in insn.operands if op.type == CS_OP_IMM), None)
+        if imm is None:
+            continue
+        target = imm & 0xFFFFFFFF
+        if target not in target_by_addr:
+            continue
+        found.append({
+            "source_address": hex(insn.address),
+            "payload_offset": hex(off),
+            "bytes": insn.bytes.hex(),
+            "mnemonic": insn.mnemonic,
+            "target_address": hex(target),
+            "target_name": target_by_addr[target],
+        })
+    return found
+
+def scan_pointer_refs(data: bytes):
+    found = []
+    for name, value in POINTERS.items():
+        needle = value.to_bytes(4, "little")
+        offsets = []
+        start = 0
+        while True:
+            pos = data.find(needle, start)
+            if pos < 0:
+                break
+            offsets.append(hex(pos))
+            start = pos + 1
+        found.append({"name": name, "value": hex(value), "payload_offsets": offsets})
+    return found
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("component", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args()
+    data = args.component.read_bytes()
+    digest = sha(data)
+    if len(data) != RAW_SIZE or digest != RAW_SHA256:
+        raise SystemExit("raw component-05 size/SHA-256 mismatch")
+    direct = scan_direct_calls(data)
+    pointers = scan_pointer_refs(data)
+    result = {
+        "schema_version": 1,
+        "source": {"path": str(args.component), "size_bytes": len(data), "sha256": digest,
+                   "mapping_base": hex(BASE)},
+        "method": "2-byte-aligned Thumb-2 candidate scan; Capstone validates each decoded BL/BLX immediate",
+        "direct_call_xrefs": direct,
+        "raw_pointer_references": pointers,
+        "limitations": [
+            "A linear byte scan can produce false candidates in literal/data areas; inspect instruction context before promoting a hit.",
+            "Indirect BLX rN calls are not resolved by this scan.",
+            "Absence of a direct BL does not rule out callback-table or event-table dispatch.",
+        ],
+    }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    summary = {}
+    for name in TARGETS:
+        summary[name] = sum(x["target_name"] == name for x in direct)
+    print(json.dumps({"direct_call_count": len(direct), "counts_by_target": summary,
+                      "pointer_ref_count": sum(len(x["payload_offsets"]) for x in pointers),
+                      "output": str(args.out)}, indent=2))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

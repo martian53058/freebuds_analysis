@@ -31,6 +31,8 @@ jobs:
           python tools/verify_component05_layer.py firmware/components/component_05.bin.xz \
             --raw-output .ci/component_05.bin \
             --out artifacts/component05-ht-layer
+      - name: Scan component-05 direct call xrefs and pointer references
+        run: python tools/scan_component05_thumb_xrefs.py .ci/component_05.bin --out artifacts/component05-ht-layer/xrefs.json
       - name: Run dynamic tests with per-module timeout and continue-on-timeout
         run: python tools/run_tests_with_timeout.py --per-module-timeout 60 --overall-timeout 720
       - name: Upload component-05 disassembly checkpoint

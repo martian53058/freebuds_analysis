@@ -58,3 +58,12 @@ GitHub Actions sets \`FBPRO3_COMPONENT05\` to the hash-verified decompressed com
 ## Latest component-05 control-chain outputs
 
 The uploaded component-05 layer is decompressed and verified by CI. The selected Thumb disassembly, veneer literals, inverse copy-map resolutions and call edges are committed under disassembly/component_05/at_ht_control/. Read research/2026-12-06-component05-at-ht-static-callchain.md for evidence classification and unresolved questions.
+
+
+## Scan component-05 call sites and pointer references
+
+~~~bash
+python tools/scan_component05_thumb_xrefs.py .ci/component_05.bin --out artifacts/component05-ht-layer/xrefs.json
+~~~
+
+The scanner checks 2-byte-aligned Thumb-2 BL/BLX candidates with Capstone, then reports direct references to the AT handlers, task-create wrappers, response writer, packet router and MTS candidates. It also lists raw 32-bit pointer occurrences. Candidate hits in data/literal areas must be reviewed in context; this is not a substitute for control-flow analysis.

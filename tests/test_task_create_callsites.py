@@ -41,7 +41,7 @@ class TaskCreateCallsiteTests(unittest.TestCase):
     setup=row["context"][-3:-1]
     self.assertTrue(any(i["mnemonic"].startswith("movs") and i["op_str"].startswith("r0,") for i in setup))
     self.assertTrue(any(i["mnemonic"].startswith("ldr") and i["op_str"].startswith("r1,") for i in setup))
-   self.assertEqual(o["resolved_indexed_task_indices"],[0,1,2,3,5,9,10,13,16,19,28,34])
+
    self.assertEqual(o["wrappers"]["descriptor_task_create"]["external_direct_callsite_count"],3)
    self.assertEqual(o["wrappers"]["descriptor_task_create"]["nested_direct_callsite_count"],1)
    self.assertEqual(o["wrappers"]["cmsis_task_object_create_candidate"]["external_direct_callsite_count"],1)

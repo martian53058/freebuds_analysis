@@ -90,7 +90,6 @@ class UploadedComponent05Tests(unittest.TestCase):
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(len(manifest["regions"]), 77)
             self.assertEqual(len({x["name"] for x in manifest["regions"]}), len(manifest["regions"]))
-            self.assertEqual(len({x["name"] for x in manifest["regions"]}), len(manifest["regions"]))
             by_name = {x["name"]: x for x in manifest["regions"]}
             branch_a_targets = {x["target"] for x in by_name["mts_upload_branch_a"]["calls"]}
             branch_b_targets = {x["target"] for x in by_name["mts_upload_branch_b"]["calls"]}
@@ -135,7 +134,7 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertIn("0x10188660", service_asm)
             self.assertIn("0x10188694", service_asm)
             self.assertIn("0x101886a4", service_asm)
-            self.assertRegex(service_asm, r"0x101886a4\\s+9047\\s+blx\\s+r2")
+            self.assertRegex(service_asm, r"0x101886a4\s+9047\s+blx\s+r2")
             factory_targets = {x["target"] for x in by_name["task_descriptor_factory"]["calls"]}
             self.assertIn("0x100b5184", factory_targets)
             self.assertIn("0x100b8664", {x["target"] for x in by_name["cmsis_thread_create_caller"]["calls"]})

@@ -35,8 +35,13 @@ class Component05XrefScanTests(unittest.TestCase):
             descriptor_loads = [x for x in literal_xrefs if x["literal_name"].startswith("mts_descriptor_table")]
             self.assertTrue(any(x["instruction_address"] == "0x10187b1e" for x in descriptor_loads))
             self.assertTrue(any(x["instruction_address"] == "0x10187b3a" for x in descriptor_loads))
-            self.assertTrue(any(x["target_name"] == "mts_event_table_registration" for x in parsed["direct_call_xrefs"]))
-            self.assertTrue(any(x["target_name"] == "mts_service_init_helper" for x in parsed["direct_call_xrefs"]))
+            task_create_veneer_calls = [x for x in parsed["direct_call_xrefs"] if x["target_name"] == "task_create_wrapper_veneer"]
+            self.assertTrue(any(x["source_address"] == "0x10187c68" for x in task_create_veneer_calls))
+            self.assertTrue(any(x["instruction_address"] == "0x10187c64" and x["literal_value"] == "0x101885c5"
+                                for x in literal_xrefs))
+            pointer_refs = {x["name"]: x["payload_offsets"] for x in parsed["raw_pointer_references"]}
+            self.assertIn("0x13ecdc", pointer_refs["task_create_wrapper_veneer_target_thumb"])
+            self.assertIn("0xf7d1c", pointer_refs["sensors_data_task_entry_thumb"])
             self.assertTrue(any(x["name"]=="at_ht_handler_thumb" and "0x95138" in x["payload_offsets"]
                                 for x in parsed["raw_pointer_references"]))
             self.assertTrue(any(x["name"]=="at_audio_handler_thumb" and "0x9512c" in x["payload_offsets"]

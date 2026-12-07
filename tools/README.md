@@ -106,3 +106,10 @@ The latest verified CI also commits reusable derived outputs under analysis/comp
 ## MTS and SPP cross-component paths
 
 The component-05 verifier now exports the MTS service/event API veneers and the SPP callback/packet-processing windows. The task-create analyzer invalidates caller-saved registers across BL/BLX and distinguishes nested wrapper calls from independent task creators. Read the 2026-12-07 component-03 SPP/callback report before repeating cross-component analysis.
+
+
+## 2026-12-07 task-index 15 and MTS veneer correction
+
+The component-05 call graph now includes the task-create veneer at 0x101CECD8, which resolves through Thumb literal 0x0008BD81 to 0x100A0248. Its caller at 0x10187C68 supplies task index 15 and entry pointer 0x101885C5 (source-image code 0x101885C4). The 48-slot registry labels index 15 sensors_data_task with a 1536-byte stack. Indices 37, 44 and 47 remain unresolved.
+
+MTS veneer literals are now mapped from raw bytes: 0x101CEB20 -> 0x1009EE78; 0x101CE4A0 -> 0x100BF6B2; 0x101CE4C0 -> 0x1009676C. The earlier targets 0x100A7F00 / 0x1009FEE8 / 0x1009FEE4 for these veneers are withdrawn. The generic component-05 transport/frame windows are unclassified candidates; they must not be called SPP handlers until component-03 evidence proves that connection.

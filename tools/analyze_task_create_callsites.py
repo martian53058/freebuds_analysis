@@ -22,7 +22,8 @@ TASK_COUNT = 48
 EXPECTED_DIRECT_CALLS = 12
 EXPECTED_DESCRIPTOR_CALLS = 4
 EXPECTED_CMSIS_CALLS = 2
-UNRESOLVED_TARGET_INDICES = [15, 37, 44, 47]
+UNRESOLVED_TARGET_INDICES = [37, 44, 47]
+EXPECTED_TASK_CREATE_VENEER_CALLS = 1
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -131,6 +132,17 @@ def emulate_arguments(data: bytes, context: list[dict]):
             regs[dst] = (base + imm if mnemonic.startswith("add") else base - imm) if base is not None and imm is not None else None
     return regs, literal_loads
 
+def resolve_code_pointer(value):
+    if value is None:
+        return None, "unknown"
+    code = value & ~1
+    copied = inverse_copy_pointer(value)
+    if copied is not None:
+        return copied, "startup-copy-destination"
+    if BASE <= code < BASE + RAW_SIZE:
+        return code, "source-image"
+    return None, "unknown"
+
 def format_pointer(value):
     if value is None:
         return None
@@ -139,7 +151,7 @@ def format_pointer(value):
 def describe_call(data: bytes, xref: dict):
     regs, literal_loads = emulate_arguments(data, xref["context"])
     r0, r1, r2, r3 = (regs.get(i) for i in range(4))
-    entry_source = inverse_copy_pointer(r1) if r1 is not None else None
+    entry_source, entry_region = resolve_code_pointer(r1)
     r0_provenance = "register-dataflow"
     if xref["source_address"] == "0x10094984":
         # The preceding helper is called with index 0. The caller branches to
@@ -159,6 +171,8 @@ def describe_call(data: bytes, xref: dict):
         "r0_inverse_copy_source": hex(r0_source) if r0_source is not None else None,
         "r1_value": format_pointer(r1),
         "r1_inverse_copy_source": hex(entry_source) if entry_source is not None else None,
+        "r1_resolved_source_code": hex(entry_source) if entry_source is not None else None,
+        "r1_pointer_region": entry_region,
         "r2_value": format_pointer(r2),
         "r3_value": format_pointer(r3),
         "literal_loads": literal_loads,
@@ -177,6 +191,7 @@ def main():
     xrefs = scan_direct_calls(data)
     by_target = {
         "task_create_wrapper": [],
+        "task_create_wrapper_veneer": [],
         "task_descriptor_wrapper": [],
         "cmsis_task_create_candidate": [],
     }
@@ -185,15 +200,18 @@ def main():
             by_target[xref["target_name"]].append(describe_call(data, xref))
 
     direct = by_target["task_create_wrapper"]
+    veneer = by_target["task_create_wrapper_veneer"]
+    indexed = direct + veneer
     descriptor = by_target["task_descriptor_wrapper"]
     cmsis = by_target["cmsis_task_create_candidate"]
     resolved_indices = sorted({
-        row["r0_task_index_if_small"] for row in direct
+        row["r0_task_index_if_small"] for row in indexed
         if row["r0_task_index_if_small"] is not None
     })
     nested_call_sites = {
         "task_descriptor_wrapper": {"0x100a0294": "nested_from_indexed_task_create"},
         "cmsis_task_create_candidate": {"0x100b5216": "nested_from_descriptor_task_create"},
+        "task_create_wrapper_veneer": {"0x10187c68": "external_via_veneer"},
     }
     for wrapper_name, rows in by_target.items():
         nested = nested_call_sites.get(wrapper_name, {})
@@ -212,7 +230,9 @@ def main():
                 "address": "0x100A0248",
                 "argument_contract": {"r0": "task index", "r1": "entry Thumb pointer", "r2": "extra argument/attributes"},
                 "direct_callsite_count": len(direct),
-                "callsites": direct,
+                "veneer_callsite_count": len(veneer),
+                "total_callsite_count": len(indexed),
+                "callsites": sorted(indexed, key=lambda x: int(x["callsite"], 16)),
             },
             "descriptor_task_create": {
                 "address": "0x100B5184",
@@ -220,6 +240,13 @@ def main():
                 "external_direct_callsite_count": sum(x["callsite_role"] == "external_direct_callsite" for x in descriptor),
                 "nested_direct_callsite_count": sum(x["callsite_role"] != "external_direct_callsite" for x in descriptor),
                 "callsites": descriptor,
+            },
+            "task_create_wrapper_veneer": {
+                "address": "0x101CECD8",
+                "target_thumb_pointer": "0x0008BD81",
+                "resolved_target": "0x100A0248",
+                "direct_callsite_count": len(veneer),
+                "callsites": veneer,
             },
             "cmsis_task_object_create_candidate": {
                 "address": "0x100B8664",
@@ -233,6 +260,7 @@ def main():
         "unresolved_target_indices": UNRESOLVED_TARGET_INDICES,
         "counts_match_expected_static_scan": (
             len(direct) == EXPECTED_DIRECT_CALLS
+            and len(veneer) == EXPECTED_TASK_CREATE_VENEER_CALLS
             and len(descriptor) == EXPECTED_DESCRIPTOR_CALLS
             and len(cmsis) == EXPECTED_CMSIS_CALLS
         ),
@@ -244,7 +272,8 @@ def main():
             "The 0x10094984 r0=0 result is path-conditioned: it is reached only through the zero-return branch of the index-0 preflight helper.",
             "One descriptor-wrapper call and one CMSIS-create call are nested implementation calls, not independent task creators.",
             "Indirect BLX register calls and alternative OS APIs require separate analysis.",
-            "No task entrypoint is assigned to indices 15, 37, 44 or 47 without a proven creation edge.",
+            "Task index 15 is resolved through BL 0x10187C68 -> veneer 0x101CECD8 -> indexed wrapper 0x100A0248; its entry pointer is in the source-image address space.",
+            "Task indices 37, 44 and 47 remain unresolved; no task entrypoint is assigned without a proven creation edge.",
         ],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -275,6 +304,8 @@ def main():
     args.out.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({
         "direct_task_create_calls": len(direct),
+        "task_create_veneer_calls": len(veneer),
+        "total_indexed_task_create_calls": len(indexed),
         "descriptor_task_create_calls": len(descriptor),
         "cmsis_task_create_calls": len(cmsis),
         "resolved_task_indices": resolved_indices,

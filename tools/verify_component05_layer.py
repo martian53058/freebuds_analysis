@@ -86,6 +86,9 @@ REGIONS = [
     ("cmsis_thread_entry_candidate", 0x100B777C, 0x180),
     ("task_entry_trampoline_candidate", 0x10094A44, 0x100),
     ("task_descriptor_target_b_candidate", 0x100A18A4, 0x100),
+    ("task_index_37_entry", 0x1018ABA8, 0x180),
+    ("task_index_44_entry", 0x1017CF44, 0x180),
+    ("task_index_47_entry", 0x1017D1BC, 0x180),
 ]
 
 VENEERS = [

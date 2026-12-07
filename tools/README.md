@@ -113,3 +113,6 @@ The component-05 verifier now exports the MTS service/event API veneers and the 
 The component-05 call graph now includes the task-create veneer at 0x101CECD8, which resolves through Thumb literal 0x0008BD81 to 0x100A0248. Its caller at 0x10187C68 supplies task index 15 and entry pointer 0x101885C5 (source-image code 0x101885C4). The 48-slot registry labels index 15 sensors_data_task with a 1536-byte stack. Indices 37, 44 and 47 remain unresolved.
 
 MTS veneer literals are now mapped from raw bytes: 0x101CEB20 -> 0x1009EE78; 0x101CE4A0 -> 0x100BF6B2; 0x101CE4C0 -> 0x1009676C. The earlier targets 0x100A7F00 / 0x1009FEE8 / 0x1009FEE4 for these veneers are withdrawn. The generic component-05 transport/frame windows are unclassified candidates; they must not be called SPP handlers until component-03 evidence proves that connection.
+
+
+The task-create veneer scan now finds 23 callsites to 0x101CECD8. All 23 end with an explicit task-index immediate in r0, a PC-relative entry-pointer load into r1, and BL to the veneer. The target tasks are statically mapped: index 15 -> 0x101885C4; index 37 -> 0x1018ABA8; index 44 -> 0x1017CF44; index 47 -> 0x1017D1BC. The 23-candidate scan is regression-tested for this argument pattern; other task indices in the 48-slot registry remain outside the four-target completion claim.

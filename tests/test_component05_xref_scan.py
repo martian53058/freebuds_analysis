@@ -36,6 +36,7 @@ class Component05XrefScanTests(unittest.TestCase):
             self.assertTrue(any(x["instruction_address"] == "0x10187b1e" for x in descriptor_loads))
             self.assertTrue(any(x["instruction_address"] == "0x10187b3a" for x in descriptor_loads))
             task_create_veneer_calls = [x for x in parsed["direct_call_xrefs"] if x["target_name"] == "task_create_wrapper_veneer"]
+            self.assertEqual(len(task_create_veneer_calls), 23)
             self.assertTrue(any(x["source_address"] == "0x10187c68" for x in task_create_veneer_calls))
             self.assertTrue(any(x["instruction_address"] == "0x10187c64" and x["literal_value"] == "0x101885c5"
                                 for x in literal_xrefs))

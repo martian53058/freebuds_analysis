@@ -22,8 +22,8 @@ TASK_COUNT = 48
 EXPECTED_DIRECT_CALLS = 12
 EXPECTED_DESCRIPTOR_CALLS = 4
 EXPECTED_CMSIS_CALLS = 2
-UNRESOLVED_TARGET_INDICES = [37, 44, 47]
-EXPECTED_TASK_CREATE_VENEER_CALLS = 1
+UNRESOLVED_TARGET_INDICES = []
+EXPECTED_TASK_CREATE_VENEER_CALLS = 23
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -211,12 +211,13 @@ def main():
     nested_call_sites = {
         "task_descriptor_wrapper": {"0x100a0294": "nested_from_indexed_task_create"},
         "cmsis_task_create_candidate": {"0x100b5216": "nested_from_descriptor_task_create"},
-        "task_create_wrapper_veneer": {"0x10187c68": "external_via_veneer"},
+        "task_create_wrapper_veneer": {},
     }
     for wrapper_name, rows in by_target.items():
         nested = nested_call_sites.get(wrapper_name, {})
         for row in rows:
-            row["callsite_role"] = nested.get(row["callsite"].lower(), "external_direct_callsite")
+            default_role = "external_via_veneer" if wrapper_name == "task_create_wrapper_veneer" else "external_direct_callsite"
+            row["callsite_role"] = nested.get(row["callsite"].lower(), default_role)
     result = {
         "schema_version": 3,
         "source": {
@@ -273,7 +274,7 @@ def main():
             "One descriptor-wrapper call and one CMSIS-create call are nested implementation calls, not independent task creators.",
             "Indirect BLX register calls and alternative OS APIs require separate analysis.",
             "Task index 15 is resolved through BL 0x10187C68 -> veneer 0x101CECD8 -> indexed wrapper 0x100A0248; its entry pointer is in the source-image address space.",
-            "Task indices 37, 44 and 47 remain unresolved; no task entrypoint is assigned without a proven creation edge.",
+            "The target task indices 15, 37, 44 and 47 are resolved through callsites to the indexed task-create wrapper; other task slots remain outside this target-specific report.",
         ],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

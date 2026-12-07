@@ -88,7 +88,7 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(hashlib.sha256(raw_out.read_bytes()).hexdigest(), EXPECTED_RAW_SHA)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["regions"]), 74)
+            self.assertEqual(len(manifest["regions"]), 77)
             self.assertEqual(len({x["name"] for x in manifest["regions"]}), len(manifest["regions"]))
             self.assertEqual(len({x["name"] for x in manifest["regions"]}), len(manifest["regions"]))
             by_name = {x["name"]: x for x in manifest["regions"]}
@@ -113,6 +113,9 @@ class UploadedComponent05Tests(unittest.TestCase):
             self.assertTrue(by_name["task_create_wrapper"]["decoded_instruction_count"] > 10)
             self.assertTrue(by_name["sensor_ingest_callback"]["decoded_instruction_count"] > 10)
             self.assertEqual(by_name["sensors_data_task_entry_mts_event_loop"]["source_address"], "0x101885c4")
+            self.assertEqual(by_name["task_index_37_entry"]["source_address"], "0x1018aba8")
+            self.assertEqual(by_name["task_index_44_entry"]["source_address"], "0x1017cf44")
+            self.assertEqual(by_name["task_index_47_entry"]["source_address"], "0x1017d1bc")
             self.assertTrue(by_name["task_create_wrapper_veneer"]["decoded_instruction_count"] > 0)
             self.assertTrue(by_name["spp_server_callback"]["decoded_instruction_count"] > 10)
             self.assertTrue(by_name["spp_data_frame_processor"]["decoded_instruction_count"] > 10)

@@ -17,7 +17,7 @@ class TaskCreateCallsiteTests(unittest.TestCase):
    self.assertEqual(o["wrappers"]["descriptor_task_create"]["direct_callsite_count"],4)
    self.assertEqual(o["wrappers"]["cmsis_task_object_create_candidate"]["direct_callsite_count"],2)
    self.assertEqual(o["unresolved_target_indices"],[])
-   self.assertEqual(o["resolved_indexed_task_indices"],[0,1,2,3,5,9,10,13,15,16,19,28,34])
+   self.assertEqual(o["resolved_indexed_task_indices"],[0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,19,21,22,23,24,25,28,29,30,34,37,38,39,40,41,44,45,46,47])
    self.assertEqual(o["wrappers"]["indexed_task_create"]["direct_callsite_count"],12)
    self.assertEqual(o["wrappers"]["indexed_task_create"]["veneer_callsite_count"],23)
    self.assertEqual(o["wrappers"]["indexed_task_create"]["total_callsite_count"],35)

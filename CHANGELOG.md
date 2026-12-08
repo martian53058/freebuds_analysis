@@ -1,3 +1,9 @@
+## 2026-12-09 — event4 publication gate and integrated PC model
+
+- Resolved missing back-edge from event 4 to predictor gate: r4=1 at 0x1018AD70, branch 0x1018AD72 -> 0x1018AC8C. Corrected prior static gate concern.
+- Added integrated predictor-to-HVS offline sliding-window model and realistic numerical fixtures/negative tests; no hardware claim.
+- Prior HVS checkpoint CI 48118910998 passed. Physical transport and live validation remain pending.
+
 ## 2026-12-09 — conditional HVS pose output and short internal body
 
 - Identified task38 consumer and internal group 0x2B/command 0x59 serialization with 4-byte and 16-byte fields. Recorded conditional-only nature and default gate discrepancy.

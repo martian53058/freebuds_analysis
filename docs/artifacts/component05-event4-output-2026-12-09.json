@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "stage": "HT-PC-HVS-MODEL-07",
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "9d58aa11e4758a6ae669dfa2951c0be0c13d6a9b"
+  },
+  "outputs": [
+    "research/2026-12-09-event4-gate-and-pc-hvs-model.md",
+    "analysis/component05/event4-output-gate.json",
+    "tools/simulate_hvs_stream.py",
+    "tests/test_hvs_stream_model.py",
+    "examples/hvs_model_input.json"
+  ],
+  "previous_ci": {
+    "run": 48118910998,
+    "sha": "9d58aa11e4758a6ae669dfa2951c0be0c13d6a9b",
+    "conclusion": "success"
+  },
+  "status": "static event4 publication gate resolved; offline predictor-to-HVS model implemented; physical transport and hardware pending"
+}

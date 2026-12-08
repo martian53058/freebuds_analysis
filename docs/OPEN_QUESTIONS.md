@@ -2,7 +2,8 @@
 
 ## Current priority (2026-12-09; supersedes earlier task-entry checkboxes)
 - [x] Trace conditional task37 -> HVS task38 -> 0x2B/0x59 internal fields and lower message helper.
-- [ ] Resolve actual publication gate and dynamic descriptor selection; determine physical transport for HVS message and test real orientation capture.
+- [x] Resolve static event4 publication gate (r4=1); dynamic replacement not needed for this path.
+- [ ] Determine actual event delivery, task38 conditions and physical transport; test real orientation capture.
 - [x] Locate internal AT registry lookup/dispatch, task9 consumer and commu AA queue producer.
 - [ ] Resolve physical protocol/session preconditions for AA/AB/AC and parser state gates.
 - [x] Resolve priority task entries 15, 37, 44, 47.

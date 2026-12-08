@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "9d58aa11e4758a6ae669dfa2951c0be0c13d6a9b"
+  },
+  "anchors": [
+    {
+      "address": "0x1018ad2e",
+      "hex": "099b04461f680323064697fbf3f7dff8a080bc42d8f8002015dbd36a9847294e0446336898420cd0034600221a49264843f08bfc23461b220b210720b4f765ff346001248be7"
+    },
+    {
+      "address": "0x1018ad70",
+      "hex": "01248be7"
+    },
+    {
+      "address": "0x1018ac8c",
+      "hex": "544e204633685b6a98470028bbd033681c21"
+    },
+    {
+      "address": "0x100dea9c",
+      "hex": "431e584258417047"
+    },
+    {
+      "address": "0x101ce768",
+      "hex": "5ff800f0a1be0800"
+    },
+    {
+      "address": "0x101ce638",
+      "hex": "5ff800f075be0800"
+    },
+    {
+      "address": "0x101ce2c8",
+      "hex": "5ff800f079210800"
+    },
+    {
+      "address": "0x101ce310",
+      "hex": "5ff800f031210800"
+    }
+  ],
+  "gate": {
+    "event2_arg": 0,
+    "event4_arg": 1,
+    "event4_set": "0x1018ad70",
+    "event4_branch": "0x1018ad72",
+    "gate_block": "0x1018ac8c",
+    "gate_indirect_call": "0x1018ac94",
+    "default_callback": "0x100dea9c",
+    "default_result": "1 iff input == 1",
+    "event4_status_callback": "0x1018ad4a",
+    "status_source": "0x100e3944",
+    "status_ram": "0x002c93dc",
+    "cached_status_ram": "0x002b42bc"
+  },
+  "verified_veneers": [
+    {
+      "veneer": "0x101ce768",
+      "thumb_pointer": "0x8bea1",
+      "source": "0x100a0368"
+    },
+    {
+      "veneer": "0x101ce638",
+      "thumb_pointer": "0x8be75",
+      "source": "0x100a033c"
+    },
+    {
+      "veneer": "0x101ce2c8",
+      "thumb_pointer": "0x82179",
+      "source": "0x10096640"
+    },
+    {
+      "veneer": "0x101ce310",
+      "thumb_pointer": "0x82131",
+      "source": "0x100965f8"
+    }
+  ],
+  "limitations": [
+    "Static event4 reachability only, not hardware execution; task38 sends subject to additional state gates.",
+    "Lower physical transport unknown; PC model operates on supplied quaternion history, not raw IMU."
+  ]
+}

@@ -20,8 +20,14 @@ Last updated: 2026-12-09
 ## Conditional HVS output checkpoint (2026-12-09)
 
 - Task37 conditional record pointer is sent to task38 ux_task_hvs. Source 0x10163E64 assembles internal group 0x2B command 0x59, field 1 length 4 and field 2 length 16 from the record.
-- Offline canonical internal body decoder/encoder implemented; no on-air framing, hardware or live publication proof. Default gate discrepancy remains explicitly open.
+- Offline canonical internal body decoder/encoder implemented; no on-air framing, hardware or live publication proof. The event4 gate has since been resolved (see newer checkpoint).
 - Earlier AT ingress CI run 48118276481 passed. [Latest HVS checkpoint](../research/2026-12-09-hvs-pose-output-serialization.md).
+
+## Event4 gate + PC model (latest 2026-12-09)
+
+- Event4 loop completion sets r4=1 at 0x1018AD70 and jumps to gate; default callback accepts 1. The observed type2 gate rejection is expected, not a static contradiction.
+- Integrated sliding-window quaternion predictor -> HVS internal encode/decode tool with fixture and tests. No raw-IMU, bit-exact firmware or Bluetooth claim.
+- All three prior CI runs succeeded (48117457735, 48118276481, 48118910998). [Latest checkpoint](../research/2026-12-09-event4-gate-and-pc-hvs-model.md).
 
 ## Executive summary (historical context)
 

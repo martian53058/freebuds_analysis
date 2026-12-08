@@ -131,9 +131,10 @@
     "lower_message_call": "0x10163e04"
   },
   "limitations": [
-    "Default +0x24 callback returns 1 iff argument is 1, while observed event-2 caller passes 0; actual runtime publication not demonstrated.",
+    "Resolved: event 4 sets r4=1, branches to the gate and passes default callback; actual runtime delivery not demonstrated.",
     "Task38 sends only under additional state conditions; one branch replaces orientation with identity-like values.",
     "Group 0x2b command 0x59 is confirmed in internal serialized body, not an on-air transport frame; no capture.",
     "Fourth component order and meaning of field1 not established."
-  ]
+  ],
+  "event4_gate_evidence": "analysis/component05/event4-output-gate.json"
 }

@@ -965,11 +965,26 @@
         "lower_message_call": "0x10163e04"
       },
       "limitations": [
-        "Default +0x24 callback returns 1 iff argument is 1, while observed event-2 caller passes 0; actual runtime publication not demonstrated.",
+        "Resolved: event 4 sets r4=1, branches to the gate and passes default callback; actual runtime delivery not demonstrated.",
         "Task38 sends only under additional state conditions; one branch replaces orientation with identity-like values.",
         "Group 0x2b command 0x59 is confirmed in internal serialized body, not an on-air transport frame; no capture.",
         "Fourth component order and meaning of field1 not established."
-      ]
+      ],
+      "event4_gate_evidence": "analysis/component05/event4-output-gate.json"
+    },
+    "event4_gate": {
+      "event2_arg": 0,
+      "event4_arg": 1,
+      "event4_set": "0x1018ad70",
+      "event4_branch": "0x1018ad72",
+      "gate_block": "0x1018ac8c",
+      "gate_indirect_call": "0x1018ac94",
+      "default_callback": "0x100dea9c",
+      "default_result": "1 iff input == 1",
+      "event4_status_callback": "0x1018ad4a",
+      "status_source": "0x100e3944",
+      "status_ram": "0x002c93dc",
+      "cached_status_ram": "0x002b42bc"
     }
   },
   "component_04": {
@@ -1099,10 +1114,10 @@
     "research/2026-12-04-headtracking-command-candidate.md"
   ],
   "next_actions": [
-    "resolve dynamic gate and actual task37 runtime publication, descriptor alternatives",
-    "trace HVS lower message path 0x1014D12C and physical transport",
+    "trace lower message helpers 0x10096640/0x100965f8 and physical transport",
+    "resolve task38 send preconditions and real BT/session control",
     "stage and verify component03/04 then analyze cross-component routing/DSP",
-    "hardware enable/disable and pose capture acceptance"
+    "real device AT and live orientation capture"
   ],
   "simulation": {
     "predictor_reference": "tools/predictor_reference.py",
@@ -1119,7 +1134,9 @@
       "Bluetooth/output packet format"
     ],
     "internal_aa_fixture_reader": "tools/inspect_internal_at_frame.py",
-    "hvs_body_fixture_decoder": "tools/decode_hvs_pose_body.py"
+    "hvs_body_fixture_decoder": "tools/decode_hvs_pose_body.py",
+    "integrated_predictor_hvs_model": "tools/simulate_hvs_stream.py",
+    "integrated_scope": "quaternion history -> least-squares reference -> internal HVS body -> decoded candidate floats"
   },
   "component_03": {
     "message_callback_table": {
@@ -1156,16 +1173,16 @@
     "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
     "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
     "binary_upload_authorized_by_repository_owner": true,
-    "current_source_layer_manifest": "docs/artifacts/component05-hvs-output-2026-12-09.json",
+    "current_source_layer_manifest": "docs/artifacts/component05-event4-output-2026-12-09.json",
     "source_archive_status": "pending_binary_upload",
     "component_payloads_status": "component05 raw and xz uploaded and hash-verified; other component upload not established",
-    "next_stage": "HT-PHYSICAL-TRANSPORT-07",
+    "next_stage": "HT-PHYSICAL-TRANSPORT-08",
     "next_stage_gate": "reuse pinned component05 layer; stage 03/04 before their analysis",
-    "current_stage": "HT-ROTATION-OUTPUT-06",
-    "current_stage_status": "conditional internal pose serialization resolved; actual publication and on-air transport pending",
-    "current_stage_report": "research/2026-12-09-hvs-pose-output-serialization.md",
+    "current_stage": "HT-PC-HVS-MODEL-07",
+    "current_stage_status": "event4 gate static resolved, integrated offline model complete; physical transport/runtime pending",
+    "current_stage_report": "research/2026-12-09-event4-gate-and-pc-hvs-model.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
-    "next_stage_scope": "actual publication gates, lower HVS and AT physical transport",
+    "next_stage_scope": "lower HVS and AT transport; runtime gates and real hardware acceptance",
     "do_not_repeat": [
       "source ZIP verification",
       "updatepkg extraction",

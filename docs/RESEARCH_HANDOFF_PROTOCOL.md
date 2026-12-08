@@ -77,3 +77,6 @@ Resume docs/artifacts/component05-at-ingress-2026-12-09.json, research/2026-12-0
 
 ## HVS output checkpoint
 Resume docs/artifacts/component05-hvs-output-2026-12-09.json and research/2026-12-09-hvs-pose-output-serialization.md. Internal conditional publication and body shape discovered; hardware acceptance still open.
+
+## Event4 and PC model checkpoint
+Resume docs/artifacts/component05-event4-output-2026-12-09.json, research/2026-12-09-event4-gate-and-pc-hvs-model.md. The static gate discrepancy is resolved. Three preceding CIs succeeded. Continue lower message/physical transport, stage component03/04, hardware capture. Do not call the static or offline model a real earbud client.

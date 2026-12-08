@@ -89,3 +89,6 @@ Read research/2026-12-09-component05-at-ingress-registry.md. Task9 receives AA/A
 
 ## HVS output checkpoint (2026-12-09)
 Read research/2026-12-09-hvs-pose-output-serialization.md before restarting output search. Conditional task37 -> task38 ux_task_hvs -> internal group 0x2B command 0x59, fields 4/16 bytes, lower helper 0x1014D12C. Default gate and on-air framing unresolved. Do not label internal body as verified Bluetooth protocol.
+
+## Event4 publication gate correction
+Read research/2026-12-09-event4-gate-and-pc-hvs-model.md. Event4 sets r4=1 and branches to gate at 0x1018AC8C; default callback allows 1. Static output path is no longer blocked by the previously reported event2 gate. Continue lower transport and hardware conditions, not entrypoint reanalysis.

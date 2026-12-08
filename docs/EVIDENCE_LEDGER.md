@@ -314,3 +314,7 @@ See research/2026-12-09-component05-at-ingress-registry.md, analysis/component05
 - HVS-003 INFERRED: four float orientation components carried in second field; order/meaning, live runtime publication and on-air routing UNKNOWN.
 - HVS-004 CONFLICT/OPEN: default +0x24 gate requires argument 1, observed event2 argument 0. Do not claim live publication.
 Evidence and SHA pinned in analysis/component05/hvs-pose-output.json, research/2026-12-09-hvs-pose-output-serialization.md.
+
+## HVS-004 correction and integrated PC model
+
+HVS-005 CONFIRMED_STATIC: 0x1018AD70 MOVS r4,#1 and 0x1018AD72 B 0x1018AC8C form the event4 output gate back-edge. This supersedes the unresolved static gate conflict above. Hardware execution remains unverified. HVS-006 CONFIRMED_STATIC copy mapping: 0x101CE768 -> 0x100A0368, 0x101CE638 -> 0x100A033C, lower helpers 0x101CE2C8 -> 0x10096640, 0x101CE310 -> 0x100965F8. See analysis/component05/event4-output-gate.json. PC model test is host-only.

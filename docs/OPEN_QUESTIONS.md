@@ -1,6 +1,8 @@
 # Open questions and investigation plan
 
 ## Current priority (2026-12-09; supersedes earlier task-entry checkboxes)
+- [x] Identify lower HVS device-class lookup and indirect send callback.
+- [ ] Resolve class3 registered node, callback table and physical endpoint.
 - [x] Trace conditional task37 -> HVS task38 -> 0x2B/0x59 internal fields and lower message helper.
 - [x] Resolve static event4 publication gate (r4=1); dynamic replacement not needed for this path.
 - [ ] Determine actual event delivery, task38 conditions and physical transport; test real orientation capture.

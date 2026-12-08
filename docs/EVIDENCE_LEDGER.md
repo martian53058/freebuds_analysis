@@ -318,3 +318,5 @@ Evidence and SHA pinned in analysis/component05/hvs-pose-output.json, research/2
 ## HVS-004 correction and integrated PC model
 
 HVS-005 CONFIRMED_STATIC: 0x1018AD70 MOVS r4,#1 and 0x1018AD72 B 0x1018AC8C form the event4 output gate back-edge. This supersedes the unresolved static gate conflict above. Hardware execution remains unverified. HVS-006 CONFIRMED_STATIC copy mapping: 0x101CE768 -> 0x100A0368, 0x101CE638 -> 0x100A033C, lower helpers 0x101CE2C8 -> 0x10096640, 0x101CE310 -> 0x100965F8. See analysis/component05/event4-output-gate.json. PC model test is host-only.
+
+HVS-007 CONFIRMED_STATIC: lower helpers call lookup 0x10096BC0 (two circular lists, class byte +0x52); source 0x10096548 calls callback-table +0x14 via pointer at node+0x1C. Class3 runtime binding/physical device UNKNOWN. Exact anchors analysis/component05/event4-output-gate.json; report research/2026-12-09-hvs-runtime-transport-boundary.md.

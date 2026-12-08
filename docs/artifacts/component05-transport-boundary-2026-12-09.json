@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "stage": "HT-PHYSICAL-TRANSPORT-08",
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "c7e485951542f0cb7a38dde36b4cd27c747d7c87"
+  },
+  "outputs": [
+    "research/2026-12-09-hvs-runtime-transport-boundary.md",
+    "analysis/component05/event4-output-gate.json"
+  ],
+  "status": "runtime callback boundary resolved; physical endpoint not established",
+  "previous_ci": {
+    "run": 48119376926,
+    "sha": "c7e485951542f0cb7a38dde36b4cd27c747d7c87",
+    "conclusion": "success"
+  },
+  "next": "stage component03/04 and trace class3 node population; capture real BT traffic"
+}

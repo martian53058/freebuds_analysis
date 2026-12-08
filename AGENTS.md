@@ -92,3 +92,6 @@ Read research/2026-12-09-hvs-pose-output-serialization.md before restarting outp
 
 ## Event4 publication gate correction
 Read research/2026-12-09-event4-gate-and-pc-hvs-model.md. Event4 sets r4=1 and branches to gate at 0x1018AC8C; default callback allows 1. Static output path is no longer blocked by the previously reported event2 gate. Continue lower transport and hardware conditions, not entrypoint reanalysis.
+
+## Lower transport checkpoint
+Read research/2026-12-09-hvs-runtime-transport-boundary.md; class3 lookup 0x10096BC0 → 0x10096548 indirect callback. No static physical endpoint assignment; next trace node population.

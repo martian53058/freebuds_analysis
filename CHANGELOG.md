@@ -1,3 +1,8 @@
+## 2026-12-09 — lower HVS dynamic dispatch checkpoint
+
+- Resolved class3 lookup through two RAM linked lists and final indirect sender. Actual node and physical transport remain open.
+- Previous integrated offline HVS model CI passed (48119376926); evidence anchors expanded.
+
 ## 2026-12-09 — event4 publication gate and integrated PC model
 
 - Resolved missing back-edge from event 4 to predictor gate: r4=1 at 0x1018AD70, branch 0x1018AD72 -> 0x1018AC8C. Corrected prior static gate concern.

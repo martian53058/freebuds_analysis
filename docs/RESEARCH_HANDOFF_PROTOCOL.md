@@ -80,3 +80,6 @@ Resume docs/artifacts/component05-hvs-output-2026-12-09.json and research/2026-1
 
 ## Event4 and PC model checkpoint
 Resume docs/artifacts/component05-event4-output-2026-12-09.json, research/2026-12-09-event4-gate-and-pc-hvs-model.md. The static gate discrepancy is resolved. Three preceding CIs succeeded. Continue lower message/physical transport, stage component03/04, hardware capture. Do not call the static or offline model a real earbud client.
+
+## Lower transport checkpoint
+Resume docs/artifacts/component05-transport-boundary-2026-12-09.json and research/2026-12-09-hvs-runtime-transport-boundary.md, then class3 node resolution. All four prior 2026-12-09 checkpoints passed CI. Physical endpoints and hardware acceptance open.

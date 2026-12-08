@@ -29,6 +29,11 @@ Last updated: 2026-12-09
 - Integrated sliding-window quaternion predictor -> HVS internal encode/decode tool with fixture and tests. No raw-IMU, bit-exact firmware or Bluetooth claim.
 - All three prior CI runs succeeded (48117457735, 48118276481, 48118910998). [Latest checkpoint](../research/2026-12-09-event4-gate-and-pc-hvs-model.md).
 
+## Lower transport boundary (latest)
+
+- HVS lower class3 lookup traverses dynamic lists 0x2000585C/0x2000583C; final indirect callback at 0x1009659A. Actual class3 node and physical connection unproven.
+- Integrated PC predictor-to-HVS model CI 48119376926 passed. [Current handoff](../research/2026-12-09-hvs-runtime-transport-boundary.md). Remaining work requires class3 binding, 03/04 sources and hardware capture.
+
 ## Executive summary (historical context)
 
 The exact FreeBuds Pro 3 BTFT0018 firmware archive has been recovered and re-hashed. All eight standard component records (01, 03, 04, 05, 06, 07, 09, 0A) are extracted locally and each payload SHA-256 matches its package-table digest.

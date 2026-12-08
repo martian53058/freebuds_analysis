@@ -985,6 +985,48 @@
       "status_source": "0x100e3944",
       "status_ram": "0x002c93dc",
       "cached_status_ram": "0x002b42bc"
+    },
+    "hvs_lower_transport": {
+      "message_source": "0x1014d12c",
+      "class_argument": 3,
+      "lookup_source": "0x10096bc0",
+      "list_heads": [
+        "0x2000585c",
+        "0x2000583c"
+      ],
+      "node_class_byte_offset": "0x52",
+      "node_flag_byte_offset": "0x53",
+      "send_source": "0x10096548",
+      "callback_table_pointer_offset": "0x1c",
+      "callback_table_function_offset": "0x14",
+      "callback_blx": "0x1009659a",
+      "registration_sources": [
+        "0x10096d30",
+        "0x10096dc4"
+      ],
+      "runtime_node_candidates": [
+        {
+          "callsite": "0x1019ef16",
+          "ram": "0x002a3e70"
+        },
+        {
+          "callsite": "0x101c2066",
+          "ram": "0x002a4f98"
+        },
+        {
+          "callsite": "0x100d6b12",
+          "ram": "0x002a2370"
+        },
+        {
+          "callsite": "0x100d916e",
+          "ram": "0x002a23f0"
+        },
+        {
+          "callsite": "0x1018e576",
+          "ram": "0x002a22f8"
+        }
+      ],
+      "status": "class3 node and callback identity still unresolved; RAM objects and indirect registration"
     }
   },
   "component_04": {
@@ -1114,10 +1156,10 @@
     "research/2026-12-04-headtracking-command-candidate.md"
   ],
   "next_actions": [
-    "trace lower message helpers 0x10096640/0x100965f8 and physical transport",
-    "resolve task38 send preconditions and real BT/session control",
-    "stage and verify component03/04 then analyze cross-component routing/DSP",
-    "real device AT and live orientation capture"
+    "resolve class3 runtime node and callback table population from 0x2000585C/0x2000583C",
+    "stage and verify component03/04; trace cross-component transport and DSP",
+    "resolve real phone/session enabling and actual AT semantics",
+    "capture actual HVS pose body and test live client"
   ],
   "simulation": {
     "predictor_reference": "tools/predictor_reference.py",
@@ -1173,16 +1215,16 @@
     "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
     "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
     "binary_upload_authorized_by_repository_owner": true,
-    "current_source_layer_manifest": "docs/artifacts/component05-event4-output-2026-12-09.json",
+    "current_source_layer_manifest": "docs/artifacts/component05-transport-boundary-2026-12-09.json",
     "source_archive_status": "pending_binary_upload",
     "component_payloads_status": "component05 raw and xz uploaded and hash-verified; other component upload not established",
-    "next_stage": "HT-PHYSICAL-TRANSPORT-08",
+    "next_stage": "HT-CLASS3-BINDING-09",
     "next_stage_gate": "reuse pinned component05 layer; stage 03/04 before their analysis",
-    "current_stage": "HT-PC-HVS-MODEL-07",
-    "current_stage_status": "event4 gate static resolved, integrated offline model complete; physical transport/runtime pending",
-    "current_stage_report": "research/2026-12-09-event4-gate-and-pc-hvs-model.md",
+    "current_stage": "HT-PHYSICAL-TRANSPORT-08",
+    "current_stage_status": "lower dynamic dispatch identified; class3 runtime binding and external protocol pending",
+    "current_stage_report": "research/2026-12-09-hvs-runtime-transport-boundary.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
-    "next_stage_scope": "lower HVS and AT transport; runtime gates and real hardware acceptance",
+    "next_stage_scope": "class3 node population and actual physical endpoint; 03/04 staging and hardware capture",
     "do_not_repeat": [
       "source ZIP verification",
       "updatepkg extraction",

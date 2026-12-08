@@ -1,8 +1,16 @@
 # Project status and handoff
 
-Last updated: 2026-12-06
+Last updated: 2026-12-09
 
-## Executive summary
+## 2026-12-09 authoritative checkpoint (supersedes conflicting historical entries below)
+
+- Four priority task entries resolved (15/37/44/47); 35 indexed task creation callsites, including 23 via veneer.
+- Task 37 initializes the LiteAIRotationPredict descriptor and calls its actual input callback, linking events to sensor ingest, AHRS/filter and history. Conditional prediction and 16-byte internal-copy branch identified; actual output publication and external transport are not proven.
+- Task 15 owns the earlier MTS-labelled descriptor dispatch; task 47 owns the separate BE/BF queue dispatch. Corrected descriptor inverse-copy mapping, AT registration veneer and both dispatch callsites.
+- Source Component 05 raw and xz SHA-256 independently checked. Nine existing disassembly windows matched 1,164 instruction rows.
+- Report: [rotation task checkpoint](../research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md); artifact: [machine-readable path](../analysis/component05/rotation-task-path.json). Test report will be determined by the new CI run. No hardware claim.
+
+## Executive summary (historical context)
 
 The exact FreeBuds Pro 3 BTFT0018 firmware archive has been recovered and re-hashed. All eight standard component records (01, 03, 04, 05, 06, 07, 09, 0A) are extracted locally and each payload SHA-256 matches its package-table digest.
 

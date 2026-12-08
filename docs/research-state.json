@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "FreeBuds Pro 3 head-tracking firmware reverse engineering",
   "repository": "https://github.com/martian53058/freebuds_analysis",
-  "updated": "2026-12-06",
+  "updated": "2026-12-09",
   "device": "HUAWEI FreeBuds Pro 3",
   "firmware": {
     "sku": "BTFT0018",
@@ -155,7 +155,7 @@
               0,
               1
             ],
-            "global_state_address": "0x5837B8B8",
+            "global_state_address": "0x002A4EB8",
             "register_address": "0x5837B380",
             "register_mask": "0x8000",
             "candidate_invocations": [
@@ -393,19 +393,14 @@
           "callsite": "0x10095B08"
         }
       ],
-      "unresolved_entry_indices": [
-        15,
-        37,
-        44,
-        47
-      ],
+      "unresolved_entry_indices": [],
       "withdrawn_previous_entry_assignments": [
         "0x100E3951",
         "0x100E3B4D",
         "0x10188289",
         "0x101885C9"
       ],
-      "note": "Function offsets 0x53950, 0x53B4C, 0xF8288 and 0xF85C8 remain code-analysis leads, not proven task entrypoints. Index 47 metadata name is mts_uart_service_task but stack table name is mts_uart_service.",
+      "note": "Four target entries resolved; only 35 of 48 indexed slots resolved in current scan.",
       "direct_create_callsites_count": 12,
       "entrypoint_copy_mapping": {
         "source_base": "0x10094650",
@@ -457,14 +452,45 @@
         "code_address": "0x0008B104",
         "source_address": "0x1009F5CC",
         "semantics": "manufacture_task message loop; not MTS UART task"
-      }
+      },
+      "target_entries": [
+        {
+          "index": 15,
+          "name": "sensors_data_task",
+          "callsite": "0x10187c68",
+          "thumb_pointer": "0x101885c5",
+          "source_address": "0x101885c4"
+        },
+        {
+          "index": 37,
+          "name": "rotation_perdict_task",
+          "callsite": "0x1018a9f8",
+          "thumb_pointer": "0x1018aba9",
+          "source_address": "0x1018aba8"
+        },
+        {
+          "index": 44,
+          "name": "mts_upload_data_task",
+          "callsite": "0x1017d14a",
+          "thumb_pointer": "0x1017cf45",
+          "source_address": "0x1017cf44"
+        },
+        {
+          "index": 47,
+          "name": "mts_uart_service_task",
+          "callsite": "0x1017d29c",
+          "thumb_pointer": "0x1017d1bd",
+          "source_address": "0x1017d1bc"
+        }
+      ],
+      "indexed_callsite_count": 35
     },
-    "predictor_task_entry": "0x53B4C",
+    "predictor_task_entry": "0x1018ABA8",
     "predictor_math_helper_candidate": "0x53D7C",
-    "predictor_summary": "rotation_perdict_task entry at 0x53B4C calls helper 0x53D7C; prior attribution of least-squares math to 0x53B4C is being revalidated",
+    "predictor_summary": "Task 37 invokes LiteAIRotationPredict descriptor +0x20 sensor callback and contains conditional +0x28 output wrapper; actual live publication unresolved.",
     "predictor_quaternion_interpretation": "strongly supported by adjacent quaternion helpers; exact math/task boundary unresolved",
     "mts_service": {
-      "service_loop_source": "0x101885C8",
+      "service_loop_source": "0x101885C4",
       "upload_helper_source": "0x10188288",
       "upload_helper_callsites": [
         "0x1018850A",
@@ -478,13 +504,15 @@
       ],
       "tables_runtime_contents": "unknown",
       "direct_AudioCmdProcess_call": "not found",
-      "indirect_route_to_AT_command_parser": "not ruled out"
+      "indirect_route_to_AT_command_parser": "not ruled out",
+      "task_index": 15,
+      "uart_service_loop_source": "0x1017D1BC"
     },
     "at_transport": {
       "response_veneer": "0x101CECB8",
-      "component09_target": "0x8ACD5",
       "physical_output_device": "unknown",
-      "physical_input_device": "unknown"
+      "physical_input_device": "unknown",
+      "component09_attribution": "withdrawn; copied-code mapping points to component 05"
     },
     "command_response_path": {
       "at_ht_response_veneer": "0x101CECB8",
@@ -596,7 +624,7 @@
       }
     ],
     "mts_event_dispatch": {
-      "service_loop": "0x101885C8",
+      "service_loop": "0x101885C4",
       "table_registration": "0x10187B00",
       "descriptor_validation_helper": "0x10187AB8",
       "event_id_offset_in_record": "0x52",
@@ -616,7 +644,7 @@
         "descriptor_stride": "0x18",
         "event_id_offset": "0x00",
         "handler_pointer_offset": "0x08",
-        "dispatch_indirect_call": "0x101886D8"
+        "dispatch_indirect_call": "0x101886A4"
       },
       "descriptor_uses": [
         "0x101876D4",
@@ -633,7 +661,7 @@
       "internal_api_targets": {
         "0x101CE678": "0x100994F4",
         "0x101CE6A8": "0x100BEA56",
-        "0x101CEB20": "0x100A7F00",
+        "0x101CEB20": "0x1009EE78",
         "0x101CE4A0": "0x1009FEE8",
         "0x101CE4C0": "0x1009FEE4"
       },
@@ -647,12 +675,7 @@
       "descriptor_wrapper_direct_call_count": 4,
       "cmsis_task_object_create_candidate": "0x100B8664",
       "cmsis_task_object_create_direct_call_count": 2,
-      "target_task_indices_unresolved": [
-        15,
-        37,
-        44,
-        47
-      ],
+      "target_task_indices_unresolved": [],
       "cmsis_thread_candidate": {
         "entry_source": "0x100B777C",
         "entry_thumb_pointer": "0x000A32B5",
@@ -668,7 +691,69 @@
           "0x0008D3DD"
         ],
         "relationship_to_target_tasks": "unresolved"
-      }
+      },
+      "indexed_wrapper_veneer_call_count": 23
+    },
+    "rotation_task_path": {
+      "wait_index": 37,
+      "wait_call": "0x1018abc6",
+      "record_event_id_offset": "0x52",
+      "type2_input_call": "0x1018ad00",
+      "type4_input_call": "0x1018ad9c",
+      "sensor_ingest_call": "0x100deb68",
+      "sensor_ingest": "0x100e3950",
+      "filter": "0x100e3f14",
+      "history_helper": "0x100e435c",
+      "conditional_output_gate_call": "0x1018ac94",
+      "conditional_output_wrapper_call": "0x1018aca4",
+      "output_copy_call": "0x1018acb8",
+      "output_copy_destination": "0x002b4280",
+      "output_copy_size": 16
+    },
+    "liteai_descriptor": {
+      "source_address": "0x10123d48",
+      "name_address": "0x100f21b1",
+      "name": "LiteAIRotationPredict",
+      "registry_start": "0x101cf074",
+      "registry_end": "0x101cf078",
+      "global_pointer": "0x002b42b4",
+      "callbacks": [
+        {
+          "field": "0x18",
+          "thumb_pointer": "0xca619",
+          "source_address": "0x100deae0"
+        },
+        {
+          "field": "0x1c",
+          "thumb_pointer": "0xca5f9",
+          "source_address": "0x100deac0"
+        },
+        {
+          "field": "0x20",
+          "thumb_pointer": "0xca661",
+          "source_address": "0x100deb28"
+        },
+        {
+          "field": "0x24",
+          "thumb_pointer": "0xca5d5",
+          "source_address": "0x100dea9c"
+        },
+        {
+          "field": "0x28",
+          "thumb_pointer": "0xca5e1",
+          "source_address": "0x100deaa8"
+        },
+        {
+          "field": "0x2c",
+          "thumb_pointer": "0xca5dd",
+          "source_address": "0x100deaa4"
+        },
+        {
+          "field": "0x30",
+          "thumb_pointer": "0xca645",
+          "source_address": "0x100deb0c"
+        }
+      ]
     }
   },
   "component_04": {
@@ -755,7 +840,6 @@
     "AT^HT accepted syntax and parameter meaning",
     "AT^HT state/property key and persistence",
     "whether AT^HT actually enables head tracking",
-    "task table consumer and real RTOS task entrypoints",
     "sensor producer to AHRS/history ownership and timing",
     "predictor timestamp scale and horizon",
     "MTS UART binding and physical route",
@@ -777,20 +861,18 @@
     "MTS task to AT^AUDIO dispatcher call path",
     "physical MTS UART device, baud, pads and voltage",
     "whether set_ht_dl gates pose data or audio route",
-    "entrypoint pointers for task indices 15,37,44,47",
     "exact OS/kernel API behind 0x100B8664",
-    "whether MTS UART service task is created in this image and whether it feeds AT^AUDIO",
     "MTS service physical UART device/baud/framing",
     "AT command input transport and response output device",
     "MTS packet field semantics and relation to head-pose output",
     "runtime contents and registration of MTS handler tables at 0x002B4210 and 0x002B3EAC",
     "whether an MTS indirect event handler reaches AudioCmdProcess",
     "physical transport behind component05 response queue writer 0x1009F0D0",
-    "entrypoint pointers for indexed task slots 15,37,44,47",
     "runtime selector and header template for AT response writer",
     "physical endpoint behind commu_task channel-0xAA callback",
     "whether component03 SPP receive forwards AT command strings",
-    "semantic meaning of component03 message ID 0x2032"
+    "semantic meaning of component03 message ID 0x2032",
+    "actual runtime publication path and consumers of 0x002B4280; additional task37 envelope tags 8 and 0xB"
   ],
   "read_first": [
     "AGENTS.md",
@@ -800,8 +882,10 @@
     "research/2026-12-04-headtracking-command-candidate.md"
   ],
   "next_actions": [
-    "trace task descriptor consumer and MTS UART service task entrypoint",
-    "trace ancht_set_param and set_ht_dl callback targets and callers"
+    "trace remaining task 37 envelope tags and consumers of 0x002B4280",
+    "trace AT command registry lookup from 0x20006144 and MTS queue producers",
+    "stage and hash-check components 03/04 then analyze relevant cross-component messages and DSP",
+    "validate real device connection, commands, pose stream"
   ],
   "simulation": {
     "predictor_reference": "tools/predictor_reference.py",
@@ -813,7 +897,7 @@
       "bit-exact VFP behavior",
       "quaternion component order",
       "timestamp units and horizon",
-      "sensor scaling and coordinate transforms",
+      "physical sensor units/scaling; input axis transforms statically recovered",
       "ANChT state effects",
       "Bluetooth/output packet format"
     ]
@@ -853,16 +937,16 @@
     "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
     "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
     "binary_upload_authorized_by_repository_owner": true,
-    "current_source_layer_manifest": "docs/artifacts/source-layer-2026-12-06.json",
+    "current_source_layer_manifest": "docs/artifacts/component05-rotation-task-path-2026-12-09.json",
     "source_archive_status": "pending_binary_upload",
-    "component_payloads_status": "extracted_and_hash_verified_locally; pending_binary_upload",
-    "next_stage": "HT-AT-INGRESS-03",
-    "next_stage_gate": "upload firmware/components/component_05.bin and verify its repository SHA-256 before beginning new disassembly or xref work",
-    "current_stage": "HT-MTS-DISPATCH-02",
-    "current_stage_status": "MTS_event_table_registration_and_dispatch_static_path_confirmed",
-    "current_stage_report": "research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md",
+    "component_payloads_status": "component05 raw and xz uploaded and hash-verified; other component upload not established",
+    "next_stage": "HT-ROTATION-OUTPUT-05",
+    "next_stage_gate": "reuse pinned component05 layer; stage 03/04 before their analysis",
+    "current_stage": "HT-ROTATION-TASK-04",
+    "current_stage_status": "static_checkpoint_complete",
+    "current_stage_report": "research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
-    "next_stage_scope": "resolve MTS descriptor array population, identify task creation for indices 15/37/44/47, then trace component03 SPP receive only after relevant component03 layer is staged",
+    "next_stage_scope": "task37 output gate/tags and consumers, AT registry consumer, then cross-component protocol",
     "do_not_repeat": [
       "source ZIP verification",
       "updatepkg extraction",

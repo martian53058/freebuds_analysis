@@ -1,5 +1,16 @@
 # Open questions and investigation plan
 
+## Current priority (2026-12-09; supersedes earlier task-entry checkboxes)
+- [x] Resolve priority task entries 15, 37, 44, 47.
+- [x] Resolve task37 → LiteAIRotationPredict → sensor ingest, AHRS/filter and predictor callback addresses.
+- [x] Separate task 15 event dispatch and task 47 UART-labelled queue service.
+- [ ] Resolve task37 envelope tags 8/0xB and actual publication gate; trace 0x002B4280 consumers.
+- [ ] Identify sensor IDs/units and actual clock domain and prediction horizon.
+- [ ] Trace command registry consumer and exact external AT ingress/egress.
+- [ ] Stage verified component03/04 images for cross-image analysis.
+- [ ] Establish real device enable/disable and pose streaming through a verified client.
+See research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.
+
 ## P0 — AT^HT command semantics and invocation
 - [ ] Trace handler at 0x101AAB6C end-to-end.
 - [x] Resolve 0x101CE718 as a veneer to copied source stub 0x100A3CA4, wrapper 0x100BBFC4 and parser core 0x100BBECC; deeper grammar validation remains open.

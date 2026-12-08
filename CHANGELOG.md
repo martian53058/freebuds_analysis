@@ -1,3 +1,10 @@
+## 2026-12-09 — rotation task callback chain and UART queue separation
+
+- Revalidated raw/XZ SHA-256 and 1,164 instruction rows against the repository image.
+- Synchronized four priority task entries and exact LiteAI descriptor copy mapping with the project state.
+- Resolved the sensor tuple dispatch and coordinate transform, filter/history calls, conditional predictor/output branch and task47 queue envelope. Recorded semantic limits and corrected registration veneer.
+- Added byte-evidence JSON, source checkpoint, executable verifier and dynamic test cases. CI and real hardware status are separate.
+
 ## 2026-12-06 — AT/HT control chain revalidated from uploaded component 05
 
 - Reconfirmed the user-provided component_05.bin.xz path on main and verified compressed/raw SHA-256 values in GitHub Actions.

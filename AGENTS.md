@@ -80,3 +80,6 @@ Add runtime tests for scripts. State what tests prove and do not prove. Host tes
 - Descriptor stride: 0x18; event ID offset +0; handler pointer offset +8.
 - Read research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md before repeating this work.
 - Do not infer the four target task entrypoints from MTS loop names or stack-size coincidences.
+
+## Superseding rotation checkpoint (2026-12-09)
+Read research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md and docs/artifacts/component05-rotation-task-path-2026-12-09.json before further work. Four priority task entries are confirmed (15=0x101885C4, 37=0x1018ABA8, 44=0x1017CF44, 47=0x1017D1BC). Both task15 dispatch table paths converge at 0x101886A4. Correct LiteAI copied-code mappings are in analysis/component05/rotation-task-path.json; do not use the older 0x1015Axxx addresses. The internal conditional 16-byte copy does not establish hardware publication or Bluetooth transport.

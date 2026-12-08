@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "stage": "HT-ROTATION-TASK-04",
+  "date": "2026-12-09",
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "c30f04c217dbbe06cff7bf32911df3e5eff61e79"
+  },
+  "compressed_input": {
+    "path": "firmware/components/component_05.bin.xz",
+    "size": 660232,
+    "sha256": "d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157"
+  },
+  "outputs": [
+    "research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md",
+    "analysis/component05/rotation-task-path.json",
+    "tools/verify_rotation_task_path.py",
+    "tests/test_rotation_task_path.py"
+  ],
+  "status": "static_checkpoint_complete; external protocol and hardware pending",
+  "in_session_validation": {
+    "raw_hash": "matched",
+    "compressed_hash": "matched",
+    "instruction_rows": 1164,
+    "mismatches": 0
+  },
+  "next_stage": "HT-ROTATION-OUTPUT-05"
+}

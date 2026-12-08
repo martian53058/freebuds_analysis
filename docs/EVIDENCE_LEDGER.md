@@ -284,3 +284,17 @@ The earlier set_ht_dl global address 0x5837B8B8 is withdrawn. The verified addre
 | TASK-005 | Task entrypoints for indices 15, 37, 44 and 47 remain unresolved | UNKNOWN | no proven creation edge yet |
 
 The MTS descriptor arrays are RAM objects; their initial population path is still unknown. Do not assign event names or task names based only on table shape or stack-size coincidence.
+
+## 2026-12-09 — Component 05 raw revalidation
+
+| ID | Status | Finding and evidence |
+|---|---|---|
+| ROT-001 | CONFIRMED_STATIC | All four priority task creation sites and Thumb entries, exact bytes and 35-callsite scan in analysis/component05/rotation-task-path.json |
+| ROT-002 | CONFIRMED_STATIC | Creator 0x1018AA14..0x1018AA22 binds 0x10123D48 to global 0x002B42B4; inverse startup mapping for seven callbacks |
+| ROT-003 | CONFIRMED_STATIC | Type 2/4 dispatch through descriptor +0x20 calls 0x100E3950; coordinate transform and filter/history chain |
+| ROT-004 | CONFIRMED_STATIC | Conditional gate +0x24 and predictor wrapper +0x28; 16-byte internal copy at 0x1018ACB8; actual execution unknown |
+| ROT-005 | INFERRED | Interval microseconds suggested by integer average divided by float 1000000.0, not proof of clock domain or horizon |
+| MTS-009 | CONFIRMED_STATIC | Actual task 47 wait and BE/BF internal envelope dispatch, distinct from task 15; physical ingress unknown |
+| MTS-010 | CONFIRMED_STATIC | SENSOR_CMD registration veneer 0x101CEB20 -> 0x1009EE78; previous address withdrawn |
+
+All rows pinned to SHA-256 7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9; independent JS raw byte/hash check, prior disassembly byte checks and repeatable Python verifier. Supporting instructions and interpretation limits in research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.

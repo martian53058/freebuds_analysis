@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "evidence_level": "CONFIRMED_STATIC",
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "c30f04c217dbbe06cff7bf32911df3e5eff61e79"
+  },
+  "copy_map": {
+    "source": "0x10094650",
+    "destination": "0x80188",
+    "length": "0x52ab8"
+  },
+  "task_entries": [
+    {
+      "index": 15,
+      "name": "sensors_data_task",
+      "callsite": "0x10187c68",
+      "thumb_pointer": "0x101885c5",
+      "source_address": "0x101885c4"
+    },
+    {
+      "index": 37,
+      "name": "rotation_perdict_task",
+      "callsite": "0x1018a9f8",
+      "thumb_pointer": "0x1018aba9",
+      "source_address": "0x1018aba8"
+    },
+    {
+      "index": 44,
+      "name": "mts_upload_data_task",
+      "callsite": "0x1017d14a",
+      "thumb_pointer": "0x1017cf45",
+      "source_address": "0x1017cf44"
+    },
+    {
+      "index": 47,
+      "name": "mts_uart_service_task",
+      "callsite": "0x1017d29c",
+      "thumb_pointer": "0x1017d1bd",
+      "source_address": "0x1017d1bc"
+    }
+  ],
+  "descriptor": {
+    "source_address": "0x10123d48",
+    "name_address": "0x100f21b1",
+    "name": "LiteAIRotationPredict",
+    "registry_start": "0x101cf074",
+    "registry_end": "0x101cf078",
+    "global_pointer": "0x002b42b4",
+    "callbacks": [
+      {
+        "field": "0x18",
+        "thumb_pointer": "0xca619",
+        "source_address": "0x100deae0"
+      },
+      {
+        "field": "0x1c",
+        "thumb_pointer": "0xca5f9",
+        "source_address": "0x100deac0"
+      },
+      {
+        "field": "0x20",
+        "thumb_pointer": "0xca661",
+        "source_address": "0x100deb28"
+      },
+      {
+        "field": "0x24",
+        "thumb_pointer": "0xca5d5",
+        "source_address": "0x100dea9c"
+      },
+      {
+        "field": "0x28",
+        "thumb_pointer": "0xca5e1",
+        "source_address": "0x100deaa8"
+      },
+      {
+        "field": "0x2c",
+        "thumb_pointer": "0xca5dd",
+        "source_address": "0x100deaa4"
+      },
+      {
+        "field": "0x30",
+        "thumb_pointer": "0xca645",
+        "source_address": "0x100deb0c"
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "address": "0x10187c68",
+      "hex": "47f036f8044640b10f2047f0"
+    },
+    {
+      "address": "0x1018a9f8",
+      "hex": "44f06ef9044638b1252044f0"
+    },
+    {
+      "address": "0x1017d14a",
+      "hex": "51f0c5fd044630b12c2051f0"
+    },
+    {
+      "address": "0x1017d29c",
+      "hex": "51f01cfd0028f8d02f2051f0"
+    },
+    {
+      "address": "0x1018aa14",
+      "hex": "1c4b1d4a934213d018681c4b"
+    },
+    {
+      "address": "0x1018aa88",
+      "hex": "74f01c1078f01c10b4422b00"
+    },
+    {
+      "address": "0x101cf074",
+      "hex": "483d12106077ed6f01000000"
+    },
+    {
+      "address": "0x10123d48",
+      "hex": "b1210f10020000000001000000000000641e00000000000019a60c00f9a50c0061a60c00d5a50c00e1a50c00dda50c0045a60c00"
+    },
+    {
+      "address": "0x1018ad00",
+      "hex": "d8470337c0e71822214609a8"
+    },
+    {
+      "address": "0x1018ad9c",
+      "hex": "c8470336cee70c2315481946"
+    },
+    {
+      "address": "0x100deb28",
+      "hex": "30b51a46154b85b01b680393"
+    },
+    {
+      "address": "0x100deb68",
+      "hex": "04f0f2fe054b1a68039b5a40"
+    },
+    {
+      "address": "0x100deaa8",
+      "hex": "10b50446033905f04df804f1"
+    },
+    {
+      "address": "0x1018ac94",
+      "hex": "98470028bbd033681c219b6a"
+    },
+    {
+      "address": "0x1018aca4",
+      "hex": "98472b684e4801332b601023"
+    },
+    {
+      "address": "0x1018acb8",
+      "hex": "43f0f6fc044600286fd00346"
+    },
+    {
+      "address": "0x1018ad48",
+      "hex": "d36a9847294e044633689842"
+    },
+    {
+      "address": "0x101886a4",
+      "hex": "9047e3e7664c022004f10c01"
+    },
+    {
+      "address": "0x1017d1e0",
+      "hex": "51f02afa0028f7d109980028"
+    },
+    {
+      "address": "0x101ceb20",
+      "hex": "5ff800f0b1a908005ff800f0"
+    },
+    {
+      "address": "0x100f6a70",
+      "hex": "948b0f1001000000d0050f10"
+    },
+    {
+      "address": "0x100e3b1c",
+      "hex": "0024744980542a00c4932c00"
+    }
+  ],
+  "words": [
+    {
+      "source_address": "0x1018aa88",
+      "value": "0x101cf074"
+    },
+    {
+      "source_address": "0x1018aa8c",
+      "value": "0x101cf078"
+    },
+    {
+      "source_address": "0x1018aa90",
+      "value": "0x2b42b4"
+    },
+    {
+      "source_address": "0x101cf074",
+      "value": "0x10123d48"
+    },
+    {
+      "source_address": "0x100e3b1c",
+      "value": "0x49742400"
+    },
+    {
+      "source_address": "0x101ceb24",
+      "value": "0x8a9b1"
+    },
+    {
+      "source_address": "0x100f6a70",
+      "value": "0x100f8b94"
+    },
+    {
+      "source_address": "0x100f6a74",
+      "value": "0x1"
+    },
+    {
+      "source_address": "0x100f6a78",
+      "value": "0x100f05d0"
+    }
+  ],
+  "validated_disassembly": [
+    {
+      "n": "task_index_37_entry",
+      "count": 153,
+      "bad": []
+    },
+    {
+      "n": "task_index_44_entry",
+      "count": 159,
+      "bad": []
+    },
+    {
+      "n": "task_index_47_entry",
+      "count": 74,
+      "bad": []
+    },
+    {
+      "n": "sensor_packet_dispatch",
+      "count": 55,
+      "bad": []
+    },
+    {
+      "n": "sensor_ingest_callback",
+      "count": 138,
+      "bad": []
+    },
+    {
+      "n": "sensors_data_task_entry_mts_event_loop",
+      "count": 187,
+      "bad": []
+    },
+    {
+      "n": "mts_upload_helper",
+      "count": 113,
+      "bad": []
+    },
+    {
+      "n": "mts_service_init_helper",
+      "count": 80,
+      "bad": []
+    },
+    {
+      "n": "mts_event_table_registration",
+      "count": 205,
+      "bad": []
+    }
+  ],
+  "path": {
+    "wait_index": 37,
+    "wait_call": "0x1018abc6",
+    "record_event_id_offset": "0x52",
+    "type2_input_call": "0x1018ad00",
+    "type4_input_call": "0x1018ad9c",
+    "sensor_ingest_call": "0x100deb68",
+    "sensor_ingest": "0x100e3950",
+    "filter": "0x100e3f14",
+    "history_helper": "0x100e435c",
+    "conditional_output_gate_call": "0x1018ac94",
+    "conditional_output_wrapper_call": "0x1018aca4",
+    "output_copy_call": "0x1018acb8",
+    "output_copy_destination": "0x002b4280",
+    "output_copy_size": 16
+  },
+  "limitations": [
+    "The gate at descriptor +0x24 compares its argument to 1; type-2 branch's r4=0 must not be reported as an observed output.",
+    "The exact consumer of the internal 16-byte buffer, external transport, sensor units, and hardware behavior are unknown.",
+    "MTS BE/BF records are internal queue envelopes, not an established external UART protocol."
+  ]
+}

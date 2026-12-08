@@ -68,3 +68,6 @@ See docs/artifacts/source-layer-2026-12-06.json. The uploaded component_05.bin.x
 ## Component-05 AT/HT checkpoint (2026-12-06)
 
 The static control-chain report is research/2026-12-06-component05-at-ht-static-callchain.md. The input layer is firmware/components/component_05.bin.xz and is verified. The generated disassembly is committed at disassembly/component_05/at_ht_control/manifest.json. Do not redo the AT command table, parser veneer, ANCHT parameter handler or set_ht_dl register analysis unless contradictory evidence appears.
+
+## Latest checkpoint: 2026-12-09
+Resume at docs/artifacts/component05-rotation-task-path-2026-12-09.json and research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md. Component05 raw and XZ are present and hash-verified. All four priority task entries have been resolved; do not repeat entrypoint searching. Corrected copied-code LiteAI mapping supersedes older documents. First trace task37 publication branches and AT registry consumers; component03/04 remain behind their upload gate.

@@ -99,3 +99,7 @@ Read research/2026-12-09-hvs-runtime-transport-boundary.md; class3 lookup 0x1009
 
 ## Latest class3/commu checkpoint (2026-12-09)
 Read research/2026-12-09-class3-commu-and-component03-correction.md first. 03/04 exact raw inputs verified privately, public raw publication blocked; do not treat them as GitHub files. Use derived artifacts and private hash-verified input when available. 0x2032 cross-image sensor link withdrawn: table is consistent with HCI LE Set PHY. Class3 candidate node 0x002A4F98, sender 0x101C29A0, 0x5A nested commu framing CRC16/XMODEM; actual list membership/physical endpoint unverified. Do not repeat prior mapping or send undocumented commands. PC receiver is receive-only.
+
+
+## Latest control/mailbox checkpoint
+Read research/2026-12-09-hvs-control-and-mailbox.md before new work. Internal 0x58 handler 0x101643D0 uses tag1 and sends event8 to task37; 0x2B/0x58 tag2 response. Do not treat as verified air command. Backend initialized by 0x100A1934 -> 0x100A1E08; mailbox-like notify MMIO 0x52000034, peer unknown. Next acceptance requires real paired Pro3 capture; offline fixtures must not be transmitted.

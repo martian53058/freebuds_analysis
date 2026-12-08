@@ -1,0 +1,37 @@
+{
+  "source_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+  "control": {
+    "command_record_offset": "0x67ed8",
+    "command": "0x58",
+    "handler_thumb": "0x101643d1",
+    "command_dispatch_source": "0x10160c88",
+    "dispatcher_count": 69,
+    "internal_record_type": "0xc6",
+    "tag_lookup_source": "0x10141502",
+    "state_ram": "0x002ac708",
+    "session_header_ram": "0x002ac709",
+    "event_producer_source": "0x1016387c",
+    "event": 8,
+    "task_index": 37,
+    "task_consumer_source": "0x1018af82",
+    "response_group": "0x2b",
+    "response_command": "0x58",
+    "response_tag": 2,
+    "scope": "internal enable/disable candidate, external request framing/session unverified"
+  },
+  "commu_backend": {
+    "callback_table_ram": "0x200078a8",
+    "initializer_source": "0x100a1934",
+    "copy_source": "0x100a1e08",
+    "copy_length": 44,
+    "callback_sources": {"+0x18": "0x100a16d4", "+0x1c": "0x100a1734", "+0x28": "0x100a16d0"},
+    "send_descriptor_source": "0x100aebb8",
+    "notify_source": "0x100aba30",
+    "index0_notify_source": "0x100aba00",
+    "status_mmio": "0x52000030",
+    "notify_mmio": "0x52000034",
+    "notify_index0_bit": 0,
+    "scope": "mailbox-like memory/notification path; receiver core and external physical route unknown"
+  },
+  "report": "research/2026-12-09-hvs-control-and-mailbox.md"
+}

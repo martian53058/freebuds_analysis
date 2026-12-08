@@ -328,3 +328,8 @@ HVS-007 CONFIRMED_STATIC: lower helpers call lookup 0x10096BC0 (two circular lis
 - HVS-009 CONFIRMED_STATIC: 12-byte HVS internal header, length field +10/+11, 0x8300/0x8307 candidate sender builds nested 0x5A framing; exact 256 CRC table entries match CRC16/XMODEM. Physical route unknown.
 - HVS-010 CONFIRMED_RUNTIME (host only): two framing candidates parsed through actual socketpair/file pathways and negative tests. No device session or true pose captured.
 Report: research/2026-12-09-class3-commu-and-component03-correction.md.
+
+
+- HVS-011 CONFIRMED_STATIC: 0x58 -> handler 0x101643D0 -> tag1 lookup -> state 0x002AC708 -> event8 to task37 -> 1/0 branches. Response 0x2B/0x58 tag2; INFERRED_STRONG candidate control body, wire format/session unverified.
+- HVS-012 CONFIRMED_STATIC: 0x100A1934/0x100A1E08 populate backend callback table; commu descriptor sender 0x100AEBB8 calls notifier 0x100ABA30; index0 sets bit0 at MMIO 0x52000034. INFERRED mailbox, recipient unknown.
+See research/2026-12-09-hvs-control-and-mailbox.md, analysis/component05/hvs-control-mailbox.json.

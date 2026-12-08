@@ -10,6 +10,8 @@ The static class3 initializer candidate maps RAM 0x002A4F98 to sender 0x101C29A0
 
 PC receive-only harness: `python tools/receive_hvs_candidate.py --file capture.bin` (raw application stream). For an already paired Linux headset with independently discovered RFCOMM channel: `python tools/receive_hvs_candidate.py --rfcomm MAC CHANNEL --seconds 30 --save-raw capture.bin`. Both protocols are candidates; no commands transmitted. Exit 2 means no candidate pose decoded. See the report for exact limitations. Actual remote enable/disable and live pose still require hardware capture. Component03/04 binary publication blocked; derived results and hashes only.
 
+**Control and mailbox update:** internal command 0x58 handler 0x101643D0 reads tag1, sets state and sends task37 event8; tag2 response uses group 0x2B/0x58. The 0/1 body is a strong internal control candidate, not an on-air command. `tools/hvs_control_fixture.py` decodes offline fixtures and simulates off/on/off gating. Lower commu path reaches a mailbox-like hardware notification at 0x52000034. The actual radio route and real enable/disable are still unknown. [Control and mailbox report](research/2026-12-09-hvs-control-and-mailbox.md).
+
 ## Project identity
 
 - Device: HUAWEI FreeBuds Pro 3

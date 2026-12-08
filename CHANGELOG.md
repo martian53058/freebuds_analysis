@@ -1,3 +1,9 @@
+## 2026-12-09 — control and mailbox path
+
+- Recovered internal 0x58 command handler and HVS control event8 (task37), status response tag2.
+- Backend initializer and internal MMIO notification traced, external route still unknown.
+- Added offline control parser and gated model with actual binary and model tests.
+
 ## 2026-12-09 — class3 binding candidate, nested commu framing and HCI correction
 
 - Restored private verified 03/04 layers; published only derived tables/metadata, not raw binaries.

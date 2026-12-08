@@ -3,7 +3,9 @@
 ## Current priority (2026-12-09; supersedes earlier task-entry checkboxes)
 - [x] Identify lower HVS device-class lookup and indirect send callback.
 - [x] Recover strongly supported class3 initializer/callback candidate (0x002A4F98 / 0x101C29A0).
-- [ ] Verify runtime list membership, relocation and 0x200078A8 backend/physical endpoint.
+- [x] Resolve 0x200078A8 backend initializer and mailbox notification.
+- [x] Identify internal tag1 control handler and task37 event8 0/1 branches.
+- [ ] Verify runtime list membership, relocation, mailbox peer and external endpoint.
 - [x] Trace conditional task37 -> HVS task38 -> 0x2B/0x59 internal fields and lower message helper.
 - [x] Resolve static event4 publication gate (r4=1); dynamic replacement not needed for this path.
 - [ ] Determine actual event delivery, task38 conditions and physical transport; test real orientation capture.

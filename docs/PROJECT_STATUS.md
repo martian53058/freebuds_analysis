@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-09
 
+## 2026-12-09 control and backend (newest)
+
+- Internal command 0x58 handler, tag1 value and queue event8 to task37 resolved; event8 branches explicitly on 1/0; response group 0x2B/0x58 tag2. Strong internal control candidate; external group dispatch, runtime session and exact semantics require hardware.
+- Backend callbacks populated from 11-pointer stack initializer. Conditional commu sender reaches MMIO notification 0x52000034, consistent with mailbox rather than direct radio. Recipient core remains unknown.
+- Offline control fixtures and gated predictor integration complete within model scope. No real device is connected. [Current control report](../research/2026-12-09-hvs-control-and-mailbox.md).
+
 ## 2026-12-09 latest authoritative transport and cross-image checkpoint
 
 - Component03/04 recovered and SHA-256 matched private package records. Public raw publication blocked; derived metadata and scripts preserved.
@@ -341,3 +347,5 @@ The former set_ht_dl global address 0x5837B8B8 is withdrawn. The helper is 0x101
 A new report, research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md, documents the component-05 MTS event system. The service loop at 0x101885C8 uses two dispatch tables at 0x002B4210 and 0x002B3EAC. Registration at 0x10187B00 populates them from descriptor arrays at 0x002A1B68 and 0x002A1B04 (3 and 4 records respectively), using 0x18-byte records with event ID at +0 and handler pointer at +8. The service loop invokes callbacks indirectly at 0x101886A4 and 0x101886D8.
 
 The MTS API veneers resolve back into component 05, not component 09. Physical transport remains unknown. Task indices 15, 37, 44 and 47 still lack proven creation edges and entrypoints.
+
+Latest local full regression: 24 modules / 69 tests, all passed, zero skips/failures/timeouts using hash-verified component03/04/05 (2026-12-09). GitHub CI cannot run private 03/04 tests unless those exact input layers are provided to its environment.

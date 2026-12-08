@@ -511,8 +511,85 @@
     "at_transport": {
       "response_veneer": "0x101CECB8",
       "physical_output_device": "unknown",
-      "physical_input_device": "unknown",
-      "component09_attribution": "withdrawn; copied-code mapping points to component 05"
+      "physical_input_device": "unknown; internal AA/AB/AC queue established",
+      "component09_attribution": "withdrawn; copied-code mapping points to component 05",
+      "internal_ingress": {
+        "parser_source": "0x1009f274",
+        "registry": {
+          "register_source": "0x1009ee78",
+          "table_ram": "0x20006144",
+          "count_ram": "0x200062c4",
+          "group_stride": 12,
+          "group_layout": [
+            "command_row_pointer",
+            "row_count",
+            "group_name_pointer"
+          ],
+          "row_stride": 12,
+          "row_layout": [
+            "command_name_pointer",
+            "type_word",
+            "handler_thumb_pointer"
+          ],
+          "parser_source": "0x1009f274",
+          "parser_call": "0x1009f61e",
+          "prefix_terminators": [
+            61,
+            13
+          ],
+          "prefix_capacity": 32,
+          "handler_indirect_call": "0x1009f50e",
+          "audio_group": {
+            "source": "0x100f6b18",
+            "table": "0x101250e8",
+            "count": 15,
+            "registration_call": "0x101ab470"
+          },
+          "at_ht": {
+            "row": "0x10125130",
+            "name_pointer": "0x100f3a0d",
+            "type": 2,
+            "thumb_pointer": "0x101aab6d"
+          },
+          "sensor_group": {
+            "source": "0x100f6a70",
+            "table": "0x100f8b94",
+            "count": 1,
+            "name_pointer": "0x100f05d0",
+            "registration_call": "0x1018a800"
+          }
+        },
+        "queue": {
+          "consumer_task_index": 9,
+          "entry": "0x1009f5cc",
+          "producer": "0x1009f67c",
+          "producer_veneer": "0x101ceb60",
+          "accepted_tags": [
+            170,
+            171,
+            172
+          ],
+          "selector_ram": "0x2000112c",
+          "aa": {
+            "register_call": "0x100956f0",
+            "handler": "0x10094b2c",
+            "registered_type": 0,
+            "handler_thumb_pointer": "0x80665",
+            "dispatch_call": "0x100955dc",
+            "header_bytes": 6,
+            "header_template_ram": "0x20005520",
+            "producer_tail": "0x10094b58"
+          },
+          "ab": {
+            "producer_tail": "0x1015a4f6"
+          },
+          "ac": {
+            "producer_tail": "0x1015b9a8"
+          }
+        },
+        "physical_input_device": "unknown",
+        "evidence": "research/2026-12-09-component05-at-ingress-registry.md"
+      }
     },
     "command_response_path": {
       "at_ht_response_veneer": "0x101CECB8",
@@ -872,7 +949,8 @@
     "physical endpoint behind commu_task channel-0xAA callback",
     "whether component03 SPP receive forwards AT command strings",
     "semantic meaning of component03 message ID 0x2032",
-    "actual runtime publication path and consumers of 0x002B4280; additional task37 envelope tags 8 and 0xB"
+    "actual runtime publication path and consumers of 0x002B4280; additional task37 envelope tags 8 and 0xB",
+    "physical front-end and radio service for internal AA/AB/AC command ingress; AT parser state gates"
   ],
   "read_first": [
     "AGENTS.md",
@@ -882,10 +960,10 @@
     "research/2026-12-04-headtracking-command-candidate.md"
   ],
   "next_actions": [
-    "trace remaining task 37 envelope tags and consumers of 0x002B4280",
-    "trace AT command registry lookup from 0x20006144 and MTS queue producers",
-    "stage and hash-check components 03/04 then analyze relevant cross-component messages and DSP",
-    "validate real device connection, commands, pose stream"
+    "trace actual task37 publication branches and consumers",
+    "trace AB/AC producer upstream and commu physical front-end",
+    "stage components 03 and 04, then cross-component routes",
+    "real hardware protocol capture and acceptance"
   ],
   "simulation": {
     "predictor_reference": "tools/predictor_reference.py",
@@ -900,7 +978,8 @@
       "physical sensor units/scaling; input axis transforms statically recovered",
       "ANChT state effects",
       "Bluetooth/output packet format"
-    ]
+    ],
+    "internal_aa_fixture_reader": "tools/inspect_internal_at_frame.py"
   },
   "component_03": {
     "message_callback_table": {
@@ -937,16 +1016,16 @@
     "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
     "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
     "binary_upload_authorized_by_repository_owner": true,
-    "current_source_layer_manifest": "docs/artifacts/component05-rotation-task-path-2026-12-09.json",
+    "current_source_layer_manifest": "docs/artifacts/component05-at-ingress-2026-12-09.json",
     "source_archive_status": "pending_binary_upload",
     "component_payloads_status": "component05 raw and xz uploaded and hash-verified; other component upload not established",
-    "next_stage": "HT-ROTATION-OUTPUT-05",
+    "next_stage": "HT-ROTATION-OUTPUT-06",
     "next_stage_gate": "reuse pinned component05 layer; stage 03/04 before their analysis",
-    "current_stage": "HT-ROTATION-TASK-04",
-    "current_stage_status": "static_checkpoint_complete",
-    "current_stage_report": "research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md",
+    "current_stage": "HT-AT-INGRESS-05",
+    "current_stage_status": "static internal ingress resolved; physical route, command semantics and pose output pending",
+    "current_stage_report": "research/2026-12-09-component05-at-ingress-registry.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
-    "next_stage_scope": "task37 output gate/tags and consumers, AT registry consumer, then cross-component protocol",
+    "next_stage_scope": "trace task37 output branches plus ingress producer upstream; stage component03/04 before analyzing them",
     "do_not_repeat": [
       "source ZIP verification",
       "updatepkg extraction",

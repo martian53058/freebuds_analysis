@@ -1,3 +1,10 @@
+## 2026-12-09 — internal AT ingress and registry dispatch
+
+- Recovered registry lookup, handler dispatch, task9 queue consumer and AA/AB/AC producers from raw image.
+- Corrected SENSOR_CMD record order and exact registration BL site.
+- Added offline AA fixture reader and raw anchor/malformed-input tests. No command sent.
+- Prior rotation checkpoint CI run 48117457735 passed. Physical transport, HT semantics and hardware pose stream remain open.
+
 ## 2026-12-09 — rotation task callback chain and UART queue separation
 
 - Revalidated raw/XZ SHA-256 and 1,164 instruction rows against the repository image.

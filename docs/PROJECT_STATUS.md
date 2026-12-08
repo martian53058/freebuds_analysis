@@ -10,6 +10,13 @@ Last updated: 2026-12-09
 - Source Component 05 raw and xz SHA-256 independently checked. Nine existing disassembly windows matched 1,164 instruction rows.
 - Report: [rotation task checkpoint](../research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md); artifact: [machine-readable path](../analysis/component05/rotation-task-path.json). Test report will be determined by the new CI run. No hardware claim.
 
+## Internal AT ingress checkpoint — 2026-12-09
+
+- Confirmed shared registry parser 0x1009F274, handler BLX 0x1009F50E and AUDIO_AT_CMDS registration. Group layout [table,count,name].
+- manufacture_task index 9 handles AA/AB/AC and calls parser; source 0x1009F67C is queue producer. commu type 0 callback 0x10094B2C forwards data+6/len-6 as AA; AB/AC producer tails located. Physical protocol unknown.
+- Previous checkpoint CI run 48117457735 succeeded. New offline fixture reader does not send any command.
+- [Latest AT-ingress evidence](../research/2026-12-09-component05-at-ingress-registry.md). Static ingress is not verification of external operation.
+
 ## Executive summary (historical context)
 
 The exact FreeBuds Pro 3 BTFT0018 firmware archive has been recovered and re-hashed. All eight standard component records (01, 03, 04, 05, 06, 07, 09, 0A) are extracted locally and each payload SHA-256 matches its package-table digest.

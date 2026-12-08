@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "5a342a10b313fb080afc4f2be3859ade841fe54d"
+  },
+  "anchors": [
+    {
+      "address": "0x1009f274",
+      "hex": "2de9f04fac4b95b00c461b681393"
+    },
+    {
+      "address": "0x1009f3dc",
+      "hex": "13f8012b3d2a05d00d2a03d00135dfe7202de1d02b46"
+    },
+    {
+      "address": "0x1009f426",
+      "hex": "574b574e1c68a74207dbc32340f22d123e495448faf75bf8c8e74ff000097368d6f800b04b4502dc01370c36ebe7"
+    },
+    {
+      "address": "0x1009f46c",
+      "hex": "9af80460012e1cd9"
+    },
+    {
+      "address": "0x1009f506",
+      "hex": "681cdaf80830404498470028"
+    },
+    {
+      "address": "0x1009f5cc",
+      "hex": "70b5234b8cb01b680b934ff0000300f028fe204c204d4ff0ff326946092000f0a7fe0028f7d10b20099e26f01dfa9df80030ab2b19d0ac2b1dd0aa2b21d140f22d12294615482360f9f76eff3046bdf82810fff729fe099818b120f039f8002309930b2026f018fa"
+    },
+    {
+      "address": "0x1009f67c",
+      "hex": "f0b5204b8db006460f461b680b934ff00003144662b3104620f00df8054638b323463a4621461ff0d8f970b1154b1a680b9b5a404ff0000301d020f017f828460db0bde8f0401ff0ebbf694609208df800600995adf8284000f048fe40b128461ff0deff"
+    },
+    {
+      "address": "0x10094b2c",
+      "hex": "38b506230d46144609480a46194629f08cff28b140f22d120649074804f0d4fca21fa91daa20bde8384092b20af090bd"
+    },
+    {
+      "address": "0x100956e0",
+      "hex": "08b5aa200c4909f0f9fb39220b490020fff732fc0022022009490af0a5fd48b102200af00ffebde8084002220549"
+    },
+    {
+      "address": "0x10094f58",
+      "hex": "70b50b4c23685d1c2d2b256007d909480222094904f0c2fa4ff0ff3070bd0c245c43064e3519305169601846aa60f5e750570020"
+    },
+    {
+      "address": "0x1009558e",
+      "hex": "56f80c3b9c4256d1af7800f0"
+    },
+    {
+      "address": "0x100955cc",
+      "hex": "56f8083c002b43d0059a069956f8040c9847"
+    },
+    {
+      "address": "0x101ab456",
+      "hex": "88be1fb50c4b0c4a1b6803934ff0000307ca6b4683e80700184623f056fb054b1a68039b5a404ff0"
+    },
+    {
+      "address": "0x100f6b18",
+      "hex": "e85012100f000000b2390f10"
+    },
+    {
+      "address": "0x10125130",
+      "hex": "0d3a0f10020000006dab1a10"
+    },
+    {
+      "address": "0x100f6a70",
+      "hex": "948b0f1001000000d0050f10"
+    },
+    {
+      "address": "0x100f8b94",
+      "hex": "db050f10010000004d8c1810"
+    },
+    {
+      "address": "0x1018a7e8",
+      "hex": "1fb50c4b0c4a1b6803934ff0000307ca6b4683e80700184644f08ef9054b1a68"
+    },
+    {
+      "address": "0x1015a4dc",
+      "hex": "0cbf00210421a27ae37aab2042ea0322521a92b22944bde8384074f033bb"
+    },
+    {
+      "address": "0x1015b99a",
+      "hex": "ac20ea1f92b2e11d0fb0bde8f04f73f0dab8"
+    },
+    {
+      "address": "0x101ceb60",
+      "hex": "5ff800f0b5b10800"
+    }
+  ],
+  "registry": {
+    "register_source": "0x1009ee78",
+    "table_ram": "0x20006144",
+    "count_ram": "0x200062c4",
+    "group_stride": 12,
+    "group_layout": [
+      "command_row_pointer",
+      "row_count",
+      "group_name_pointer"
+    ],
+    "row_stride": 12,
+    "row_layout": [
+      "command_name_pointer",
+      "type_word",
+      "handler_thumb_pointer"
+    ],
+    "parser_source": "0x1009f274",
+    "parser_call": "0x1009f61e",
+    "prefix_terminators": [
+      61,
+      13
+    ],
+    "prefix_capacity": 32,
+    "handler_indirect_call": "0x1009f50e",
+    "audio_group": {
+      "source": "0x100f6b18",
+      "table": "0x101250e8",
+      "count": 15,
+      "registration_call": "0x101ab470"
+    },
+    "at_ht": {
+      "row": "0x10125130",
+      "name_pointer": "0x100f3a0d",
+      "type": 2,
+      "thumb_pointer": "0x101aab6d"
+    },
+    "sensor_group": {
+      "source": "0x100f6a70",
+      "table": "0x100f8b94",
+      "count": 1,
+      "name_pointer": "0x100f05d0",
+      "registration_call": "0x1018a800"
+    }
+  },
+  "queue": {
+    "consumer_task_index": 9,
+    "entry": "0x1009f5cc",
+    "producer": "0x1009f67c",
+    "producer_veneer": "0x101ceb60",
+    "accepted_tags": [
+      170,
+      171,
+      172
+    ],
+    "selector_ram": "0x2000112c",
+    "aa": {
+      "register_call": "0x100956f0",
+      "handler": "0x10094b2c",
+      "registered_type": 0,
+      "handler_thumb_pointer": "0x80665",
+      "dispatch_call": "0x100955dc",
+      "header_bytes": 6,
+      "header_template_ram": "0x20005520",
+      "producer_tail": "0x10094b58"
+    },
+    "ab": {
+      "producer_tail": "0x1015a4f6"
+    },
+    "ac": {
+      "producer_tail": "0x1015b9a8"
+    }
+  },
+  "direct_branch_scan": {
+    "0x1009f274": {
+      "pointer": "0x8adad",
+      "literal_hits": [],
+      "branches": [
+        {
+          "at": "0x1009f61e",
+          "target": "0x1009f274",
+          "kind": "BL"
+        }
+      ]
+    },
+    "0x1009f1dc": {
+      "pointer": "0x8ad15",
+      "literal_hits": [],
+      "branches": []
+    },
+    "0x1009ee78": {
+      "pointer": "0x8a9b1",
+      "literal_hits": [
+        "0x101ceb24"
+      ],
+      "branches": [
+        {
+          "at": "0x100964b8",
+          "target": "0x1009ee78",
+          "kind": "BL"
+        },
+        {
+          "at": "0x100d68b8",
+          "target": "0x1009ee78",
+          "kind": "BL"
+        },
+        {
+          "at": "0x101398dc",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x101399a4",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x1013a080",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x1013fbc8",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x1014366c",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x10149668",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x10175c04",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x1017afb4",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x1017f330",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x1018a800",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x1018c3c8",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x101ab470",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        },
+        {
+          "at": "0x101ab4ac",
+          "target": "0x101ceb20",
+          "kind": "BL"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Internal communication envelopes only; radio channel, endpoint, pairing context, UUID and UART format unresolved.",
+    "AT^HT dispatch is not proof of enable/disable semantics.",
+    "Host fixture reader is offline only."
+  ]
+}

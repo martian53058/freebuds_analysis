@@ -71,3 +71,6 @@ The static control-chain report is research/2026-12-06-component05-at-ht-static-
 
 ## Latest checkpoint: 2026-12-09
 Resume at docs/artifacts/component05-rotation-task-path-2026-12-09.json and research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md. Component05 raw and XZ are present and hash-verified. All four priority task entries have been resolved; do not repeat entrypoint searching. Corrected copied-code LiteAI mapping supersedes older documents. First trace task37 publication branches and AT registry consumers; component03/04 remain behind their upload gate.
+
+## AT ingress checkpoint (2026-12-09)
+Resume docs/artifacts/component05-at-ingress-2026-12-09.json, research/2026-12-09-component05-at-ingress-registry.md. Do not repeat registry lookup or task9 entry search. Prior CI passed. Physical route and task37 publication remain unresolved.

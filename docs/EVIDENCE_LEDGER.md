@@ -298,3 +298,11 @@ The MTS descriptor arrays are RAM objects; their initial population path is stil
 | MTS-010 | CONFIRMED_STATIC | SENSOR_CMD registration veneer 0x101CEB20 -> 0x1009EE78; previous address withdrawn |
 
 All rows pinned to SHA-256 7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9; independent JS raw byte/hash check, prior disassembly byte checks and repeatable Python verifier. Supporting instructions and interpretation limits in research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.
+
+## Internal AT ingress (2026-12-09)
+
+- AT-ING-001 CONFIRMED_STATIC: 0x1009F426/428 loads registry count/table; 0x1009F50E dispatches handler. 0x101AB470 registers AUDIO_AT_CMDS (15 rows), including AT^HT. Source SHA 7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9.
+- AT-ING-002 CONFIRMED_STATIC: task9 accepts AA/AB/AC, stores selector 0x2000112C and calls parser 0x1009F274 at 0x1009F61E. Queue producer 0x1009F67C.
+- AT-ING-003 CONFIRMED_STATIC: commu type-zero registration, six-byte header split via callback 0x10094B2C; AB/AC producer tails identified. Physical endpoint UNKNOWN.
+- AT-ING-004 INFERRED: AT^HT=0/1 CR syntax candidate; actual gates, semantics, hardware outcome UNKNOWN.
+See research/2026-12-09-component05-at-ingress-registry.md, analysis/component05/at-ingress-registry.json for byte anchors and limitations.

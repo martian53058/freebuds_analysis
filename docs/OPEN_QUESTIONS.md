@@ -1,12 +1,14 @@
 # Open questions and investigation plan
 
 ## Current priority (2026-12-09; supersedes earlier task-entry checkboxes)
+- [x] Locate internal AT registry lookup/dispatch, task9 consumer and commu AA queue producer.
+- [ ] Resolve physical protocol/session preconditions for AA/AB/AC and parser state gates.
 - [x] Resolve priority task entries 15, 37, 44, 47.
 - [x] Resolve task37 → LiteAIRotationPredict → sensor ingest, AHRS/filter and predictor callback addresses.
 - [x] Separate task 15 event dispatch and task 47 UART-labelled queue service.
 - [ ] Resolve task37 envelope tags 8/0xB and actual publication gate; trace 0x002B4280 consumers.
 - [ ] Identify sensor IDs/units and actual clock domain and prediction horizon.
-- [ ] Trace command registry consumer and exact external AT ingress/egress.
+- [x] Trace command registry consumer; external AT ingress/egress remains open.
 - [ ] Stage verified component03/04 images for cross-image analysis.
 - [ ] Establish real device enable/disable and pose streaming through a verified client.
 See research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.

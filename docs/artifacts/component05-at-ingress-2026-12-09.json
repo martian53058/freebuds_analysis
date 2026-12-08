@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "stage": "HT-AT-INGRESS-05",
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "5a342a10b313fb080afc4f2be3859ade841fe54d"
+  },
+  "outputs": [
+    "research/2026-12-09-component05-at-ingress-registry.md",
+    "analysis/component05/at-ingress-registry.json",
+    "tools/inspect_internal_at_frame.py",
+    "tests/test_internal_at_frame.py"
+  ],
+  "previous_checkpoint_ci": {
+    "sha": "5a342a10b313fb080afc4f2be3859ade841fe54d",
+    "run": 48117457735,
+    "conclusion": "success"
+  },
+  "status": "internal_static_ingress_resolved; physical transport unknown",
+  "next_stage": "HT-ROTATION-OUTPUT-06"
+}

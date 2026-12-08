@@ -1,0 +1,34 @@
+{
+  "stage": "HT-CROSS-COMPONENT-SOURCE-09",
+  "source_archive_sha256": "d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520",
+  "package_sha256": "4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77",
+  "inputs": [
+    {
+      "component": "03",
+      "path": "firmware/components/component_03.bin",
+      "size": 916288,
+      "sha256": "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7",
+      "source": "verified existing extracted layer",
+      "publication_status": "publication_blocked",
+      "private_source_available": true,
+      "path_scope": "local recovered payload, not a GitHub path"
+    },
+    {
+      "component": "04",
+      "path": "firmware/components/component_04.bin",
+      "size": 1266272,
+      "sha256": "e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6",
+      "source": "tools/extract_components.py:decompress_hwcompress(package[COMPRESSED_OFFSETS[4]:offset+table.compressed_size])",
+      "publication_status": "publication_blocked",
+      "private_source_available": true,
+      "path_scope": "local recovered payload, not a GitHub path"
+    }
+  ],
+  "status": "verified locally; public raw layer publication blocked; only derived artifacts synchronized",
+  "private_recovery": "Original user-provided update_accessory_fw.zip retained privately; 03 also exists as separately supplied verified raw layer. Use pinned archive/package/payload hashes. 04 extraction is reproducible using tools/extract_components.py; no need to re-extract unless local private layer absent.",
+  "derived_artifacts": [
+    "analysis/component03/callback-map.json",
+    "analysis/component04/hif-directory.json",
+    "analysis/component05/hvs-class-binding.json"
+  ]
+}

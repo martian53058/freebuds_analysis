@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import pathlib
 import struct
 import sys
@@ -47,7 +48,7 @@ class HifParserTests(unittest.TestCase):
             parser.parse_hif(bytes(data))
 
     def test_real_component04(self):
-        image = ROOT / "components" / "component_04.bin"
+        image = pathlib.Path(os.getenv("FBPRO3_COMPONENT04",str(ROOT / "firmware" / "components" / "component_04.bin")))
         if not image.exists():
             self.skipTest("local verified component_04.bin not present")
         result = parser.parse_hif(image.read_bytes())

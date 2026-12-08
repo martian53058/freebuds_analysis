@@ -1,0 +1,815 @@
+{
+  "sha256": "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7",
+  "size": 916288,
+  "capstone_version": "5.0.7",
+  "directory": [
+    {
+      "kind": 1,
+      "runtime_start": 34120,
+      "runtime_end": 38216,
+      "source_address": 0,
+      "source_offset": null,
+      "flags": 4294967295
+    },
+    {
+      "kind": 3,
+      "runtime_start": 256,
+      "runtime_end": 5680,
+      "source_address": 270467856,
+      "source_offset": 784,
+      "flags": 4294967295
+    },
+    {
+      "kind": 2,
+      "runtime_start": 7096,
+      "runtime_end": 34120,
+      "source_address": 0,
+      "source_offset": null,
+      "flags": 4294967295
+    },
+    {
+      "kind": 3,
+      "runtime_start": 917504,
+      "runtime_end": 918528,
+      "source_address": 270473280,
+      "source_offset": 6208,
+      "flags": 4294967295
+    },
+    {
+      "kind": 3,
+      "runtime_start": 0,
+      "runtime_end": 256,
+      "source_address": 270467480,
+      "source_offset": 408,
+      "flags": 4294967295
+    },
+    {
+      "kind": 3,
+      "runtime_start": 918528,
+      "runtime_end": 1158920,
+      "source_address": 271124976,
+      "source_offset": 657904,
+      "flags": 4294967295
+    },
+    {
+      "kind": 3,
+      "runtime_start": 262144,
+      "runtime_end": 912816,
+      "source_address": 270474304,
+      "source_offset": 7232,
+      "flags": 4294967295
+    },
+    {
+      "kind": 3,
+      "runtime_start": 38216,
+      "runtime_end": 55840,
+      "source_address": 271365736,
+      "source_offset": 898664,
+      "flags": 4294967295
+    },
+    {
+      "kind": 2,
+      "runtime_start": 55840,
+      "runtime_end": 150432,
+      "source_address": 0,
+      "source_offset": null,
+      "flags": 4294967295
+    }
+  ],
+  "table_offset": 601032,
+  "table_runtime": 855944,
+  "record_offset": 601368,
+  "message_id": 8242,
+  "callbacks": [
+    {
+      "pointer": 851677,
+      "runtime_address": 851676,
+      "component03_offset": 596764,
+      "component05_alternative_offset": 344996,
+      "first_mnemonic": "push.w",
+      "direct_calls": [
+        "#0x139590"
+      ]
+    },
+    {
+      "pointer": 849033,
+      "runtime_address": 849032,
+      "component03_offset": 594120,
+      "component05_alternative_offset": 342352,
+      "first_mnemonic": "push",
+      "direct_calls": [
+        "#0x139590"
+      ]
+    }
+  ],
+  "dispatch": [
+    {
+      "runtime_address": 855644,
+      "payload_offset": 600732,
+      "literal_offset": 600768,
+      "indirect_branches": [
+        "0xd0e72"
+      ]
+    },
+    {
+      "runtime_address": 855688,
+      "payload_offset": 600776,
+      "literal_offset": 600812,
+      "indirect_branches": [
+        "0xd0e9c"
+      ]
+    }
+  ],
+  "table_count": 86,
+  "table": [
+    {
+      "index": 0,
+      "message_id": 1030,
+      "callback1": 851053,
+      "callback2": 0,
+      "callback1_component03_offset": 596140,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 1,
+      "message_id": 1053,
+      "callback1": 851237,
+      "callback2": 848837,
+      "callback1_component03_offset": 596324,
+      "callback2_component03_offset": 593924
+    },
+    {
+      "index": 2,
+      "message_id": 3080,
+      "callback1": 850965,
+      "callback2": 0,
+      "callback1_component03_offset": 596052,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 3,
+      "message_id": 3117,
+      "callback1": 849361,
+      "callback2": 0,
+      "callback1_component03_offset": 594448,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 4,
+      "message_id": 5125,
+      "callback1": 849265,
+      "callback2": 0,
+      "callback1_component03_offset": 594352,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 5,
+      "message_id": 3195,
+      "callback1": 849501,
+      "callback2": 0,
+      "callback1_component03_offset": 594588,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 6,
+      "message_id": 3196,
+      "callback1": 851365,
+      "callback2": 0,
+      "callback1_component03_offset": 596452,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 7,
+      "message_id": 8211,
+      "callback1": 854177,
+      "callback2": 853961,
+      "callback1_component03_offset": 599264,
+      "callback2_component03_offset": 599048
+    },
+    {
+      "index": 8,
+      "message_id": 8213,
+      "callback1": 849161,
+      "callback2": 0,
+      "callback1_component03_offset": 594248,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 9,
+      "message_id": 8214,
+      "callback1": 849585,
+      "callback2": 848793,
+      "callback1_component03_offset": 594672,
+      "callback2_component03_offset": 593880
+    },
+    {
+      "index": 10,
+      "message_id": 64662,
+      "callback1": 861645,
+      "callback2": 859961,
+      "callback1_component03_offset": 606732,
+      "callback2_component03_offset": 605048
+    },
+    {
+      "index": 11,
+      "message_id": 64663,
+      "callback1": 860361,
+      "callback2": 0,
+      "callback1_component03_offset": 605448,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 12,
+      "message_id": 64664,
+      "callback1": 860477,
+      "callback2": 860073,
+      "callback1_component03_offset": 605564,
+      "callback2_component03_offset": 605160
+    },
+    {
+      "index": 13,
+      "message_id": 64945,
+      "callback1": 1077505,
+      "callback2": 1077463,
+      "callback1_component03_offset": 816880,
+      "callback2_component03_offset": 816838
+    },
+    {
+      "index": 14,
+      "message_id": 64946,
+      "callback1": 867337,
+      "callback2": 867153,
+      "callback1_component03_offset": 612424,
+      "callback2_component03_offset": 612240
+    },
+    {
+      "index": 15,
+      "message_id": 8217,
+      "callback1": 849797,
+      "callback2": 849701,
+      "callback1_component03_offset": 594884,
+      "callback2_component03_offset": 594788
+    },
+    {
+      "index": 16,
+      "message_id": 8218,
+      "callback1": 850041,
+      "callback2": 0,
+      "callback1_component03_offset": 595128,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 17,
+      "message_id": 8219,
+      "callback1": 850377,
+      "callback2": 0,
+      "callback1_component03_offset": 595464,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 18,
+      "message_id": 8224,
+      "callback1": 850549,
+      "callback2": 0,
+      "callback1_component03_offset": 595636,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 19,
+      "message_id": 8225,
+      "callback1": 850825,
+      "callback2": 0,
+      "callback1_component03_offset": 595912,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 20,
+      "message_id": 8226,
+      "callback1": 850221,
+      "callback2": 0,
+      "callback1_component03_offset": 595308,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 21,
+      "message_id": 8242,
+      "callback1": 851677,
+      "callback2": 849033,
+      "callback1_component03_offset": 596764,
+      "callback2_component03_offset": 594120
+    },
+    {
+      "index": 22,
+      "message_id": 8276,
+      "callback1": 854497,
+      "callback2": 0,
+      "callback1_component03_offset": 599584,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 23,
+      "message_id": 8278,
+      "callback1": 852105,
+      "callback2": 0,
+      "callback1_component03_offset": 597192,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 24,
+      "message_id": 8277,
+      "callback1": 851957,
+      "callback2": 0,
+      "callback1_component03_offset": 597044,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 25,
+      "message_id": 8279,
+      "callback1": 852353,
+      "callback2": 0,
+      "callback1_component03_offset": 597440,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 26,
+      "message_id": 64641,
+      "callback1": 1444893,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 27,
+      "message_id": 64643,
+      "callback1": 1445009,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 28,
+      "message_id": 64644,
+      "callback1": 1445077,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 29,
+      "message_id": 64649,
+      "callback1": 1061129,
+      "callback2": 0,
+      "callback1_component03_offset": 800504,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 30,
+      "message_id": 64645,
+      "callback1": 1445217,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 31,
+      "message_id": 64647,
+      "callback1": 1445337,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 32,
+      "message_id": 64660,
+      "callback1": 880929,
+      "callback2": 0,
+      "callback1_component03_offset": 626016,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 33,
+      "message_id": 64657,
+      "callback1": 1447449,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 34,
+      "message_id": 64658,
+      "callback1": 1447633,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 35,
+      "message_id": 8302,
+      "callback1": 1060913,
+      "callback2": 0,
+      "callback1_component03_offset": 800288,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 36,
+      "message_id": 8303,
+      "callback1": 1060977,
+      "callback2": 0,
+      "callback1_component03_offset": 800352,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 37,
+      "message_id": 64576,
+      "callback1": 848881,
+      "callback2": 0,
+      "callback1_component03_offset": 593968,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 38,
+      "message_id": 64578,
+      "callback1": 848961,
+      "callback2": 0,
+      "callback1_component03_offset": 594048,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 39,
+      "message_id": 64579,
+      "callback1": 851589,
+      "callback2": 0,
+      "callback1_component03_offset": 596676,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 40,
+      "message_id": 8202,
+      "callback1": 855269,
+      "callback2": 0,
+      "callback1_component03_offset": 600356,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 41,
+      "message_id": 8198,
+      "callback1": 854865,
+      "callback2": 0,
+      "callback1_component03_offset": 599952,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 42,
+      "message_id": 8200,
+      "callback1": 854749,
+      "callback2": 0,
+      "callback1_component03_offset": 599836,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 43,
+      "message_id": 8201,
+      "callback1": 855081,
+      "callback2": 0,
+      "callback1_component03_offset": 600168,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 44,
+      "message_id": 8271,
+      "callback1": 852861,
+      "callback2": 0,
+      "callback1_component03_offset": 597948,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 45,
+      "message_id": 8272,
+      "callback1": 852989,
+      "callback2": 0,
+      "callback1_component03_offset": 598076,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 46,
+      "message_id": 8221,
+      "callback1": 852473,
+      "callback2": 0,
+      "callback1_component03_offset": 597560,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 47,
+      "message_id": 8222,
+      "callback1": 852569,
+      "callback2": 0,
+      "callback1_component03_offset": 597656,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 48,
+      "message_id": 8223,
+      "callback1": 853753,
+      "callback2": 0,
+      "callback1_component03_offset": 598840,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 49,
+      "message_id": 8243,
+      "callback1": 852665,
+      "callback2": 0,
+      "callback1_component03_offset": 597752,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 50,
+      "message_id": 8244,
+      "callback1": 852757,
+      "callback2": 0,
+      "callback1_component03_offset": 597844,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 51,
+      "message_id": 64583,
+      "callback1": 853313,
+      "callback2": 0,
+      "callback1_component03_offset": 598400,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 52,
+      "message_id": 64584,
+      "callback1": 853193,
+      "callback2": 0,
+      "callback1_component03_offset": 598280,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 53,
+      "message_id": 64585,
+      "callback1": 853417,
+      "callback2": 0,
+      "callback1_component03_offset": 598504,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 54,
+      "message_id": 8246,
+      "callback1": 1059837,
+      "callback2": 0,
+      "callback1_component03_offset": 799212,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 55,
+      "message_id": 8247,
+      "callback1": 1421561,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 56,
+      "message_id": 8248,
+      "callback1": 1421909,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 57,
+      "message_id": 8252,
+      "callback1": 1422269,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 58,
+      "message_id": 8262,
+      "callback1": 1467057,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 59,
+      "message_id": 8254,
+      "callback1": 1060185,
+      "callback2": 0,
+      "callback1_component03_offset": 799560,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 60,
+      "message_id": 8255,
+      "callback1": 1466889,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 61,
+      "message_id": 8256,
+      "callback1": 1062329,
+      "callback2": 0,
+      "callback1_component03_offset": 801704,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 62,
+      "message_id": 8282,
+      "callback1": 1463289,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 63,
+      "message_id": 8283,
+      "callback1": 1463593,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 64,
+      "message_id": 8284,
+      "callback1": 1062177,
+      "callback2": 0,
+      "callback1_component03_offset": 801552,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 65,
+      "message_id": 8273,
+      "callback1": 853565,
+      "callback2": 0,
+      "callback1_component03_offset": 598652,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 66,
+      "message_id": 8274,
+      "callback1": 853621,
+      "callback2": 0,
+      "callback1_component03_offset": 598708,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 67,
+      "message_id": 8275,
+      "callback1": 853677,
+      "callback2": 0,
+      "callback1_component03_offset": 598764,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 68,
+      "message_id": 8296,
+      "callback1": 1428261,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 69,
+      "message_id": 8297,
+      "callback1": 1428449,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 70,
+      "message_id": 8298,
+      "callback1": 1428721,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 71,
+      "message_id": 8299,
+      "callback1": 1428953,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 72,
+      "message_id": 8300,
+      "callback1": 1429121,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 73,
+      "message_id": 8306,
+      "callback1": 1450985,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 74,
+      "message_id": 8307,
+      "callback1": 1451205,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 75,
+      "message_id": 64948,
+      "callback1": 1429553,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 76,
+      "message_id": 64949,
+      "callback1": 1429761,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 77,
+      "message_id": 8289,
+      "callback1": 1060437,
+      "callback2": 0,
+      "callback1_component03_offset": 799812,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 78,
+      "message_id": 8304,
+      "callback1": 1450721,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 79,
+      "message_id": 8305,
+      "callback1": 1450933,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 80,
+      "message_id": 8310,
+      "callback1": 1098001,
+      "callback2": 0,
+      "callback1_component03_offset": 837376,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 81,
+      "message_id": 8311,
+      "callback1": 1098153,
+      "callback2": 0,
+      "callback1_component03_offset": 837528,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 82,
+      "message_id": 8314,
+      "callback1": 1097841,
+      "callback2": 0,
+      "callback1_component03_offset": 837216,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 83,
+      "message_id": 8294,
+      "callback1": 1058341,
+      "callback2": 0,
+      "callback1_component03_offset": 797716,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 84,
+      "message_id": 8295,
+      "callback1": 1058497,
+      "callback2": 0,
+      "callback1_component03_offset": 797872,
+      "callback2_component03_offset": null
+    },
+    {
+      "index": 85,
+      "message_id": 8301,
+      "callback1": 1437681,
+      "callback2": 0,
+      "callback1_component03_offset": null,
+      "callback2_component03_offset": null
+    }
+  ],
+  "scope": "directory interpretation inferred; direct code observations confirmed static; cross-image target not established"
+}

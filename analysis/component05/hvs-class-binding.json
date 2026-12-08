@@ -1,0 +1,82 @@
+{
+  "source_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+  "ram_minus_payload_offset": "0x248ef8",
+  "registrants": [
+    {
+      "node_ram": "0x2a1c40",
+      "registration_source": "0x100cd8ae",
+      "candidate_initializer_offset": "0x58d48",
+      "class_byte": 15,
+      "flags_byte": 0,
+      "callback_table_ram": "0x2a1c28",
+      "callback_table_offset": "0x58d30",
+      "send_thumb_pointer": "0xb9ad5"
+    },
+    {
+      "node_ram": "0x2a2370",
+      "registration_source": "0x100d6b12",
+      "candidate_initializer_offset": "0x59478",
+      "class_byte": 12,
+      "flags_byte": 0,
+      "callback_table_ram": "0x2a23d0",
+      "callback_table_offset": "0x594d8",
+      "send_thumb_pointer": "0xc272d"
+    },
+    {
+      "node_ram": "0x2a23f0",
+      "registration_source": "0x100d916e",
+      "candidate_initializer_offset": "0x594f8",
+      "class_byte": 13,
+      "flags_byte": 0,
+      "callback_table_ram": "0x2a2450",
+      "callback_table_offset": "0x59558",
+      "send_thumb_pointer": "0xc50fd"
+    },
+    {
+      "node_ram": "0x2a22f8",
+      "registration_source": "0x1018e576",
+      "candidate_initializer_offset": "0x59400",
+      "class_byte": 14,
+      "flags_byte": 0,
+      "callback_table_ram": "0x2a2358",
+      "callback_table_offset": "0x59460",
+      "send_thumb_pointer": "0x1018e661"
+    },
+    {
+      "node_ram": "0x2a3e70",
+      "registration_source": "0x1019ef16",
+      "candidate_initializer_offset": "0x5af78",
+      "class_byte": 60,
+      "flags_byte": 0,
+      "callback_table_ram": "0x2a3e58",
+      "callback_table_offset": "0x5af60",
+      "send_thumb_pointer": "0x1019ef29"
+    },
+    {
+      "node_ram": "0x2a4f98",
+      "registration_source": "0x101c2066",
+      "candidate_initializer_offset": "0x5c0a0",
+      "class_byte": 3,
+      "flags_byte": 0,
+      "callback_table_ram": "0x2a4f80",
+      "callback_table_offset": "0x5c088",
+      "send_thumb_pointer": "0x101c29a1"
+    }
+  ],
+  "scope": "common layout inferred from six coherent nodes; loader relocation and runtime list membership unobserved",
+  "class3_transport_source": "0x101c29a0",
+  "frame_builder_source": "0x101c274c",
+  "crc_source": "0x101411e0",
+  "crc_table_payload_offset": "0x6703c",
+  "commu_send_sources": [
+    "0x10095224",
+    "0x100952c0",
+    "0x10094b68",
+    "0x1009ab98",
+    "0x100a18ee",
+    "0x100a252c",
+    "0x100a1ee0"
+  ],
+  "next_indirect_table": "0x200078a8",
+  "physical_endpoint": "UNKNOWN"
+}

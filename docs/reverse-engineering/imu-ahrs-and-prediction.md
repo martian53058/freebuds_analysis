@@ -1,5 +1,8 @@
 # IMU, AHRS and rotation prediction
 
+**Superseded cross-image attribution (2026-12-09):** 0x2032 is strongly inferred HCI LE Set PHY in component03. The earlier component03-to-component05 sensor edge is withdrawn. See the latest class3/commu report in research/2026-12-09-class3-commu-and-component03-correction.md. Historical text follows.
+
+
 **Status:** static component-05 disassembly has been revalidated against the exact extracted component payload. The full runtime data path is not yet established.
 
 ## Working pipeline hypothesis

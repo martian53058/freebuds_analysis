@@ -1,5 +1,8 @@
 # Component 05 — head-tracking findings
 
+**Superseded cross-image attribution (2026-12-09):** 0x2032 is strongly inferred HCI LE Set PHY in component03. The earlier component03-to-component05 sensor edge is withdrawn. See the latest class3/commu report in research/2026-12-09-class3-commu-and-component03-correction.md. Historical text follows.
+
+
 **Firmware identity:** exact BTFT0018 archive and component-05 payload hashes have been revalidated. Static facts below are tied to this revision. Task execution and end-to-end hardware behavior remain unproven.
 
 ## Native image and startup mapping

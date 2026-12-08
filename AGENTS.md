@@ -95,3 +95,7 @@ Read research/2026-12-09-event4-gate-and-pc-hvs-model.md. Event4 sets r4=1 and b
 
 ## Lower transport checkpoint
 Read research/2026-12-09-hvs-runtime-transport-boundary.md; class3 lookup 0x10096BC0 → 0x10096548 indirect callback. No static physical endpoint assignment; next trace node population.
+
+
+## Latest class3/commu checkpoint (2026-12-09)
+Read research/2026-12-09-class3-commu-and-component03-correction.md first. 03/04 exact raw inputs verified privately, public raw publication blocked; do not treat them as GitHub files. Use derived artifacts and private hash-verified input when available. 0x2032 cross-image sensor link withdrawn: table is consistent with HCI LE Set PHY. Class3 candidate node 0x002A4F98, sender 0x101C29A0, 0x5A nested commu framing CRC16/XMODEM; actual list membership/physical endpoint unverified. Do not repeat prior mapping or send undocumented commands. PC receiver is receive-only.

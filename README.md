@@ -4,6 +4,12 @@ Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focu
 
 > Independent research archive; not an official Huawei document. All binary-derived claims are tied to the firmware hashes in the manifest. Hardware behavior is not claimed unless explicitly marked.
 
+## Latest authoritative handoff (2026-12-09)
+
+The static class3 initializer candidate maps RAM 0x002A4F98 to sender 0x101C29A0; all six recovered candidate nodes fit the same mapping. HVS output has a 12-byte internal header and a nested 0x5A commu framing candidate with verified CRC-16/XMODEM table. Component03 HCI table correction and 04 metadata are saved. [Current report](research/2026-12-09-class3-commu-and-component03-correction.md).
+
+PC receive-only harness: `python tools/receive_hvs_candidate.py --file capture.bin` (raw application stream). For an already paired Linux headset with independently discovered RFCOMM channel: `python tools/receive_hvs_candidate.py --rfcomm MAC CHANNEL --seconds 30 --save-raw capture.bin`. Both protocols are candidates; no commands transmitted. Exit 2 means no candidate pose decoded. See the report for exact limitations. Actual remote enable/disable and live pose still require hardware capture. Component03/04 binary publication blocked; derived results and hashes only.
+
 ## Project identity
 
 - Device: HUAWEI FreeBuds Pro 3
@@ -62,7 +68,7 @@ The task metadata and stack tables contain 48 task slots, but do not contain tas
 
 ## AT response and sensor data path
 
-AT^HT responses pass through a generic component-05 output writer and a runtime callback table; the physical endpoint is not yet identified. Component 03 message ID `0x2032` has a static callback into component-05 sensor ingestion at `0x100E3950`. Component 03 also has SPP-related APIs, but their connection to the AT command parser remains unproven. See `research/2026-12-05-at-response-and-cross-component-sensor-path.md`.
+AT^HT responses pass through a generic component-05 output writer and a runtime callback table; the physical endpoint is not yet identified. Component 03 message ID `0x2032` is strongly inferred to be HCI LE Set PHY, not a cross-component sensor callback; the earlier numeric-address attribution is withdrawn. Component 03 also has SPP-related APIs, but their connection to the AT command parser remains unproven. See `research/2026-12-05-at-response-and-cross-component-sensor-path.md`.
 
 ## Model-based predictor simulation
 

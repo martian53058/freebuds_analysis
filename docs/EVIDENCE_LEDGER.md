@@ -218,7 +218,7 @@ A string is not proof of execution. A command table entry is not proof of its se
 | OUT-003 | sink uses selector RAM 0x2000112C and callback table RAM 0x20006138 for slots 0xAA..0xAC | CONFIRMED_STATIC | runtime selector/slot not observed |
 | OUT-004 | commu_task init registers selector 0xAA callback 0x00080EE5 and creates task index 2 with entry 0x00080F5D | CONFIRMED_STATIC | channel-0xAA callback's physical endpoint unknown |
 | OUT-005 | callback at source 0x100953AC frames output with a six-byte header template at 0x20005520 and calls 0x100952C0 | CONFIRMED_STATIC | header template's first byte and runtime content unknown |
-| OUT-006 | component03 table at 0x92CE8 maps message ID 0x2032 to callback 0x000CF489 / source 0x100E3950 | CONFIRMED_STATIC | message semantic label remains unconfirmed |
+| OUT-006 | previous component03-to-component05 attribution | WITHDRAWN | numeric address collision; see C03-001 |
 | OUT-007 | component03 contains SPP server/client APIs and recvBthDataTask string | CONFIRMED_STATIC | no direct edge from SPP receive to AT^HT parser |
 | TASK-010 | source function 0x1009F5CC is task index9 manufacture_task via copy destination 0x0008B104 | CONFIRMED_STATIC | not the MTS UART service task |
 
@@ -320,3 +320,11 @@ Evidence and SHA pinned in analysis/component05/hvs-pose-output.json, research/2
 HVS-005 CONFIRMED_STATIC: 0x1018AD70 MOVS r4,#1 and 0x1018AD72 B 0x1018AC8C form the event4 output gate back-edge. This supersedes the unresolved static gate conflict above. Hardware execution remains unverified. HVS-006 CONFIRMED_STATIC copy mapping: 0x101CE768 -> 0x100A0368, 0x101CE638 -> 0x100A033C, lower helpers 0x101CE2C8 -> 0x10096640, 0x101CE310 -> 0x100965F8. See analysis/component05/event4-output-gate.json. PC model test is host-only.
 
 HVS-007 CONFIRMED_STATIC: lower helpers call lookup 0x10096BC0 (two circular lists, class byte +0x52); source 0x10096548 calls callback-table +0x14 via pointer at node+0x1C. Class3 runtime binding/physical device UNKNOWN. Exact anchors analysis/component05/event4-output-gate.json; report research/2026-12-09-hvs-runtime-transport-boundary.md.
+
+
+## 2026-12-09 superseding cross-image and commu evidence
+- C03-001 CONFIRMED_STATIC: 86 records, two dispatchers, valid 03 callback code; INFERRED_STRONG: directory copy mapping and HCI LE Set PHY semantics. OUT-006 withdrawn. See analysis/component03/callback-map.json.
+- HVS-008 CONFIRMED_STATIC: six coherent node structures, class byte 3 at payload 0x5C0F2, callback 0x101C29A1 at 0x5C09C; INFERRED_STRONG: common RAM mapping and class3 candidate binding. Runtime list unverified.
+- HVS-009 CONFIRMED_STATIC: 12-byte HVS internal header, length field +10/+11, 0x8300/0x8307 candidate sender builds nested 0x5A framing; exact 256 CRC table entries match CRC16/XMODEM. Physical route unknown.
+- HVS-010 CONFIRMED_RUNTIME (host only): two framing candidates parsed through actual socketpair/file pathways and negative tests. No device session or true pose captured.
+Report: research/2026-12-09-class3-commu-and-component03-correction.md.

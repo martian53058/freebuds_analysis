@@ -1,3 +1,10 @@
+## 2026-12-09 — class3 binding candidate, nested commu framing and HCI correction
+
+- Restored private verified 03/04 layers; published only derived tables/metadata, not raw binaries.
+- Corrected 03 HCI table and withdrawn 0x2032 cross-image sensor attribution.
+- Matched six class nodes with one initializer mapping; class3 sender candidate and 0x5A/CRC envelope; added bounded receiver and 12-byte internal parser with dynamic tests.
+- Runtime endpoint, actual feature command and live pose still unverified.
+
 ## 2026-12-09 — lower HVS dynamic dispatch checkpoint
 
 - Resolved class3 lookup through two RAM linked lists and final indirect sender. Actual node and physical transport remain open.

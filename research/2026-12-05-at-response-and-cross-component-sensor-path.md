@@ -1,5 +1,8 @@
 # Research checkpoint — 2026-12-05: AT response output path and cross-component sensor callback
 
+**Superseded cross-image attribution (2026-12-09):** 0x2032 is strongly inferred HCI LE Set PHY in component03. The earlier component03-to-component05 sensor edge is withdrawn. See the latest class3/commu report in research/2026-12-09-class3-commu-and-component03-correction.md. Historical text follows.
+
+
 ## Address-space correction for the response veneers
 
 Component 05 startup copies source 0x10094650 to destination 0x00080188, length 0x52AB8. Therefore the literal targets in the component-05 veneer table must be resolved against this copy mapping, not against component 09.

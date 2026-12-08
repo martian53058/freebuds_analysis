@@ -2,7 +2,8 @@
 
 ## Current priority (2026-12-09; supersedes earlier task-entry checkboxes)
 - [x] Identify lower HVS device-class lookup and indirect send callback.
-- [ ] Resolve class3 registered node, callback table and physical endpoint.
+- [x] Recover strongly supported class3 initializer/callback candidate (0x002A4F98 / 0x101C29A0).
+- [ ] Verify runtime list membership, relocation and 0x200078A8 backend/physical endpoint.
 - [x] Trace conditional task37 -> HVS task38 -> 0x2B/0x59 internal fields and lower message helper.
 - [x] Resolve static event4 publication gate (r4=1); dynamic replacement not needed for this path.
 - [ ] Determine actual event delivery, task38 conditions and physical transport; test real orientation capture.
@@ -14,8 +15,9 @@
 - [ ] Resolve task37 envelope tags 8/0xB and actual publication gate; trace 0x002B4280 consumers.
 - [ ] Identify sensor IDs/units and actual clock domain and prediction horizon.
 - [x] Trace command registry consumer; external AT ingress/egress remains open.
-- [ ] Stage verified component03/04 images for cross-image analysis.
-- [ ] Establish real device enable/disable and pose streaming through a verified client.
+- [x] Verify private 03/04 source; derive map/HIF metadata (public raw publication blocked).
+- [x] Implement bounded receive-only candidate client and internal record decoder.
+- [ ] Capture actual paired Pro3 feature off/on/off and head movements; confirm endpoint, command, session, pose units/order and repeatable live streaming.
 See research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.
 
 ## P0 — AT^HT command semantics and invocation
@@ -185,7 +187,7 @@ See research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.
 - [x] Resolve AT^HT response veneer to component-05 copied-code helper 0x1009F19C.
 - [x] Trace response writer to callback selector/table at 0x2000112C / 0x20006138.
 - [x] Identify commu_task's selector-0xAA callback and six-byte message framing.
-- [x] Map component03 message ID 0x2032 to component05 sensor-ingestion callback 0x100E3950.
+- [x] Correct 0x2032 attribution: local component03 HCI LE Set PHY candidate; no 03-to-05 sensor edge proven.
 - [ ] Recover runtime selector value and header template at 0x20005520.
 - [ ] Trace packet router 0x100952C0 through the final transport consumer.
 - [ ] Trace component03 SPP receive callback and prove/disprove whether it forwards AT command strings.

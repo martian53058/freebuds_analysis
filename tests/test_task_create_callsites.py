@@ -1,7 +1,7 @@
 from __future__ import annotations
-import hashlib,json,pathlib,subprocess,sys,tempfile,unittest
+import os, hashlib,json,pathlib,subprocess,sys,tempfile,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-RAW=ROOT/".ci"/"component_05.bin"
+RAW=pathlib.Path(os.environ.get("FBPRO3_COMPONENT05",str(ROOT/".ci"/"component_05.bin")))
 SCRIPT=ROOT/"tools"/"analyze_task_create_callsites.py"
 EXPECTED_SHA="7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
 class TaskCreateCallsiteTests(unittest.TestCase):

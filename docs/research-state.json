@@ -1156,10 +1156,9 @@
     "research/2026-12-04-headtracking-command-candidate.md"
   ],
   "next_actions": [
-    "resolve class3 runtime node and callback table population from 0x2000585C/0x2000583C",
-    "stage and verify component03/04; trace cross-component transport and DSP",
-    "resolve real phone/session enabling and actual AT semantics",
-    "capture actual HVS pose body and test live client"
+    "Confirm class3 initializer relocation / runtime list and commu backend at RAM 0x200078A8",
+    "Obtain real Pro3 feature off/on/off capture; identify external endpoint and enable/disable session",
+    "Validate pose field order/units and live repeatable client; no undocumented write based on static candidates"
   ],
   "simulation": {
     "predictor_reference": "tools/predictor_reference.py",
@@ -1178,19 +1177,26 @@
     "internal_aa_fixture_reader": "tools/inspect_internal_at_frame.py",
     "hvs_body_fixture_decoder": "tools/decode_hvs_pose_body.py",
     "integrated_predictor_hvs_model": "tools/simulate_hvs_stream.py",
-    "integrated_scope": "quaternion history -> least-squares reference -> internal HVS body -> decoded candidate floats"
+    "integrated_scope": "quaternion history -> least-squares reference -> internal HVS body -> decoded candidate floats",
+    "candidate_receiver": "tools/receive_hvs_candidate.py",
+    "internal_record_decoder": "tools/decode_hvs_internal_envelope.py"
   },
   "component_03": {
     "message_callback_table": {
-      "payload_offset": "0x92CE8",
+      "payload_offset": "0x92BC8",
+      "record_offset": "0x92D18",
+      "table_count": 86,
       "message_id": "0x2032",
       "callbacks": [
         "0x000CFEDD",
         "0x000CF489"
       ],
-      "second_callback_source_address": "0x100E3950",
-      "second_callback_payload_offset": "0x53950",
-      "semantics": "sensor-ingestion/processing callback strongly suggested; exact message label unknown"
+      "component03_callback_offsets": [
+        "0x91B1C",
+        "0x910C8"
+      ],
+      "semantics": "INFERRED_STRONG HCI LE Set PHY; earlier 03-to-05 sensor link withdrawn due address collision",
+      "evidence": "analysis/component03/callback-map.json"
     }
   },
   "ci_timeout_strategy": {
@@ -1215,16 +1221,16 @@
     "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
     "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
     "binary_upload_authorized_by_repository_owner": true,
-    "current_source_layer_manifest": "docs/artifacts/component05-transport-boundary-2026-12-09.json",
-    "source_archive_status": "pending_binary_upload",
-    "component_payloads_status": "component05 raw and xz uploaded and hash-verified; other component upload not established",
-    "next_stage": "HT-CLASS3-BINDING-09",
-    "next_stage_gate": "reuse pinned component05 layer; stage 03/04 before their analysis",
-    "current_stage": "HT-PHYSICAL-TRANSPORT-08",
-    "current_stage_status": "lower dynamic dispatch identified; class3 runtime binding and external protocol pending",
-    "current_stage_report": "research/2026-12-09-hvs-runtime-transport-boundary.md",
+    "current_source_layer_manifest": "docs/artifacts/component03-04-source-layer-2026-12-09.json",
+    "source_archive_status": "private source available; publication blocked",
+    "component_payloads_status": "05 raw and xz pinned on GitHub; 03 and 04 hash-verified locally, raw publication blocked; derived metadata committed",
+    "next_stage": "HT-PHYSICAL-VALIDATION-10",
+    "next_stage_gate": "runtime capture, no physical device available in current environment",
+    "current_stage": "HT-COMMU-FRAMING-09",
+    "current_stage_status": "six-node initializer mapping and class3 candidate sender, nested commu framing and exact CRC established statically; physical endpoint/runtime unverified",
+    "current_stage_report": "research/2026-12-09-class3-commu-and-component03-correction.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
-    "next_stage_scope": "class3 node population and actual physical endpoint; 03/04 staging and hardware capture",
+    "next_stage_scope": "capture-derived external endpoint and control, orientation validation",
     "do_not_repeat": [
       "source ZIP verification",
       "updatepkg extraction",
@@ -1232,5 +1238,15 @@
       "SBC decoding",
       "AT command table and control-handler decoding"
     ]
+  },
+  "hvs_class3_binding": {
+    "evidence": "analysis/component05/hvs-class-binding.json",
+    "initializer_mapping": "INFERRED_STRONG",
+    "node_ram": "0x002A4F98",
+    "callback_thumb": "0x101C29A1",
+    "frame_builder": "0x101C274C",
+    "crc": "CRC16/XMODEM, all 256 entries compared",
+    "physical_endpoint": "UNKNOWN",
+    "host_receiver": "tools/receive_hvs_candidate.py"
   }
 }

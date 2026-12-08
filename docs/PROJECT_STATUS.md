@@ -2,6 +2,15 @@
 
 Last updated: 2026-12-09
 
+## 2026-12-09 latest authoritative transport and cross-image checkpoint
+
+- Component03/04 recovered and SHA-256 matched private package records. Public raw publication blocked; derived metadata and scripts preserved.
+- Component03 86-record HCI dispatch; 0x2032 is strongly inferred LE Set PHY, not component05 sensor ingestion. Earlier cross-image attribution is withdrawn.
+- Six component05 class nodes fit one initialized-data mapping; class3 candidate RAM 0x002A4F98 sends via 0x101C29A0. Layout strongly inferred, runtime membership unknown.
+- Component05 HVS body has a 12-byte internal header, and matching ID sender constructs a 0x5A nested commu frame with verified CRC16/XMODEM table. Physical endpoint unproven.
+- Receive-only PC harness accepts raw application capture or independently discovered paired RFCOMM channel; no write commands. Full goal **not hardware-validated**.
+- [Current evidence, validation and handoff](../research/2026-12-09-class3-commu-and-component03-correction.md).
+
 ## 2026-12-09 authoritative checkpoint (supersedes conflicting historical entries below)
 
 - Four priority task entries resolved (15/37/44/47); 35 indexed task creation callsites, including 23 via veneer.

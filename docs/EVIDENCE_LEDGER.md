@@ -306,3 +306,11 @@ All rows pinned to SHA-256 7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d50
 - AT-ING-003 CONFIRMED_STATIC: commu type-zero registration, six-byte header split via callback 0x10094B2C; AB/AC producer tails identified. Physical endpoint UNKNOWN.
 - AT-ING-004 INFERRED: AT^HT=0/1 CR syntax candidate; actual gates, semantics, hardware outcome UNKNOWN.
 See research/2026-12-09-component05-at-ingress-registry.md, analysis/component05/at-ingress-registry.json for byte anchors and limitations.
+
+## HVS output checkpoint
+
+- HVS-001 CONFIRMED_STATIC: conditional task37 queue send to task38 at 0x1018AF70, record base 0x002B427C; task38 ux_task_hvs receives subtype 0 and record pointer.
+- HVS-002 CONFIRMED_STATIC: 0x10163E64 uses 0x10160FA4 with group 0x2B / command 0x59, record fields (1,4,+0), (2,16,+4); 0x10141556 serializes type/length/raw bytes. Lower path via 0x10163CC4 -> 0x1014D12C.
+- HVS-003 INFERRED: four float orientation components carried in second field; order/meaning, live runtime publication and on-air routing UNKNOWN.
+- HVS-004 CONFLICT/OPEN: default +0x24 gate requires argument 1, observed event2 argument 0. Do not claim live publication.
+Evidence and SHA pinned in analysis/component05/hvs-pose-output.json, research/2026-12-09-hvs-pose-output-serialization.md.

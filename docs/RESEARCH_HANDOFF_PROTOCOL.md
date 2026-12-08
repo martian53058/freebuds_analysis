@@ -74,3 +74,6 @@ Resume at docs/artifacts/component05-rotation-task-path-2026-12-09.json and rese
 
 ## AT ingress checkpoint (2026-12-09)
 Resume docs/artifacts/component05-at-ingress-2026-12-09.json, research/2026-12-09-component05-at-ingress-registry.md. Do not repeat registry lookup or task9 entry search. Prior CI passed. Physical route and task37 publication remain unresolved.
+
+## HVS output checkpoint
+Resume docs/artifacts/component05-hvs-output-2026-12-09.json and research/2026-12-09-hvs-pose-output-serialization.md. Internal conditional publication and body shape discovered; hardware acceptance still open.

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "stage": "HT-ROTATION-OUTPUT-06",
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "2969c7241e539b8feed3e741e539b8742d0e51ff"
+  },
+  "outputs": [
+    "research/2026-12-09-hvs-pose-output-serialization.md",
+    "analysis/component05/hvs-pose-output.json",
+    "tools/decode_hvs_pose_body.py",
+    "tests/test_hvs_pose_body.py"
+  ],
+  "previous_ci": {
+    "run": 48118276481,
+    "sha": "2969c7241e539b8feed3e741e539b8742d0e51ff",
+    "conclusion": "success"
+  },
+  "status": "conditional internal output path and short body resolved; runtime and on-air framing unknown"
+}

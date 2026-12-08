@@ -1,3 +1,9 @@
+## 2026-12-09 — conditional HVS pose output and short internal body
+
+- Identified task38 consumer and internal group 0x2B/command 0x59 serialization with 4-byte and 16-byte fields. Recorded conditional-only nature and default gate discrepancy.
+- Added offline 26-byte message fixture decoder/encoder with raw firmware anchor and negative tests.
+- Prior AT ingress CI passed (48118276481). Physical transport and actual runtime publication remain unverified.
+
 ## 2026-12-09 — internal AT ingress and registry dispatch
 
 - Recovered registry lookup, handler dispatch, task9 queue consumer and AA/AB/AC producers from raw image.

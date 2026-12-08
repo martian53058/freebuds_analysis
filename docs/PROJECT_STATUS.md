@@ -17,6 +17,12 @@ Last updated: 2026-12-09
 - Previous checkpoint CI run 48117457735 succeeded. New offline fixture reader does not send any command.
 - [Latest AT-ingress evidence](../research/2026-12-09-component05-at-ingress-registry.md). Static ingress is not verification of external operation.
 
+## Conditional HVS output checkpoint (2026-12-09)
+
+- Task37 conditional record pointer is sent to task38 ux_task_hvs. Source 0x10163E64 assembles internal group 0x2B command 0x59, field 1 length 4 and field 2 length 16 from the record.
+- Offline canonical internal body decoder/encoder implemented; no on-air framing, hardware or live publication proof. Default gate discrepancy remains explicitly open.
+- Earlier AT ingress CI run 48118276481 passed. [Latest HVS checkpoint](../research/2026-12-09-hvs-pose-output-serialization.md).
+
 ## Executive summary (historical context)
 
 The exact FreeBuds Pro 3 BTFT0018 firmware archive has been recovered and re-hashed. All eight standard component records (01, 03, 04, 05, 06, 07, 09, 0A) are extracted locally and each payload SHA-256 matches its package-table digest.

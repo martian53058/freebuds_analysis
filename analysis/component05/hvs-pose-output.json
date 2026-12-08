@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "firmware/components/component_05.bin",
+    "size": 1307384,
+    "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+    "source_base": "0x10090000",
+    "repo_commit": "2969c7241e539b8feed3e741e539b8742d0e51ff"
+  },
+  "anchors": [
+    {
+      "address": "0x1018ac94",
+      "hex": "98470028bbd033681c219b6a08aa13a898472b684e4801332b60102313aa1946ddf8209043f0f6fc044600286fd00346"
+    },
+    {
+      "address": "0x100dea9c",
+      "hex": "431e584258417047"
+    },
+    {
+      "address": "0x1018ada2",
+      "hex": "0c231548194617aa43f07dfc034640b32246"
+    },
+    {
+      "address": "0x1018aeb6",
+      "hex": "844c48bfc8ed007a012a2360c4f8149047d1"
+    },
+    {
+      "address": "0x1018af58",
+      "hex": "082300261946002209a843f031fb262009a98df82a60099443f0fafb00283ff4"
+    },
+    {
+      "address": "0x1018b0c8",
+      "hex": "7c422b0000007a44"
+    },
+    {
+      "address": "0x1018b05e",
+      "hex": "9df87030f3b92d4a13702c4b9df871201b78012b1cd1012a0cbf14211e2120480170009227490022274843f0f6fa154b1b681b6b002b3ff4bdad02221ca900209847b7e5012b"
+    },
+    {
+      "address": "0x10163924",
+      "hex": "26200c496bf0d6f9"
+    },
+    {
+      "address": "0x10164060",
+      "hex": "80b5504b8ab01b6809934ff000036af08bfa4d4d4d4e4ff0ff32262003a96af0dbfa04460028"
+    },
+    {
+      "address": "0x101640b0",
+      "hex": "01206169fff79cff6369012b18d1eaf7"
+    },
+    {
+      "address": "0x1016410a",
+      "hex": "05aa1946201d6af0cafa20b1012225492a48"
+    },
+    {
+      "address": "0x10164186",
+      "hex": "022baed12046fff76afe002887d1"
+    },
+    {
+      "address": "0x10163e94",
+      "hex": "04231022adf80e300024022301260490adf8162004300df10a020690009259212b2003aaadf80a408df80c608df81430fdf76ef8054628b96af0"
+    },
+    {
+      "address": "0x10160f4c",
+      "hex": "2de9f0410e460446a0b199b1426841880078e0f780f9054660b1012e18d04ff00108e2686189207ae0f775f920b92846e0f794fa00250be0014608f101082846e0f79bfa5ffa88f39e4204f10804e8d82846bde8f081"
+    },
+    {
+      "address": "0x10160fa4",
+      "hex": "2de9f34107460e4610461946ddf82080fff7caff054648b901221e491e486df059fb2c46204602b0bde8f081e0f7adfa84b2a8f800401cb92846e0f763faf1e70234a0b2a8f800006df058fa044640b92846e0f757fa01220e4910486df03afbe0e72b2f0bd1592e09d0b8f80030012201930b493b460b4800966df02bfbb8f80020284627706670023aa11ce0f791fad2e7"
+    },
+    {
+      "address": "0x10141556",
+      "hex": "f8b504461646002c41d000293fd0002e3dd062881046fff75afe571c0744be4235d36068237810b90ab143f080030b70658801222846fff74afe01eb000ef44682420ed96268431ccd186388cab91a462946e068fff7d4ff6188f61ba4682944d1e7ebb2012a0dbf03f07f0363f07f038cf800308ef80030ed0901320cf1ff3cdee7314628468df064f80028e4d0f8bd"
+    },
+    {
+      "address": "0x10141262",
+      "hex": "2de9f843064614200d4690468df017f9044648b11423002219468df0a4f930b120468df068fb00242046bde8f8831ffa85f92670a4f80290002df5d0b8f1000ff2d028468df0fbf860600028e8d02b46424629468df0f7f918b160688df04bfbdee7a4f80290dfe7"
+    },
+    {
+      "address": "0x10163df0",
+      "hex": "e37948f20732092b0096234618bf4ff403420321e9f792f9064658b1eaf7"
+    }
+  ],
+  "conditional_producer": {
+    "task": 37,
+    "gate": "0x1018ac94",
+    "default_callback": "0x100dea9c",
+    "output_record_ram": "0x002b427c",
+    "four_float_offset": 4,
+    "four_float_size": 16,
+    "additional_three_float_ram": "0x002b4294",
+    "status_word_offset": 20,
+    "queue_call": "0x1018af70",
+    "queue_veneer": "0x101ce768",
+    "destination_task": 38,
+    "record_subtype": 0
+  },
+  "consumer": {
+    "task": 38,
+    "name": "ux_task_hvs",
+    "create_call": "0x10163928",
+    "entry": "0x10164060",
+    "wait": "0x1016407e",
+    "queue_subtype_stack_offset": "0x12",
+    "record_pointer_stack_offset": "0x0c",
+    "conditional_send": "0x1016418c",
+    "send_helper": "0x10163e64"
+  },
+  "serializer": {
+    "constructor": "0x10160fa4",
+    "constructor_call": "0x10163ec4",
+    "descriptor_builder": "0x10160f4c",
+    "tlv_serializer": "0x10141556",
+    "group": 43,
+    "command": 89,
+    "fields": [
+      {
+        "type": 1,
+        "length": 4,
+        "record_offset": 0
+      },
+      {
+        "type": 2,
+        "length": 16,
+        "record_offset": 4
+      }
+    ],
+    "internal_body_length": 26,
+    "send_helper": "0x10163cc4",
+    "lower_message_helper": "0x1014d12c",
+    "lower_message_call": "0x10163e04"
+  },
+  "limitations": [
+    "Default +0x24 callback returns 1 iff argument is 1, while observed event-2 caller passes 0; actual runtime publication not demonstrated.",
+    "Task38 sends only under additional state conditions; one branch replaces orientation with identity-like values.",
+    "Group 0x2b command 0x59 is confirmed in internal serialized body, not an on-air transport frame; no capture.",
+    "Fourth component order and meaning of field1 not established."
+  ]
+}

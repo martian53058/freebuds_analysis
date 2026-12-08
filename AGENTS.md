@@ -86,3 +86,6 @@ Read research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md and docs/arti
 
 ## Internal AT ingress (2026-12-09)
 Read research/2026-12-09-component05-at-ingress-registry.md. Task9 receives AA/AB/AC and calls registry parser 0x1009F274. Actual handler BLX 0x1009F50E. commu type-zero callback 0x10094B2C strips six internal header bytes. Do not infer BLE/SPP/UART framing. Group layout [table,count,name].
+
+## HVS output checkpoint (2026-12-09)
+Read research/2026-12-09-hvs-pose-output-serialization.md before restarting output search. Conditional task37 -> task38 ux_task_hvs -> internal group 0x2B command 0x59, fields 4/16 bytes, lower helper 0x1014D12C. Default gate and on-air framing unresolved. Do not label internal body as verified Bluetooth protocol.

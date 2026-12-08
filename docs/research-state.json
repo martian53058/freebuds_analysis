@@ -999,7 +999,7 @@
       "send_source": "0x10096548",
       "callback_table_pointer_offset": "0x1c",
       "callback_table_function_offset": "0x14",
-      "callback_blx": "0x1009659a",
+      "callback_blx": "0x1009659c",
       "registration_sources": [
         "0x10096d30",
         "0x10096dc4"

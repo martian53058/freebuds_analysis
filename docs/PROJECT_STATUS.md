@@ -31,7 +31,7 @@ Last updated: 2026-12-09
 
 ## Lower transport boundary (latest)
 
-- HVS lower class3 lookup traverses dynamic lists 0x2000585C/0x2000583C; final indirect callback at 0x1009659A. Actual class3 node and physical connection unproven.
+- HVS lower class3 lookup traverses dynamic lists 0x2000585C/0x2000583C; final indirect callback at 0x1009659C. Actual class3 node and physical connection unproven.
 - Integrated PC predictor-to-HVS model CI 48119376926 passed. [Current handoff](../research/2026-12-09-hvs-runtime-transport-boundary.md). Remaining work requires class3 binding, 03/04 sources and hardware capture.
 
 ## Executive summary (historical context)

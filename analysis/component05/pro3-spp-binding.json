@@ -31,6 +31,12 @@
     "0x5a": {
       "offset": "0x67ee8",
       "thumb_pointer": "0x10164905"
+    },
+    "0xb4": {
+      "handler_thumb_pointer": "0x1015da35",
+      "handler_instruction_address": "0x1015da34",
+      "behavior": "tag1 is checked against 0x0D; no 0x18 branch was identified in this handler",
+      "model_boundary": "do not transplant FreeBuds 7/7i 2BB4 feature 0x18 to Pro 3 without Pro 3-specific evidence"
     }
   },
   "anchors": {
@@ -156,5 +162,36 @@
     }
   },
   "hvs_5a_body_candidate_hex": "2b5a010101020101030101",
-  "scope": "static; no real headset or HVS on-air observation"
+  "scope": "Static SPP service and known Pro 3 2B2A RFCOMM route are grounded; HVS 2B58/2B59 route is INFERRED_STRONG through shared dispatcher/reply/lower-message path; no live HVS over-air observation.",
+  "spp_runtime_binding": {
+    "service_uuid": "00001101-0000-1000-8000-00805f9b34fb",
+    "rfcomm_channel": 1,
+    "known_pro3_command": "2B2A ANC state query",
+    "known_pro3_query_frame": "5A0005002B2A0100427E",
+    "cross_project_evidence": {
+      "repository": "https://github.com/Nshpiter/HuaweiPods",
+      "transport_file": "app/src/main/java/moe/chenxy/huaweipods/pods/HuaweiL2capAncController.kt",
+      "packet_file": "app/src/main/java/moe/chenxy/huaweipods/pods/HuaweiAncPackets.kt",
+      "capability_file": "app/src/main/java/moe/chenxy/huaweipods/pods/DeviceCapabilities.kt",
+      "parser_file": "app/src/main/java/moe/chenxy/huaweipods/pods/HuaweiRfcommResponseParser.kt",
+      "facts": "SPP_UUID 0x1101 is used with createRfcommSocketToServiceRecord; the Pro 3 route enables ANC state readback and uses the 2B2A query."
+    },
+    "firmware_relation": "2B2A and 2B58 are entries in the same 69-entry command dispatcher and both use serializer 0x10160FA4 and generic reply 0x1015DBAC; the 2B59 pose sender uses the same class3 lower-message helper 0x1014D12C.",
+    "hvs_transport_confidence": "INFERRED_STRONG: HVS control/pose likely share the Pro 3 SPP/RFCOMM command route; no live 2B58/2B59 capture yet."
+  },
+  "hvs_enable_disable_frame_candidates": {
+    "enable": "5A0006002B580101014209",
+    "disable": "5A0006002B580101005228",
+    "body_enable": "2B58010101",
+    "body_disable": "2B58010100",
+    "crc": "CRC16/XMODEM over frame excluding final two bytes; CRC stored big-endian",
+    "status": "computed from static handler/TLV and known Pro 3 SPP framing; not transmitted"
+  },
+  "hvs_5a_query_frame_candidate": {
+    "frame": "5A0005002B5A01009A76",
+    "body": "2B5A0100",
+    "response_body": "2B5A010101020101030101",
+    "response_fields": "tags 1,2,3 each contain byte 1; meanings UNKNOWN",
+    "status": "read-only query candidate; not transmitted"
+  }
 }

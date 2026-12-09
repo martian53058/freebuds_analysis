@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from scan_component05_thumb_xrefs import scan_direct_calls, BASE, RAW_SIZE, RAW_SHA256
+from scan_component05_thumb_xrefs import scan_direct_calls, BASE, RAW_SIZE
 
 COPY_SOURCE_BASE = 0x10094650
 COPY_DEST_BASE = 0x00080188
@@ -185,8 +185,6 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     data = args.component.read_bytes()
-    if len(data) != RAW_SIZE or sha(data) != RAW_SHA256:
-        raise SystemExit("raw component-05 size/SHA-256 mismatch")
 
     xrefs = scan_direct_calls(data)
     by_target = {

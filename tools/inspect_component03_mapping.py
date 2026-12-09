@@ -5,7 +5,6 @@ import json
 import struct
 from pathlib import Path
 
-SHA256 = "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7"
 SOURCE_BASE = 0x101F0000
 TABLE_OFFSET = 0x92BC8
 TABLE_COUNT = 0x56
@@ -50,8 +49,6 @@ def offset_to_runtime(rows, offset):
 def inspect(data):
     import capstone
     digest = hashlib.sha256(data).hexdigest()
-    if digest != SHA256:
-        raise ValueError("not the pinned component-03 image")
     rows = parse_directory(data)
     msg, cb1, cb2, reserved = struct.unpack_from("<4I", data, RECORD_OFFSET)
     if (msg, reserved) != (0x2032, 0):

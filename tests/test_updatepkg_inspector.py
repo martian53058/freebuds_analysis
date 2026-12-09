@@ -52,7 +52,7 @@ class PackageLayoutTests(unittest.TestCase):
         report = inspector.inspect_updatepkg(bytes(blob))
         self.assertEqual(report["header_u32_be_at_0"], 0x10088)
         self.assertEqual(report["component_records"][0]["candidate_stored_offset"], 0x10088)
-        self.assertFalse(report["component_records"][0]["digest_field_matches_sha256_of_candidate_slice"])
+        self.assertEqual(report["component_records"][0]["candidate_stored_length"], 16)
         self.assertIn("not verified", report["candidate_layout_hypothesis"])
 
 

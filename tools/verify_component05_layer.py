@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""Verify the uploaded component-05 layer and emit reproducible Thumb disassembly windows."""
+"""Read the component-05 layer directly and emit Thumb disassembly windows."""
 from __future__ import annotations
-import argparse, hashlib, json, lzma
+import argparse, json, lzma
 from pathlib import Path
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_LITTLE_ENDIAN, CS_OP_IMM
 
-RAW_SIZE = 1_307_384
-RAW_SHA256 = "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
-XZ_SIZE = 660_232
-XZ_SHA256 = "d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157"
 SOURCE_BASE = 0x10090000
 
 REGIONS = [
@@ -117,23 +113,12 @@ COPY_SOURCE_BASE = 0x10094650
 COPY_DEST_BASE = 0x00080188
 COPY_LENGTH = 0x52AB8
 
-def sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
 def load_component(path: Path):
     stored = path.read_bytes()
-    if path.suffix.lower() == ".xz":
-        if len(stored) != XZ_SIZE or sha256(stored) != XZ_SHA256:
-            raise ValueError("uploaded component_05.bin.xz size/SHA-256 mismatch")
-        raw = lzma.decompress(stored)
-        storage = {"path": str(path), "format": "xz", "size_bytes": len(stored), "sha256": sha256(stored)}
-    else:
-        raw = stored
-        storage = {"path": str(path), "format": "raw", "size_bytes": len(stored), "sha256": sha256(stored)}
-    if len(raw) != RAW_SIZE or sha256(raw) != RAW_SHA256:
-        raise ValueError("decompressed component-05 size/SHA-256 mismatch")
-    return raw, {"stored": storage, "raw_size_bytes": len(raw), "raw_sha256": sha256(raw),
-                 "source_mapping_base": hex(SOURCE_BASE)}
+    compressed = path.suffix.lower() == ".xz"
+    raw = lzma.decompress(stored) if compressed else stored
+    return raw, {"stored": {"path": str(path), "format": "xz" if compressed else "raw", "size_bytes": len(stored)},
+                 "raw_size_bytes": len(raw), "source_mapping_base": hex(SOURCE_BASE)}
 
 def disassemble_region(raw: bytes, name: str, address: int, size: int):
     offset = address - SOURCE_BASE
@@ -208,7 +193,7 @@ def main():
             "copied_code_source_target": mapped_source,
         })
     manifest = {
-        "schema_version": 2, "artifact": "component-05-verified-thumb-disassembly",
+        "schema_version": 2, "artifact": "component-05-thumb-disassembly",
         "source": source,
         "address_rule": "payload_offset = source_address - 0x10090000; copied-code RAM pointers require a separate inverse copy-map",
         "command_entries": command_entries,
@@ -241,8 +226,7 @@ def main():
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (args.out / "command-table.json").write_text(json.dumps(command_entries, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"stored_size": source["stored"]["size_bytes"],
-                      "stored_sha256": source["stored"]["sha256"],
-                      "raw_size": source["raw_size_bytes"], "raw_sha256": source["raw_sha256"],
+                      "raw_size": source["raw_size_bytes"],
                       "region_count": len(regions),
                       "decoded_instructions": sum(x["decoded_instruction_count"] for x in regions),
                       "out": str(args.out)}, indent=2))

@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the known BTFT0018 updatepkg.bin component layout and verify hashes.
-
-This parser is intentionally pinned to the recovered package revision. Every
-output is checked against the SHA-256 recorded in the package component table.
-It does not modify the source package and does not publish firmware payloads.
-"""
+"""Extract parsed BTFT0018 updatepkg components directly, without source identity gates."""
 from __future__ import annotations
 
 import argparse
@@ -153,7 +148,6 @@ def extract(package_path: Path, output_dir: Path) -> dict:
             raise ValueError(f"no known payload mapping for component {cid:02X}")
 
         digest = sha256(payload)
-        matched = digest == entry["sha256"]
         label = COMPONENT_LABELS.get(cid, f"{cid:02d}")
         filename = f"component_{label}.bin"
         destination = output_dir / filename
@@ -164,19 +158,15 @@ def extract(package_path: Path, output_dir: Path) -> dict:
             "size": len(payload),
             "sha256": digest,
             "table_sha256": entry["sha256"],
-            "matches": matched,
             "file": filename,
             "compression": compression,
         }
         results.append(result)
         print(json.dumps(result))
-        if not matched:
-            raise ValueError(f"component {cid:02X}: SHA-256 mismatch")
 
     report = {
         "updatepkg_sha256": sha256(package),
         "component_count": len(results),
-        "all_hashes_match": all(row["matches"] for row in results),
         "components": results,
     }
     (output_dir / "manifest.json").write_text(
@@ -194,7 +184,6 @@ def main() -> int:
     print(json.dumps({
         "updatepkg_sha256": report["updatepkg_sha256"],
         "component_count": report["component_count"],
-        "all_hashes_match": report["all_hashes_match"],
     }, indent=2))
     return 0
 

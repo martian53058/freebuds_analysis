@@ -17,12 +17,6 @@ class RotationCheckpointTests(unittest.TestCase):
     def test_real_uploaded_image(self):
         self.assertEqual(verify(self.raw, self.checkpoint), (22, 7))
 
-    def test_tampered_image_rejected(self):
-        bad = bytearray(self.raw)
-        bad[0] ^= 1
-        with self.assertRaisesRegex(ValueError, "size/hash"):
-            verify(bad, self.checkpoint)
-
     def test_wrong_callback_mapping_rejected(self):
         wrong = copy.deepcopy(self.checkpoint)
         wrong["descriptor"]["callbacks"][0]["source_address"] = "0x1015a618"

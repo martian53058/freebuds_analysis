@@ -1,6 +1,5 @@
-"""Verify the recorded component-05 rotation checkpoint against exact firmware bytes."""
+"""Test the recorded rotation call/descriptor mapping against the current component."""
 import argparse
-import hashlib
 import json
 import struct
 from pathlib import Path
@@ -10,8 +9,6 @@ MANIFEST = ROOT / "analysis/component05/rotation-task-path.json"
 
 def verify(raw, checkpoint):
     src = checkpoint["input"]
-    if len(raw) != src["size"] or hashlib.sha256(raw).hexdigest() != src["sha256"]:
-        raise ValueError("component 05 size/hash mismatch")
     base = int(src["source_base"], 16)
     def read(address, count):
         start = int(address, 16) - base

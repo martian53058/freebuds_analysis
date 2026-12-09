@@ -9,7 +9,6 @@ from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_LITTLE_ENDIAN, CS_O
 
 BASE = 0x10090000
 RAW_SIZE = 1_307_384
-RAW_SHA256 = "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
 
 TARGETS = {
     "task_create_wrapper": 0x100A0248,
@@ -198,8 +197,6 @@ def main():
     args = ap.parse_args()
     data = args.component.read_bytes()
     digest = sha(data)
-    if len(data) != RAW_SIZE or digest != RAW_SHA256:
-        raise SystemExit("raw component-05 size/SHA-256 mismatch")
     direct = scan_direct_calls(data)
     pointers = scan_pointer_refs(data)
     result = {

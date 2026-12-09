@@ -1,6 +1,6 @@
 # Local firmware analysis tools
 
-All tools operate on hash-verified firmware layers. The repository owner has explicitly authorized storing the original firmware, extracted component payloads, filesystem images, and audio resources in this public repository. Preserve provenance and original SHA-256 values; never silently substitute transformed bytes.
+All tools consume the current GitHub firmware layers directly; no source hash or inventory checks. The repository owner has explicitly authorized storing the original firmware, extracted component payloads, filesystem images, and audio resources in this public repository. Preserve originals and provenance; never silently substitute transformed bytes.
 
 ## Verify and disassemble the uploaded component-05 layer
 
@@ -11,7 +11,7 @@ python tools/verify_component05_layer.py firmware/components/component_05.bin.xz
   --out artifacts/component05-ht-layer
 ~~~
 
-The command verifies compressed and decompressed SHA-256 values, writes a local raw component for downstream scripts, and exports selected ARM Thumb instruction windows, veneer literal targets, copied-code inverse mappings, direct-call edges, and a machine-readable manifest. Linear disassembly windows do not prove function boundaries or hardware behavior. GitHub Actions runs this command against the repository copy and publishes the output as a workflow artifact.
+The command reads the supplied component directly (raw or XZ), optionally exports the decoded payload, and exports selected ARM Thumb instruction windows, veneer literal targets, copied-code inverse mappings, direct-call edges, and a machine-readable manifest. Linear disassembly windows do not prove function boundaries or hardware behavior. GitHub Actions uses the already-uploaded raw layer for functional tests.
 
 ## Inspect the AT^AUDIO module registry
 
@@ -52,7 +52,7 @@ The physical MTS UART route and electrical levels are not established. Do not co
 python tools/run_tests_with_timeout.py --per-module-timeout 60 --overall-timeout 720
 ~~~
 
-GitHub Actions sets \`FBPRO3_COMPONENT05\` to the hash-verified decompressed component. Component-05 integration tests therefore run against the uploaded firmware layer instead of skipping due to a missing local file. Tests for other components remain skipped until those layers are uploaded.
+GitHub Actions sets component paths directly to the raw repository files; no custody check.
 
 
 ## Latest component-05 control-chain outputs
@@ -84,7 +84,7 @@ This resolves r0 task indices and r1 entrypoint literals for direct calls to 0x1
 python tools/analyze_task_create_callsites.py .ci/component_05.bin --out artifacts/component05-ht-layer/task-create-callers.json
 ~~~
 
-This validator does not infer caller arguments from a blind linear Thumb sweep. It checks the 12 previously recovered function-boundary/data-flow mappings against actual BL callsites, 48-entry task metadata/stack tables, inverse startup copy map and target Thumb prologues. It explicitly retains task indices 15, 37, 44 and 47 as unresolved. CI also commits the raw, hash-verified component05.bin alongside its compressed source layer.
+This validator does not infer caller arguments from a blind linear Thumb sweep. It checks the 12 previously recovered function-boundary/data-flow mappings against actual BL callsites, 48-entry task metadata/stack tables, inverse startup copy map and target Thumb prologues. It explicitly retains task indices 15, 37, 44 and 47 as unresolved. The raw component is already uploaded; CI does not regenerate it.
 
 
 ## Component-05 MTS, task, sensor and response windows
@@ -100,7 +100,7 @@ The CI artifact also contains task-registry.json, a full 48-slot dump of task na
 The MTS initialization veneers are resolved through the component-05 copy map. Current source targets include 0x100A7F00, 0x1009FEE8, and 0x1009FEE4; their callers are tracked separately from the top-level task-create wrapper.
 
 
-The latest verified CI also commits reusable derived outputs under analysis/component05/: full task registry, validated direct task-create caller map, direct-call and literal-load xrefs, command table and disassembly manifest. These files are the preferred resume point for follow-on analysis.
+Previously generated reusable derived outputs are saved under analysis/component05/: full task registry, validated direct task-create caller map, direct-call and literal-load xrefs, command table and disassembly manifest. These files are the preferred resume point for follow-on analysis.
 
 
 ## MTS and SPP cross-component paths

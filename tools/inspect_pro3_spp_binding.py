@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Verify Pro3 SDP and the shared ANC/HVS firmware routing using pinned inputs."""
+"""Inspect Pro3 SDP and shared ANC/HVS routing directly from the supplied inputs."""
 import argparse
-import hashlib
 import json
 import struct
 from pathlib import Path
 import capstone
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB
 
-HASH03 = "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7"
-HASH05 = "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
 BASE = 0x10090000
 WINDOWS = {
     "dispatch": (0x10160C88, 0x80),
@@ -53,9 +50,6 @@ ANCHORS = {
     0x10163E04: ("bl", "#0x1014d12c"),
 }
 
-def digest(b):
-    return hashlib.sha256(b).hexdigest()
-
 def parse_spp_record(b):
     """Read the explicitly stored big-endian attribute ID/size records."""
     p = 0x31441
@@ -86,8 +80,6 @@ def parse_spp_record(b):
     }
 
 def inspect(c03, c05, asm_dir=None):
-    if digest(c03) != HASH03 or digest(c05) != HASH05:
-        raise ValueError("source hash mismatch")
     sdp = parse_spp_record(c03)
     md = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
     table = {}
@@ -113,7 +105,7 @@ def inspect(c03, c05, asm_dir=None):
             (asm_dir / (name + ".asm")).write_text(
                 "".join(f"{i.address:08x} {i.bytes.hex():8} {i.mnemonic:8} {i.op_str}\n" for i in insns),
                 encoding="utf-8")
-    return {"source": {"component03_sha256": HASH03, "component05_sha256": HASH05},
+    return {"source": {"component03": "firmware/components/component_03.bin", "component05": "firmware/components/component_05.bin"},
             "capstone": capstone.__version__, "sdp": sdp, "command_table": table,
             "anchors": checks, "hvs_5a_body_candidate_hex": "2b5a010101020101030101",
             "scope": "static; no real headset or HVS on-air observation"}

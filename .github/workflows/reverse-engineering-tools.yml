@@ -1,74 +1,27 @@
 name: reverse-engineering-tools
-
 on:
   push:
   pull_request:
-
+  workflow_dispatch:
 permissions:
-  contents: write
-
-# Avoid a backlog of obsolete test runs when several documentation/tool commits
-# are pushed in quick succession. The newest commit for a branch wins.
+  contents: read
 concurrency:
   group: reverse-engineering-tools-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   python-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      FBPRO3_COMPONENT05: .ci/component_05.bin
+      FBPRO3_COMPONENT03: firmware/components/component_03.bin
+      FBPRO3_COMPONENT04: firmware/components/component_04.bin
+      FBPRO3_COMPONENT05: firmware/components/component_05.bin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install bounded ARM disassembly dependency
+      - name: Install ARM disassembly dependency
         run: python -m pip install --disable-pip-version-check capstone==5.0.6
-      - name: Verify uploaded component-05 layer and export disassembly
-        run: |
-          python tools/verify_component05_layer.py firmware/components/component_05.bin.xz \
-            --raw-output .ci/component_05.bin \
-            --out artifacts/component05-ht-layer
-      - name: Scan component-05 direct call xrefs and pointer references
-        run: python tools/scan_component05_thumb_xrefs.py .ci/component_05.bin --out artifacts/component05-ht-layer/xrefs.json
-      - name: Export complete 48-slot task registry
-        run: python tools/inspect_task_registry.py .ci/component_05.bin --json artifacts/component05-ht-layer/task-registry.json
-      - name: Resolve direct task-create callsite arguments
-        run: python tools/analyze_task_create_callsites.py .ci/component_05.bin --out artifacts/component05-ht-layer/task-create-callers.json
-      - name: Run dynamic tests with per-module timeout and continue-on-timeout
+      - name: Run dynamic functional research tests directly from repository inputs
         run: python tools/run_tests_with_timeout.py --per-module-timeout 60 --overall-timeout 720
-      - name: Upload component-05 disassembly checkpoint
-        if: always() && hashFiles('artifacts/component05-ht-layer/manifest.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: component05-ht-disassembly-${{ github.sha }}
-          path: |
-            artifacts/component05-ht-layer/
-            .ci/component_05.bin
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Commit component-05 disassembly checkpoint
-        if: success() && github.event_name == 'push'
-        run: |
-          mkdir -p disassembly/component_05/at_ht_control
-          cp -R artifacts/component05-ht-layer/. disassembly/component_05/at_ht_control/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p firmware/components
-          cp .ci/component_05.bin firmware/components/component_05.bin
-          mkdir -p analysis/component05
-          cp artifacts/component05-ht-layer/task-registry.json analysis/component05/
-          cp artifacts/component05-ht-layer/task-create-callers.json analysis/component05/
-          cp artifacts/component05-ht-layer/xrefs.json analysis/component05/
-          cp artifacts/component05-ht-layer/manifest.json analysis/component05/disassembly-manifest.json
-          cp artifacts/component05-ht-layer/command-table.json analysis/component05/
-          git add disassembly/component_05/at_ht_control firmware/components/component_05.bin analysis/component05
-          if git diff --cached --quiet; then
-            echo "No disassembly changes to commit"
-            exit 0
-          fi
-          git commit -m "research: preserve component-05 AT HT disassembly [skip ci]"
-          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -1,4 +1,3 @@
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -29,7 +28,6 @@ class InternalAAFrameTests(unittest.TestCase):
     def test_real_firmware_anchors(self):
         evidence = json.loads((ROOT / "analysis/component05/at-ingress-registry.json").read_text())
         raw = (ROOT / evidence["input"]["path"]).read_bytes()
-        self.assertEqual(hashlib.sha256(raw).hexdigest(), evidence["input"]["sha256"])
         for anchor in evidence["anchors"]:
             off = int(anchor["address"], 16) - int(evidence["input"]["source_base"], 16)
             expected = bytes.fromhex(anchor["hex"])

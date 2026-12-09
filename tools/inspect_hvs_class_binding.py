@@ -1,11 +1,9 @@
 """Recover candidate static class nodes from component05 initialized-data layout."""
 import argparse
-import hashlib
 import json
 import struct
 from pathlib import Path
 
-SHA="7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
 # Inferred by matching node+0x1c with adjacent function table and six registrants.
 DELTA=0x248ef8
 BASE=0x10090000
@@ -15,7 +13,7 @@ REGISTRANTS={
 }
 
 def inspect(data):
-    if hashlib.sha256(data).hexdigest()!=SHA:raise ValueError("component05 SHA mismatch")
+    if len(data) < max(REGISTRANTS) - DELTA + 0x54: raise ValueError("truncated node data")
     rows=[]
     for addr,registration in REGISTRANTS.items():
         off=addr-DELTA
@@ -28,7 +26,7 @@ def inspect(data):
                          candidate_initializer_offset=hex(off),class_byte=data[off+0x52],
                          flags_byte=data[off+0x53],callback_table_ram=hex(table),
                          callback_table_offset=hex(table_off),send_thumb_pointer=hex(cb)))
-    return dict(source_sha256=SHA,ram_minus_payload_offset=hex(DELTA),registrants=rows,
+    return dict(source_size=len(data),ram_minus_payload_offset=hex(DELTA),registrants=rows,
                 scope="common layout inferred from six coherent nodes; loader relocation and runtime list membership unobserved",
                 class3_transport_source="0x101c29a0",frame_builder_source="0x101c274c",
                 crc_source="0x101411e0",crc_table_payload_offset="0x6703c",

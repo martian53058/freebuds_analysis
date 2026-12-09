@@ -19,9 +19,6 @@ class TestPro3SppBinding(unittest.TestCase):
         buf = bytearray(self.c03)
         buf[0x31464]=0
         with self.assertRaises(ValueError): parse_spp_record(buf)
-    def test_source_mutation(self):
-        buf=bytearray(self.c05); buf[0]^=1
-        with self.assertRaises(ValueError): inspect(self.c03,buf)
     def test_truncated_record(self):
         with self.assertRaises(ValueError): parse_spp_record(self.c03[:0x31464])
 if __name__ == "__main__":

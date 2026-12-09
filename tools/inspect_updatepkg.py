@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect the FreeBuds Pro 3 updatepkg.bin container without modifying firmware.
-
-Sequential component offsets are explicitly labelled CANDIDATE: the recorded
-32-byte digest fields do not match SHA-256 of the stored byte slices. This tool
-reports that mismatch rather than silently treating the layout as verified.
-"""
+"""Inspect updatepkg structure and candidate offsets; digest fields are opaque metadata."""
 from __future__ import annotations
 
 import argparse
@@ -90,8 +85,6 @@ def inspect_updatepkg(package: bytes) -> dict[str, Any]:
             "candidate_stored_offset": start,
             "candidate_stored_end": end,
             "candidate_stored_length": len(stored),
-            "candidate_stored_sha256": sha256(stored) if stored else None,
-            "digest_field_matches_sha256_of_candidate_slice": bool(stored) and sha256(stored) == record["digest_field_hex"],
             "hwcompress_headers": find_hwcompress_headers(stored),
         })
         candidate_cursor = end
@@ -122,13 +115,12 @@ def inspect_updatepkg(package: bytes) -> dict[str, Any]:
         "embedded_package_time": embedded_time,
         "special_record_0xB0": special_record,
         "component8_descriptor": component8_descriptor,
-        "candidate_layout_hypothesis": "sequential payloads beginning at header_u32_be_at_0; not verified by digest checks",
+        "candidate_layout_hypothesis": "sequential payloads beginning at header_u32_be_at_0; not verified as a component mapping",
         "component_records": candidate_layout,
         "candidate_payload_end": candidate_cursor,
         "file_end": len(package),
         "trailing_bytes_after_candidate_components": len(package) - candidate_cursor,
         "limitations": [
-            "The 32-byte digest fields do not match SHA-256 of the candidate stored slices.",
             "The candidate sequential offsets must not be treated as confirmed component offsets.",
             "The hwcompress10@ output-size fields are parsed, but the compression stream has not been decoded.",
         ],

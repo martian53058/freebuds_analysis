@@ -1,0 +1,135 @@
+{
+  "filesystem": "LittleFS v2.0",
+  "block_size": 4096,
+  "block_count": 190,
+  "root_block": 0,
+  "root_revision": 5,
+  "valid_commit_count": 3,
+  "file_count": 17,
+  "files": [
+    {
+      "id": 1,
+      "name": "path_to_aha_off_en.sbc",
+      "head_block": 102,
+      "size": 11592,
+      "sha256": "e02c6cd00496a71de5027c9d705dc7d608d07b60e06e06041d11e4e725f84e92"
+    },
+    {
+      "id": 2,
+      "name": "path_to_anc_switch_on_en.sbc",
+      "head_block": 108,
+      "size": 20454,
+      "sha256": "657acc198d43091ba42f25e1deaa4d4802e91b124e79f0d2bf2e9ae8f9fbc8a0"
+    },
+    {
+      "id": 3,
+      "name": "path_to_connected.sbc",
+      "head_block": 114,
+      "size": 22512,
+      "sha256": "20f63e6a8bd7e344fbb2f137c4f2e4a6e92510a6734dd6f04fe139d872a81a98"
+    },
+    {
+      "id": 4,
+      "name": "path_to_disconnected.sbc",
+      "head_block": 120,
+      "size": 23604,
+      "sha256": "4c7a20c073bc666cb6b3487e090b5e7c115d2f61764d0e60546206a75b0b9b0f"
+    },
+    {
+      "id": 5,
+      "name": "path_to_find_phone.sbc",
+      "head_block": 170,
+      "size": 202524,
+      "sha256": "8efaa98814ac85abf1e3ed8a776498d8e37548035582955cef3ec5bbfccc16b0"
+    },
+    {
+      "id": 6,
+      "name": "path_to_hear_through_en.sbc",
+      "head_block": 175,
+      "size": 18228,
+      "sha256": "52a3cdc16ba7af4d385fc0fb2052aab71936231138d0564718cc45b9c38e7eab"
+    },
+    {
+      "id": 7,
+      "name": "path_to_incoming_call_l.sbc",
+      "head_block": 189,
+      "size": 56532,
+      "sha256": "129eb37ab4dbfeab4f5f720b91cb4d68307f1b251334b90ac5e87032b4342e52"
+    },
+    {
+      "id": 8,
+      "name": "path_to_incoming_call_r.sbc",
+      "head_block": 15,
+      "size": 56532,
+      "sha256": "a972bb1f0150760bc9c785822f0fb1c6589d876dbbdf16fdad2b81b3acd7f1c7"
+    },
+    {
+      "id": 9,
+      "name": "path_to_low_battery.sbc",
+      "head_block": 21,
+      "size": 23268,
+      "sha256": "01517aecf8a0e9489ec5e34b77c0643cd1f6ac1be3ba6dfbc63392559edc40a0"
+    },
+    {
+      "id": 10,
+      "name": "path_to_max_volume.sbc",
+      "head_block": 22,
+      "size": 3738,
+      "sha256": "2de83dcc5bfc7316e95a4e19fef66a41c5b90b62facbded643f9535120dda6f6"
+    },
+    {
+      "id": 11,
+      "name": "path_to_min_volume.sbc",
+      "head_block": 23,
+      "size": 3738,
+      "sha256": "ebb4ecb56ee4d354729aae61fc265f6d69b3086ac2ef64effac9d8f3ef365f24"
+    },
+    {
+      "id": 12,
+      "name": "path_to_mute.sbc",
+      "head_block": 24,
+      "size": 1554,
+      "sha256": "6b4e003fff3a3e000fc0cd20bccc7c4d298c792a06878cbb10556de0d4d7518c"
+    },
+    {
+      "id": 13,
+      "name": "path_to_shut_down.sbc",
+      "head_block": 32,
+      "size": 29148,
+      "sha256": "a732236f569b5021c6034cc0fdfbaa98cb038f7b3ff0a754fc120f38cb6d3a6f"
+    },
+    {
+      "id": 14,
+      "name": "path_to_turn_down.sbc",
+      "head_block": 33,
+      "size": 3612,
+      "sha256": "b8fe15c2ab6ac467fe553f7874549ef17b94cbb14931bd57b4319b122cf736b9"
+    },
+    {
+      "id": 15,
+      "name": "path_to_turn_up.sbc",
+      "head_block": 34,
+      "size": 3612,
+      "sha256": "b8fe15c2ab6ac467fe553f7874549ef17b94cbb14931bd57b4319b122cf736b9"
+    },
+    {
+      "id": 16,
+      "name": "path_to_wear_notify_cn.sbc",
+      "head_block": 54,
+      "size": 78750,
+      "sha256": "245fe2c333849356fa95a406b2cda8ac91cec8f0a65e1c5535070348fbed2e9d"
+    },
+    {
+      "id": 17,
+      "name": "path_to_wear_notify_en.sbc",
+      "head_block": 74,
+      "size": 78750,
+      "sha256": "0c02f4d4af3be20520667af0e04b681d9e77e962c69074703f709d2088844573"
+    }
+  ],
+  "limitations": [
+    "This reader handles the recovered image's root directory and CTZ/inline files.",
+    "It does not implement generic nested-directory traversal or write operations.",
+    "The source image is read-only and is never modified."
+  ]
+}

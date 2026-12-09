@@ -336,3 +336,6 @@ See research/2026-12-09-hvs-control-and-mailbox.md, analysis/component05/hvs-con
 
 ## CUSTODY-011 — Source custody audit and verified private recovery
 CONFIRMED_STATIC: Git tree metadata, pinned expected hashes, exact archive/package and eight component hashes, 17 LittleFS resources, private ZIP integrity and all 31 members verified. Public repository has only component05 raw and XZ among inventory; public raw transfer remains blocked. CONFIRMED_RUNTIME (host only): 75 tests across 25 modules and FFmpeg 17/17. See docs/artifacts/source-custody-audit-2026-12-09.json and research/logs/2026-12-09-handoff-full-regression.txt. No hardware verification or new protocol inference.
+
+## CAPTURE-012 — Offline H4 btsnoop candidate audit
+CONFIRMED_RUNTIME (host only): strict btsnoop parsing, ACL/L2CAP fragment reconstruction, CRC-valid candidate detection and CLI replay demonstrated on synthetic traffic (6 new tests); host regression 81/81, 26 modules. No real Pro3 HCI capture, confirmed radio service, session or coordinate interpretation. See research/2026-12-09-hvs-btsnoop-capture-audit.md; negative audit does not exclude other transport/framing.

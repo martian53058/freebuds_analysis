@@ -235,3 +235,6 @@ See research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.
 ## Current handoff dependencies (2026-12-09)
 - Private source bundle now verified; public custody is incomplete. Owner must identify an authorized private repository or grant an existing private storage location for cross-AI exact binary access; do not represent the public repo as complete.
 - Actual paired FreeBuds Pro 3 capture remains missing. Runtime session, service, coordinate axes and external control/pose protocol are not proven. Prior static HVS findings stand.
+
+## Capture-tool gate
+Offline H4 btsnoop analyzer is ready. Required remaining inputs: authorized capture from real device during OFF/ON/known rotations/OFF/reconnect with corresponding times. Need independently map HCI handle to Pro3 and each direction-specific CID to its service. No actual capture exists in current environment, and no guessed-frame transmission is authorized by static findings.

@@ -106,3 +106,6 @@ Read research/2026-12-09-hvs-control-and-mailbox.md before new work. Internal 0x
 
 ## Source custody checkpoint (2026-12-09)
 Before repeating any artifact recovery, read docs/artifacts/source-custody-audit-2026-12-09.json. Its private bundle is verified but is not public GitHub content. Never circumvent a rejected public raw-layer publication. Use an explicitly authorized private source location and the fail-closed verifier (tools/verify_handoff_artifacts.py) to check exact files before analysis. The public derived records remain the source of truth for prior evidence. Distinguish source custody, host regression and actual earbud tests.
+
+## Capture verification checkpoint
+Use tools/analyze_hvs_btsnoop.py only on authorized capture files; do not send frames. The parser supports H4 btsnoop v1/1002, reconstructs ACL fragments but not cross-L2CAP application streams; CRC-valid candidate results need independent real-device service/timing confirmation. Read research/2026-12-09-hvs-btsnoop-capture-audit.md. Never commit raw HCI logs, device identifiers or session data to the public repository.

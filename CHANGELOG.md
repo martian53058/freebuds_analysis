@@ -197,3 +197,7 @@
 ## 2026-12-09 — source custody and fail-closed artifact verification
 - Audited public tree; recovered 31 verified source/intermediate members in private archive; added exhaustive machine-readable path, size and SHA-256 inventory; no additional public binaries.
 - Added source layer verifier and six dynamic tests, retained full host regression (75/75, 25 modules, no skips). Hardware acceptance unchanged.
+
+## 2026-12-09 — HCI capture boundary tooling
+- Added read-only btsnoop H4/ACL/L2CAP audit for CRC-validated HVS candidate messages and six dynamic tests. Full local host suite 81/81, 26 modules; no hardware claim.
+- Added capture/acceptance guide; understand direction, handle and CID before assuming service; preserve private capture data.

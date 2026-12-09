@@ -1,0 +1,291 @@
+
+=== test_analyze_hvs_btsnoop.py (timeout 60.0s) ===
+test_cli_real_file (test_analyze_hvs_btsnoop.CaptureTests.test_cli_real_file) ... ok
+test_disconnect_handle_reuse_and_dropped_fragment (test_analyze_hvs_btsnoop.CaptureTests.test_disconnect_handle_reuse_and_dropped_fragment) ... ok
+test_interleaved_fragmented_directions_and_control (test_analyze_hvs_btsnoop.CaptureTests.test_interleaved_fragmented_directions_and_control) ... ok
+test_invalid_header_and_record_count_and_truncation (test_analyze_hvs_btsnoop.CaptureTests.test_invalid_header_and_record_count_and_truncation) ... ok
+test_noise_bad_crc_and_no_cross_pdu_concatenation (test_analyze_hvs_btsnoop.CaptureTests.test_noise_bad_crc_and_no_cross_pdu_concatenation) ... ok
+test_truncation_and_filter_and_event_limit (test_analyze_hvs_btsnoop.CaptureTests.test_truncation_and_filter_and_event_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.060s
+
+OK
+[passed] test_analyze_hvs_btsnoop.py (0.181s)
+
+=== test_audio_command_resolution.py (timeout 60.0s) ===
+test_rejects_wrong_module (test_audio_command_resolution.AudioCommandResolutionTests.test_rejects_wrong_module) ... ok
+test_rejects_wrong_prefix (test_audio_command_resolution.AudioCommandResolutionTests.test_rejects_wrong_prefix) ... ok
+test_resolves_cc0401_set_ht_dl (test_audio_command_resolution.AudioCommandResolutionTests.test_resolves_cc0401_set_ht_dl) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+[passed] test_audio_command_resolution.py (0.069s)
+
+=== test_audio_module_registry.py (timeout 60.0s) ===
+test_real_component05_registry (test_audio_module_registry.AudioModuleRegistryTests.test_real_component05_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+OK
+[passed] test_audio_module_registry.py (0.063s)
+
+=== test_component03_mapping.py (timeout 60.0s) ===
+test_pinned_real_image (test_component03_mapping.MapTest.test_pinned_real_image) ... ok
+test_synthetic_boundary_and_invalid (test_component03_mapping.MapTest.test_synthetic_boundary_and_invalid) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.116s
+
+OK
+[passed] test_component03_mapping.py (0.179s)
+
+=== test_component05_uploaded_layer.py (timeout 60.0s) ===
+test_canonical_source_address_mapping (test_component05_uploaded_layer.UploadedComponent05Tests.test_canonical_source_address_mapping) ... ok
+test_real_audio_module_registry (test_component05_uploaded_layer.UploadedComponent05Tests.test_real_audio_module_registry) ... ok
+test_real_task_table_and_unresolved_entrypoints (test_component05_uploaded_layer.UploadedComponent05Tests.test_real_task_table_and_unresolved_entrypoints) ... ok
+test_thumb_disassembly_windows_and_manifest (test_component05_uploaded_layer.UploadedComponent05Tests.test_thumb_disassembly_windows_and_manifest) ... ok
+test_top_level_command_table_entries (test_component05_uploaded_layer.UploadedComponent05Tests.test_top_level_command_table_entries) ... ok
+test_uploaded_compressed_and_raw_hashes (test_component05_uploaded_layer.UploadedComponent05Tests.test_uploaded_compressed_and_raw_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.312s
+
+OK
+[passed] test_component05_uploaded_layer.py (0.434s)
+
+=== test_component05_xref_scan.py (timeout 60.0s) ===
+test_real_component05_xref_scan (test_component05_xref_scan.Component05XrefScanTests.test_real_component05_xref_scan) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.958s
+
+OK
+[passed] test_component05_xref_scan.py (2.048s)
+
+=== test_hif_image.py (timeout 60.0s) ===
+test_real_component04 (test_hif_image.HifParserTests.test_real_component04) ... ok
+test_rejects_bad_signature (test_hif_image.HifParserTests.test_rejects_bad_signature) ... ok
+test_synthetic_hif_directory (test_hif_image.HifParserTests.test_synthetic_hif_directory) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK
+[passed] test_hif_image.py (0.053s)
+
+=== test_hvs_candidate_receiver.py (timeout 60.0s) ===
+test_absolute_deadline_no_data (test_hvs_candidate_receiver.ReceiverTest.test_absolute_deadline_no_data) ... ok
+test_every_fragment_boundary (test_hvs_candidate_receiver.ReceiverTest.test_every_fragment_boundary) ... ok
+test_firmware_nested_candidate (test_hvs_candidate_receiver.ReceiverTest.test_firmware_nested_candidate) ... ok
+test_known_other_model_crc_and_filter (test_hvs_candidate_receiver.ReceiverTest.test_known_other_model_crc_and_filter) ... ok
+test_real_socket_stream_end_to_end (test_hvs_candidate_receiver.ReceiverTest.test_real_socket_stream_end_to_end) ... ok
+test_stream_noise_crc_malformed_and_truncated (test_hvs_candidate_receiver.ReceiverTest.test_stream_noise_crc_malformed_and_truncated) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+OK
+[passed] test_hvs_candidate_receiver.py (0.070s)
+
+=== test_hvs_class_binding.py (timeout 60.0s) ===
+test_reject_invalid_image (test_hvs_class_binding.BindingTests.test_reject_invalid_image) ... ok
+test_six_real_nodes (test_hvs_class_binding.BindingTests.test_six_real_nodes) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.008s
+
+OK
+[passed] test_hvs_class_binding.py (0.078s)
+
+=== test_hvs_commu_framing.py (timeout 60.0s) ===
+test_real_component05_crc_and_framing (test_hvs_commu_framing.CommuTest.test_real_component05_crc_and_framing) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.025s
+
+OK
+[passed] test_hvs_commu_framing.py (0.074s)
+
+=== test_hvs_control_fixture.py (timeout 60.0s) ===
+test_canonical_control_and_rejection (test_hvs_control_fixture.ControlTests.test_canonical_control_and_rejection) ... ok
+test_off_on_off_model (test_hvs_control_fixture.ControlTests.test_off_on_off_model) ... ok
+test_real_firmware_control_path (test_hvs_control_fixture.ControlTests.test_real_firmware_control_path) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.025s
+
+OK
+[passed] test_hvs_control_fixture.py (0.077s)
+
+=== test_hvs_internal_envelope.py (timeout 60.0s) ===
+test_real_image_instruction_anchors (test_hvs_internal_envelope.EnvelopeTest.test_real_image_instruction_anchors) ... ok
+test_roundtrip_fixture (test_hvs_internal_envelope.EnvelopeTest.test_roundtrip_fixture) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.026s
+
+OK
+[passed] test_hvs_internal_envelope.py (0.081s)
+
+=== test_hvs_mailbox_path.py (timeout 60.0s) ===
+test_real_backend_initialization_and_notify (test_hvs_mailbox_path.MailboxTests.test_real_backend_initialization_and_notify) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.028s
+
+OK
+[passed] test_hvs_mailbox_path.py (0.087s)
+
+=== test_hvs_pose_body.py (timeout 60.0s) ===
+test_exact_internal_fixture_roundtrip (test_hvs_pose_body.HVSPoseBodyTests.test_exact_internal_fixture_roundtrip) ... ok
+test_nonfinite_float_preserved_as_raw (test_hvs_pose_body.HVSPoseBodyTests.test_nonfinite_float_preserved_as_raw) ... ok
+test_real_firmware_anchors (test_hvs_pose_body.HVSPoseBodyTests.test_real_firmware_anchors) ... ok
+test_reject_bad_type_length_and_trailing (test_hvs_pose_body.HVSPoseBodyTests.test_reject_bad_type_length_and_trailing) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+[passed] test_hvs_pose_body.py (0.071s)
+
+=== test_hvs_stream_model.py (timeout 60.0s) ===
+test_bad_inputs (test_hvs_stream_model.HVSStreamModelTests.test_bad_inputs) ... ok
+test_integrated_predict_encode_decode (test_hvs_stream_model.HVSStreamModelTests.test_integrated_predict_encode_decode) ... ok
+test_real_event4_branch (test_hvs_stream_model.HVSStreamModelTests.test_real_event4_branch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK
+[passed] test_hvs_stream_model.py (0.050s)
+
+=== test_internal_at_frame.py (timeout 60.0s) ===
+test_bad_frame_and_commands (test_internal_at_frame.InternalAAFrameTests.test_bad_frame_and_commands) ... ok
+test_fixture_roundtrip (test_internal_at_frame.InternalAAFrameTests.test_fixture_roundtrip) ... ok
+test_real_firmware_anchors (test_internal_at_frame.InternalAAFrameTests.test_real_firmware_anchors) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+[passed] test_internal_at_frame.py (0.072s)
+
+=== test_littlefs_reader.py (timeout 60.0s) ===
+test_ctz_index_first_and_second_block (test_littlefs_reader.LittleFSTests.test_ctz_index_first_and_second_block) ... ok
+test_ctz_read_crosses_one_block_boundary (test_littlefs_reader.LittleFSTests.test_ctz_read_crosses_one_block_boundary) ... ok
+test_metadata_crc_and_root_commit (test_littlefs_reader.LittleFSTests.test_metadata_crc_and_root_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+[passed] test_littlefs_reader.py (0.050s)
+
+=== test_predictor_reference.py (timeout 60.0s) ===
+test_constant_identity_quaternion (test_predictor_reference.PredictorReferenceTests.test_constant_identity_quaternion) ... ok
+test_linear_component_extrapolation_then_normalization (test_predictor_reference.PredictorReferenceTests.test_linear_component_extrapolation_then_normalization) ... ok
+test_rejects_degenerate_timestamps (test_predictor_reference.PredictorReferenceTests.test_rejects_degenerate_timestamps) ... ok
+test_rejects_zero_norm (test_predictor_reference.PredictorReferenceTests.test_rejects_zero_norm) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+[passed] test_predictor_reference.py (0.043s)
+
+=== test_predictor_simulation.py (timeout 60.0s) ===
+test_constant_small_z_rotation_stays_unit (test_predictor_simulation.PredictorSimulationTests.test_constant_small_z_rotation_stays_unit) ... ok
+test_identity_quaternion_extrapolates (test_predictor_simulation.PredictorSimulationTests.test_identity_quaternion_extrapolates) ... ok
+test_rejects_degenerate_timestamps (test_predictor_simulation.PredictorSimulationTests.test_rejects_degenerate_timestamps) ... ok
+test_simulator_marks_model_only (test_predictor_simulation.PredictorSimulationTests.test_simulator_marks_model_only) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+[passed] test_predictor_simulation.py (0.046s)
+
+=== test_rotation_task_path.py (timeout 60.0s) ===
+test_real_uploaded_image (test_rotation_task_path.RotationCheckpointTests.test_real_uploaded_image) ... ok
+test_tampered_image_rejected (test_rotation_task_path.RotationCheckpointTests.test_tampered_image_rejected) ... ok
+test_wrong_callback_mapping_rejected (test_rotation_task_path.RotationCheckpointTests.test_wrong_callback_mapping_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK
+[passed] test_rotation_task_path.py (0.049s)
+
+=== test_task_create_callsites.py (timeout 60.0s) ===
+test_real_component05_task_creation_paths (test_task_create_callsites.TaskCreateCallsiteTests.test_real_component05_task_creation_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.582s
+
+OK
+[passed] test_task_create_callsites.py (1.636s)
+
+=== test_task_registry.py (timeout 60.0s) ===
+test_real_component05 (test_task_registry.TaskTableTests.test_real_component05) ... ok
+test_synthetic_task_tables_do_not_claim_entrypoints (test_task_registry.TaskTableTests.test_synthetic_task_tables_do_not_claim_entrypoints) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+[passed] test_task_registry.py (0.048s)
+
+=== test_timeout_runner.py (timeout 60.0s) ===
+test_timeout_is_reported_and_next_module_can_run (test_timeout_runner.TimeoutRunnerTests.test_timeout_is_reported_and_next_module_can_run) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.150s
+
+OK
+[passed] test_timeout_runner.py (0.198s)
+
+=== test_uart_probe.py (timeout 60.0s) ===
+test_cli_dry_run (test_uart_probe.ProbeTests.test_cli_dry_run) ... ok
+test_exact_read_only_commands (test_uart_probe.ProbeTests.test_exact_read_only_commands) ... ok
+test_rejects_invalid_response (test_uart_probe.ProbeTests.test_rejects_invalid_response) ... ok
+test_second_sensor_response (test_uart_probe.ProbeTests.test_second_sensor_response) ... ok
+test_signed_integer_response (test_uart_probe.ProbeTests.test_signed_integer_response) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.041s
+
+OK
+[passed] test_uart_probe.py (0.092s)
+
+=== test_updatepkg_inspector.py (timeout 60.0s) ===
+test_parse_record_fields_and_digest (test_updatepkg_inspector.ComponentRecordTests.test_parse_record_fields_and_digest) ... ok
+test_reject_truncated_record (test_updatepkg_inspector.ComponentRecordTests.test_reject_truncated_record) ... ok
+test_empty_when_no_marker (test_updatepkg_inspector.HwCompressHeaderTests.test_empty_when_no_marker) ... ok
+test_find_header_and_big_endian_output_size (test_updatepkg_inspector.HwCompressHeaderTests.test_find_header_and_big_endian_output_size) ... ok
+test_candidate_layout_is_explicitly_unverified (test_updatepkg_inspector.PackageLayoutTests.test_candidate_layout_is_explicitly_unverified) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+[passed] test_updatepkg_inspector.py (0.050s)
+
+=== test_verify_handoff_artifacts.py (timeout 60.0s) ===
+test_cli_fail_closed (test_verify_handoff_artifacts.HandoffArtifactTests.test_cli_fail_closed) ... ok
+test_missing (test_verify_handoff_artifacts.HandoffArtifactTests.test_missing) ... ok
+test_same_size_tampered (test_verify_handoff_artifacts.HandoffArtifactTests.test_same_size_tampered) ... ok
+test_stage_subset_and_unknown (test_verify_handoff_artifacts.HandoffArtifactTests.test_stage_subset_and_unknown) ... ok
+test_traversal_and_duplicate_rejected (test_verify_handoff_artifacts.HandoffArtifactTests.test_traversal_and_duplicate_rejected) ... ok
+test_verified (test_verify_handoff_artifacts.HandoffArtifactTests.test_verified) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.036s
+
+OK
+[passed] test_verify_handoff_artifacts.py (0.086s)
+
+SUMMARY: passed=26 failed=0 timed_out=0 not_run=0

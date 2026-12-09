@@ -2,6 +2,11 @@
 
 Last updated: 2026-12-09
 
+## 2026-12-09 capture tooling checkpoint
+- Added `tools/analyze_hvs_btsnoop.py` to read an authorized Android H4 btsnoop capture, strictly validate record sizes, reconstruct HCI ACL fragments by handle/direction, track L2CAP CIDs and detect CRC-valid candidate HVS control/pose envelopes. It uses the established candidate decoder only; no Bluetooth I/O or external packet transmission.
+- Six dynamic synthetic capture tests include fragmentation, interleaving, corrupt CRC, drop/truncation, handle reuse, malformed records, record/output bounds and CLI replay. Full host suite with pinned 03/04/05: 81 tests, 26 modules, zero skips/failures/timeouts. [Log](../research/logs/2026-12-09-btsnoop-full-regression.txt).
+- No real headset or real HCI capture available. Candidate evidence does not establish native external wire format. Read [capture and acceptance guide](../research/2026-12-09-hvs-btsnoop-capture-audit.md); use this tool after collecting a real authorized capture. Keep capture bytes and private input bundle out of public GitHub.
+
 ## 2026-12-09 source custody checkpoint (newest)
 - Audited public main at `dcaa1ac684fa463b13be2f80724638e68fc8a8ab`: 201 Git blobs, 100 analysis/disassembly files, only component05 raw and XZ among the 31 expected private source-layer members. Do not equate a local copy with an uploaded copy.
 - Recovered the existing 03/04/05 copies and required missing sibling layers privately; verified the archive and package digests, all eight component table hashes, 17 reconstructed LittleFS resources (FFmpeg decode 17/17), and all 31 private bundle members. The private archive `freebuds_pro3_private_source_layers_2026-12-09.zip` (11,075,959 bytes, sha256 `dc25fc862171355379cb6a0b249a4ccdcce6ab9ed9d4cebf17dfdf5f4fa08254`) is retained for the authorized owner. It is not uploaded to public main, nor are access links published.

@@ -1179,7 +1179,8 @@
     "integrated_predictor_hvs_model": "tools/simulate_hvs_stream.py",
     "integrated_scope": "quaternion history -> least-squares reference -> internal HVS body -> decoded candidate floats",
     "candidate_receiver": "tools/receive_hvs_candidate.py",
-    "internal_record_decoder": "tools/decode_hvs_internal_envelope.py"
+    "internal_record_decoder": "tools/decode_hvs_internal_envelope.py",
+    "btsnoop_capture_audit": "tools/analyze_hvs_btsnoop.py"
   },
   "component_03": {
     "message_callback_table": {
@@ -1225,10 +1226,10 @@
     "source_archive_status": "verified private source bundle retained; public raw publication blocked",
     "component_payloads_status": "all eight and 17 LittleFS root resources verified in private bundle; 05 raw/XZ public; no other raw components publicly present",
     "next_stage": "HT-HARDWARE-ACCEPTANCE-11",
-    "next_stage_gate": "actual paired Pro3 + authorized feature-toggle and motion capture",
-    "current_stage": "HT-ARTIFACT-CUSTODY-11",
-    "current_stage_status": "source custody audit, private recovery and fail-closed verifier complete; no external/hardware protocol advancement",
-    "current_stage_report": "research/2026-12-09-source-custody-audit.md",
+    "next_stage_gate": "paired exact-firmware Pro3 capture OFF/ON/motion/OFF/reconnect plus authorized exact private source access for cross-component stage",
+    "current_stage": "HT-CAPTURE-TOOLING-12",
+    "current_stage_status": "offline capture analysis ready; no actual device HCI capture yet",
+    "current_stage_report": "research/2026-12-09-hvs-btsnoop-capture-audit.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
     "next_stage_scope": "external service, session, enable/disable and live orientation validation",
     "do_not_repeat": [
@@ -1246,8 +1247,8 @@
       "location": "authorized owner private storage; no access link in public repo"
     },
     "local_regression": {
-      "modules": 25,
-      "tests": 75,
+      "modules": 26,
+      "tests": 81,
       "failed": 0,
       "skipped": 0,
       "timed_out": 0
@@ -1281,5 +1282,17 @@
       "timed_out": 0,
       "scope": "host regression with verified local 03/04/05"
     }
+  },
+  "capture_audit": {
+    "tool": "tools/analyze_hvs_btsnoop.py",
+    "input": "H4 btsnoop version 1/datalink 1002",
+    "scope": "read-only ACL/L2CAP reassembly and CRC-validated candidate detection",
+    "dynamic_tests": 6,
+    "real_hardware": false,
+    "limitations": [
+      "no RFCOMM/ATT/ERTM or cross-PDU application reassembly",
+      "no verified service or actual control/pose semantics",
+      "negative result not proof of absence"
+    ]
   }
 }

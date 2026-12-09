@@ -1,0 +1,21 @@
+# Real-capture acceptance aid: H4 btsnoop audit — 2026-12-09
+
+## 2026-12-09 capture tooling checkpoint
+- Added `tools/analyze_hvs_btsnoop.py` to read an authorized Android H4 btsnoop capture, strictly validate record sizes, reconstruct HCI ACL fragments by handle/direction, track L2CAP CIDs and detect CRC-valid candidate HVS control/pose envelopes. It uses the established candidate decoder only; no Bluetooth I/O or external packet transmission.
+- Six dynamic synthetic capture tests include fragmentation, interleaving, corrupt CRC, drop/truncation, handle reuse, malformed records, record/output bounds and CLI replay. Full host suite with pinned 03/04/05: 81 tests, 26 modules, zero skips/failures/timeouts. [Log](../research/logs/2026-12-09-btsnoop-full-regression.txt).
+- No real headset or real HCI capture available. Candidate evidence does not establish native external wire format. Read [capture and acceptance guide](../research/2026-12-09-hvs-btsnoop-capture-audit.md); use this tool after collecting a real authorized capture. Keep capture bytes and private input bundle out of public GitHub.
+
+## Usage and capture plan
+1. On an authorized Android phone, enable Bluetooth HCI snoop in Developer Options and restart Bluetooth. Pair the actual BTFT0018 Pro3 running 5.0.0.232. Disconnect unrelated Bluetooth devices if practical.
+2. Mark the exact times of OFF (10 seconds), official supported feature ON (10 seconds while still), known yaw/pitch/roll motion (one axis at a time), OFF (10 seconds), disconnect/reconnect and repeat. Use the official setting; do not blindly transmit candidate commands.
+3. Export the HCI log via OS-permitted bug report or the device's diagnostic sharing path. Android variants differ. Keep the raw capture private: it may contain identifiers and data from other devices. Disable logging after collection. Verify actual capture format and record interval.
+4. Run `python tools/analyze_hvs_btsnoop.py btsnoop_hci.log > candidate-report.json`. Restrict with `--handle 0xNNNN` only after independently identifying the headset's HCI handle; `--cid` is a direction-specific L2CAP identifier, not the same as a universal service ID. Interpret the candidate report locally.
+5. Compare timestamps, direction and candidate rate against the recorded feature and motion phases. Use Wireshark to determine dynamic service/CID mapping and persistent RFCOMM/ATT application payload; do not infer that internal mailbox framing reaches the radio unchanged.
+
+## Evidence boundaries
+- HCI H4 datalink 1002 and record format follow the Android implementation; ACL packet boundary handling follows the Bluetooth HCI specification. References: https://android.googlesource.com/platform/system/bt/+/99c34224429dff42761b8629b9161872f1a1ab8d/hci/src/btsnoop.cc ; https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-61/out/en/host-controller-interface/host-controller-interface-functional-specification.html ; Android logging https://source.android.com/docs/core/connect/bluetooth/verifying_debugging.
+- Reassemble ACL fragments only by handle and direction; reset incomplete fragments on truncation/drop counter changes and track captured successful disconnects. Frame candidate checks isolate complete L2CAP payloads and require matching CRC. Existing decoder identifies candidate shape, not Bluetooth semantics. Frames split across L2CAP PDUs or other framing can be missed; CID itself does not identify service. No candidate matches is inconclusive.
+- No real hardware was used. Do not infer candidate 0x58 controls external head-tracking solely from a synthetic trace. Actual acceptance requires reproducible external OFF/ON/live moving pose/OFF/reconnect under the real authorized service and session. Raw HCI logs and derived sensitive identifiers remain private.
+
+## Dynamic verification
+Python 3.12.16, Capstone 5.0.6. `FBPRO3_COMPONENT05=firmware/components/component_05.bin FBPRO3_COMPONENT04=firmware/components/component_04.bin python tools/run_tests_with_timeout.py --per-module-timeout 60 --overall-timeout 720` -> 26 modules, 81 tests, 0 failures/skips/timeouts. Prior source-custody CI run 48265917326 succeeded. The synthetic capture cases and full log are committed alongside the tool.

@@ -285,3 +285,13 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
 - [ ] Keep AT^HT=0/1 classified as an internal diagnostic candidate, not an Android SPP command.
 
 The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/2B5A evidence and no TX direction. No undocumented writes have been sent.
+
+
+## 2026-12-10 — Android HVS session and system integration (P0)
+- [ ] Trace the source/registration of the six-byte session identity at 0x002ABEF4; determine whether an SPP connect event automatically registers the current peer and satisfies the 2B58 guard.
+- [ ] Trace internal event handler 0x1015568E and the only direct caller of session manager 0x1014EC30 (0x101556B6) to its task/message source.
+- [ ] Prove the class3/mailbox receiver core and whether 0x8300/0x8307 is forwarded to Pro 3 SPP/RFCOMM.
+- [ ] Obtain a live TX/RX capture for 2B58 enable/ACK and 2B59 pose; current pro3-rfcomm_1.bin is RX-only and contains no HVS frames.
+- [ ] Resolve 2B59 quaternion coordinate frame, axes, handedness, sign continuity, sample rate and prediction horizon from controlled movement.
+- [ ] Establish whether 2B5A is a required read-only query/handshake; its three returned fields remain semantically unknown.
+- [ ] Keep SHID EAR classified as mouse/Consumer HID, not Android HeadTracker; system-wide Spatializer requires a compatible HID/sensor or privileged/OEM bridge.

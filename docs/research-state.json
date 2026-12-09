@@ -1320,10 +1320,12 @@
   "android_client": {
     "source": "android/",
     "version": "0.1-research",
-    "scope": "read-only paired SPP connection; candidate frame parser; simulated control and pose; local raw export",
+    "scope": "paired SPP; explicit public read-only battery/ANC queries; candidate pose parser; offline control/pose; local raw export",
     "hardware_validated": false,
     "real_control": false,
     "system_spatializer_integrated": false,
-    "ci": "android-client.yml; inspect workflow outcome"
+    "ci": "android-client.yml; inspect workflow outcome",
+    "first_build": "failed during Android SDK preparation, before compilation; retry changed setup",
+    "read_only_handshake": true
   }
 }

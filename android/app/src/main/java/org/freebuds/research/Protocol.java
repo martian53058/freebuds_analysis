@@ -27,6 +27,27 @@ public final class Protocol {
         frame[frame.length-2]=(byte)(c>>8);frame[frame.length-1]=(byte)c;
         return frame;
     }
+    public static byte[] readQuery(boolean battery){
+        return direct(battery?new byte[]{1,8,1,0,2,0,3,0}:new byte[]{0x2b,0x2a,1,0,2,0});
+    }
+    /** Only externally documented read responses; unknown fields are not interpreted. */
+    public static String readReply(byte[] body){
+        if(body.length<4)return null;
+        boolean battery=body[0]==1&&(body[1]==8||body[1]==0x27);
+        boolean anc=body[0]==0x2b&&body[1]==0x2a;
+        if(!battery&&!anc)return null;
+        StringBuilder s=new StringBuilder();int i=2;
+        while(i+2<=body.length){
+            int tag=body[i++]&255,n=body[i++]&255;
+            if(n>body.length-i)return null;
+            if(battery&&tag==1&&n==1&&(body[i]&255)<=100)s.append("整机 ").append(body[i]&255).append("% ");
+            if(battery&&tag==2&&n==3&&(body[i]&255)<=100&&(body[i+1]&255)<=100&&(body[i+2]&255)<=100)
+                s.append("左/右/盒 ").append(body[i]&255).append("/").append(body[i+1]&255).append("/").append(body[i+2]&255).append("% ");
+            if(anc&&tag==1&&n==2&&(body[i+1]&255)<=2)s.append("ANC mode=").append(body[i+1]&255).append(" level=").append(body[i]&255);
+            i+=n;
+        }
+        return i==body.length&&s.length()>0?s.toString():null;
+    }
     public static byte[] controlFixture(boolean on){return new byte[]{0x2b,0x58,1,1,(byte)(on?1:0)};}
     public static byte[] poseFixture(int index,float[] q){
         if(q.length!=4)throw new IllegalArgumentException("four values");
@@ -49,7 +70,8 @@ public final class Protocol {
     }
     public static final class Parser {
         private final byte[] buffer=new byte[MAX+5];private int used;
-        public long valid, poses, invalidPose, badCrc, badLength, discarded, other;
+        public long valid, poses, invalidPose, badCrc, badLength, discarded, other, readReplies;
+        public String lastReadReply;
         public List<Pose> feed(byte[] chunk,int length){
             if(length<0||length>chunk.length)throw new IllegalArgumentException("length");
             List<Pose> output=new ArrayList<>();
@@ -71,7 +93,10 @@ public final class Protocol {
                             int m=(buffer[17]&255)|((buffer[18]&255)<<8);
                             if(total-2!=19+m)throw new IllegalArgumentException("inner length");
                             output.add(new Pose(Arrays.copyOfRange(buffer,19,total-2),"nested commu / 83xx"));poses++;
-                        }else other++;
+                        }else {
+                        other++;
+                        if(buffer[3]==0){String reply=readReply(Arrays.copyOfRange(buffer,4,total-2));if(reply!=null){lastReadReply=reply;readReplies++;}}
+                    }
                     }catch(IllegalArgumentException e){invalidPose++;}
                     consume(total);
                 }

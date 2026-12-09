@@ -20,7 +20,8 @@ public final class MainActivity extends Activity {
     private int generation=0;
     private boolean connected, simulation;
     private int step;
-    private TextView status, data, preview;
+    private TextView status, data, preview, handshake;
+    private final Object writeLock=new Object();
     private Spinner picker;
     private ByteArrayOutputStream capture=new ByteArrayOutputStream();
     private static final int CAPTURE_LIMIT=1024*1024;
@@ -30,11 +31,14 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         ScrollView scroll=new ScrollView(this);LinearLayout layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(24,48,24,24);scroll.addView(layout);setContentView(scroll);
         TextView title=new TextView(this);title.setText("FreeBuds Pro 3 · 头部追踪研究");title.setTextSize(24);layout.addView(title);
-        addText(layout,"实验版：静态固件证据 + 离线模拟。真机 HVS 传输、控制、坐标与空间音频尚未验证。本应用不会向耳机发送未验证指令。");
+        addText(layout,"实验版：静态固件证据 + 离线模拟。真机 HVS 传输、控制、坐标与空间音频尚未验证。本应用只允许公开已验证的电量、降噪状态查询，不发送未验证控制指令。");
         status=addText(layout,"等待操作");
         picker=new Spinner(this);layout.addView(picker);
         button(layout,"加载已配对蓝牙设备",this::refresh);
-        button(layout,"连接所选设备（SPP 接收）",this::connect);
+        button(layout,"连接所选设备（SPP）",this::connect);
+        button(layout,"读取电量（只读）",()->sendRead(true));
+        button(layout,"读取降噪状态（只读）",()->sendRead(false));
+        handshake=addText(layout,"协议握手：未收到电量或 ANC 响应");
         button(layout,"断开连接",()->{disconnect();status.setText("已断开");});
         button(layout,"导出本次接收字节（本地，最多 1 MiB）",()->{
             synchronized(lock){if(capture.size()==0){status.setText("尚无接收字节");return;}}
@@ -66,7 +70,7 @@ public final class MainActivity extends Activity {
         if(index<0||index>=devices.size()){status.setText("请先加载并选择已配对的耳机");return;}
         setSimulation(false);disconnect();BluetoothDevice d=devices.get(index);
         final int token; synchronized(lock){token=++generation;capture.reset();}
-        status.setText("正在建立 SPP（15 秒连接超时）");
+        status.setText("正在建立 SPP（15 秒连接超时）");handshake.setText("协议握手：等待实际响应");
         ui.postDelayed(()->{synchronized(lock){if(generation==token&&!connected){disconnect();status.setText("连接超时；请检查配对和服务");}}},15000);
         io.execute(()->{
             BluetoothSocket local=null;
@@ -75,19 +79,25 @@ public final class MainActivity extends Activity {
                 synchronized(lock){if(generation!=token){local.close();return;}socket=local;}
                 local.connect();
                 synchronized(lock){if(generation!=token)return;connected=true;}
-                post(token,()->status.setText("SPP 已连接；等待接收，不发送命令"));
+                post(token,()->status.setText("SPP 已连接；可手动发起已知只读查询"));
                 Protocol.Parser parser=new Protocol.Parser();byte[] b=new byte[4096];InputStream input=local.getInputStream();int n;
                 long lastUpdate=0;
                 while((n=input.read(b))!=-1){
                     synchronized(lock){if(generation!=token)break;int available=Math.min(n,CAPTURE_LIMIT-capture.size());if(available>0)capture.write(b,0,available);}
                     List<Protocol.Pose> received=parser.feed(b,n);long now=SystemClock.elapsedRealtime();
-                    if(now-lastUpdate>=100){lastUpdate=now;String stats=parser.summary();Protocol.Pose p=received.isEmpty()?null:received.get(received.size()-1);
-                        post(token,()->{status.setText("实际接收（语义未验证） "+stats);if(p!=null)showPose(p,false);});}
+                    if(now-lastUpdate>=100||parser.lastReadReply!=null||!received.isEmpty()){lastUpdate=now;String stats=parser.summary();String reply=parser.lastReadReply;parser.lastReadReply=null;Protocol.Pose p=received.isEmpty()?null:received.get(received.size()-1);
+                        post(token,()->{status.setText("实际接收（HVS 语义未验证） "+stats);if(p!=null)showPose(p,false);if(reply!=null)handshake.setText("已收到公开协议格式响应："+reply);});}
                 }
                 post(token,()->status.setText("远端关闭连接"));
             }catch(IOException|SecurityException e){post(token,()->status.setText("SPP 连接 / 接收失败："+e.getClass().getSimpleName()));}
             finally{if(local!=null)try{local.close();}catch(IOException ignored){}synchronized(lock){if(generation==token){socket=null;connected=false;}}}
         });
+    }
+    private void sendRead(boolean battery){
+        final BluetoothSocket s;final int token;
+        synchronized(lock){if(!connected||socket==null){status.setText("请先连接耳机");return;}s=socket;token=generation;}
+        io.execute(()->{try{synchronized(writeLock){s.getOutputStream().write(Protocol.readQuery(battery));s.getOutputStream().flush();}post(token,()->status.setText("已发送只读查询，等待响应"));}
+            catch(IOException|SecurityException e){post(token,()->status.setText("只读查询失败："+e.getClass().getSimpleName()));}});
     }
     private void post(int token,Runnable action){ui.post(()->{synchronized(lock){if(generation==token)action.run();}});}
     private void disconnect(){BluetoothSocket previous; synchronized(lock){generation++;connected=false;previous=socket;socket=null;}if(previous!=null)try{previous.close();}catch(IOException ignored){}}

@@ -1146,19 +1146,30 @@
     "whether component03 SPP receive forwards AT command strings",
     "semantic meaning of component03 message ID 0x2032",
     "actual runtime publication path and consumers of 0x002B4280; additional task37 envelope tags 8 and 0xB",
-    "physical front-end and radio service for internal AA/AB/AC command ingress; AT parser state gates"
+    "physical front-end and radio service for internal AA/AB/AC command ingress; AT parser state gates",
+    "producer/registration path for six-byte HVS session identity at 0x002ABEF4 and whether SPP connect automatically satisfies 2B58 guard",
+    "live Pro 3 2B58 acknowledgement and 2B59 SPP pose capture",
+    "2B59 quaternion coordinate frame, axis mapping, handedness, sign continuity, sample rate and prediction horizon",
+    "meaning of 2B5A fixed status fields and whether query is required before 2B58",
+    "class3 mailbox receiving core and exact physical SPP forwarding endpoint",
+    "system-wide Android Spatializer integration without OEM/privileged sensor or HID support"
   ],
   "read_first": [
     "AGENTS.md",
     "docs/PROJECT_STATUS.md",
     "docs/EVIDENCE_LEDGER.md",
     "docs/OPEN_QUESTIONS.md",
-    "research/2026-12-04-headtracking-command-candidate.md"
+    "research/2026-12-04-headtracking-command-candidate.md",
+    "research/2026-12-10-pro3-hvs-spp-hid-pose-format.md",
+    "analysis/component03/shid-ear-hid-report-descriptor.json"
   ],
   "next_actions": [
-    "Capture paired exact-firmware Pro3 feature off/on/off and known movement sequence",
-    "Match actual external command/session and pose bytes against internal candidate; establish destination core/physical route",
-    "Validate repeatable external enable/disable and moving pose including reconnect; no blind undocumented write"
+    "Trace 0x1015568E/0x1014EC30 session registry producer and connect/disconnect lifecycle source",
+    "Trace class3 mailbox receiver and prove whether 0x8300/0x8307 reaches Pro 3 SPP/RFCOMM",
+    "Use tools/decode_pro3_hvs_spp.py to decode a future raw Pro 3 RFCOMM capture; parser is read-only",
+    "Only after static session gate review, perform owner-controlled hardware test of read-only 2B5A, then 2B58 enable/ACK, 2B59 movement output, disable and reconnect",
+    "Resolve quaternion axes/frame/rate/horizon from real movement capture",
+    "Decide app-level spatial rendering versus privileged/OEM system Spatializer bridge"
   ],
   "simulation": {
     "predictor_reference": "tools/predictor_reference.py",
@@ -1204,7 +1215,19 @@
       "uuid": "00001101-0000-1000-8000-00805f9b34fb",
       "channel": 1,
       "evidence": "analysis/component05/pro3-spp-binding.json",
-      "scope": "static SDP descriptor"
+      "scope": "static SDP descriptor",
+      "transport": "Bluetooth Classic RFCOMM/SPP; channel 1; cross-checked against HuaweiPods Pro 3 2B2A readback implementation"
+    },
+    "shid_ear_hid_profile": {
+      "evidence": "analysis/component03/shid-ear-hid-report-descriptor.json",
+      "name": "SHID EAR",
+      "service_uuid": "0x1124",
+      "hid_control_psm": "0x0011",
+      "hid_interrupt_psm": "0x0013",
+      "report_descriptor_runtime": "0x8FFC6",
+      "report_descriptor_length": 80,
+      "descriptor_kind": "mouse/pointer plus Consumer controls",
+      "android_head_tracker_compatible": false
     }
   },
   "ci_timeout_strategy": {
@@ -1232,19 +1255,22 @@
     "current_source_layer_manifest": null,
     "source_archive_status": "public and SHA-256 verified",
     "component_payloads_status": "owner uploaded public components; direct use",
-    "next_stage": "HT-ANDROID-SPP-ROUTE-15",
-    "next_stage_gate": "Trace component03 SPP receive/send callbacks to component05 HVS command dispatch and class3 output; no undocumented writes.",
-    "current_stage": "HT-ANDROID-CONTROL-STATIC-14",
-    "current_stage_status": "Static review: AT^HT diagnostic path separated from HVS 2B58 control candidate; 2B59 pose output and 2B5A fixed response recorded; SPP physical bridge still unknown.",
-    "current_stage_report": "research/2026-12-10-android-hvs-control-static-review.md",
+    "next_stage": "HT-ANDROID-SESSION-EVENT-17",
+    "next_stage_gate": "Trace the source/registration of the six-byte session identity and determine whether a Pro 3 SPP connection automatically satisfies the 2B58 guard; continue tracing class3 mailbox receiver.",
+    "current_stage": "HT-ANDROID-SPP-HID-POSE-16",
+    "current_stage_status": "Mapped Pro 3 2B58 SPP/RFCOMM frame candidates and six-byte session gate; resolved 2B59 tag1 sequence counter and scalar-first wxyz quaternion; found SHID EAR HID profile but its descriptor is mouse/consumer, not Android head tracker.",
+    "current_stage_report": "research/2026-12-10-pro3-hvs-spp-hid-pose-format.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
-    "next_stage_scope": "external service, session, enable/disable and live orientation validation",
+    "next_stage_scope": "session manager producer, SPP connection lifecycle callback, class3 receiving core, and read-only SPP capture decoder; no undocumented writes",
     "do_not_repeat": [
       "source ZIP verification",
       "updatepkg extraction",
       "component extraction",
       "SBC decoding",
-      "AT command table and control-handler decoding"
+      "AT command table and control-handler decoding",
+      "2B59 sequence-counter and scalar-first quaternion recovery",
+      "SHID EAR HID descriptor extraction and AOSP compatibility check",
+      "Pro 3 SPP 2B2A cross-project transport anchor"
     ],
     "private_bundle": {
       "filename": "freebuds_pro3_private_source_layers_2026-12-09.zip",
@@ -1274,7 +1300,7 @@
     "callback_thumb": "0x101C29A1",
     "frame_builder": "0x101C274C",
     "crc": "CRC16/XMODEM, all 256 entries compared",
-    "physical_endpoint": "UNKNOWN",
+    "physical_endpoint": "INFERRED_STRONG: same class3 lower-message path used by known Pro 3 2B2A SPP reply; live HVS pose capture absent",
     "host_receiver": "tools/receive_hvs_candidate.py"
   },
   "hvs_control_mailbox": {
@@ -1285,7 +1311,7 @@
     "event8_task37": "CONFIRMED_STATIC",
     "backend_initialization": "0x100A1934 -> 0x100A1E08",
     "notify_mmio": "0x52000034",
-    "physical_endpoint": "UNKNOWN",
+    "physical_endpoint": "INFERRED_STRONG to phone-facing SPP/RFCOMM path through shared dispatcher/reply route; receiver core and live HVS capture unresolved",
     "control_model": "tools/hvs_control_fixture.py",
     "local_regression": {
       "modules": 24,
@@ -1294,6 +1320,16 @@
       "skipped": 0,
       "timed_out": 0,
       "scope": "host regression with verified local 03/04/05"
+    },
+    "session_guard": {
+      "registry_ram": "0x002ABEF4",
+      "current_context_ram": "0x002AC6C4",
+      "identity_length": 6,
+      "identity_builder": "0x1014EA9C",
+      "registry_manager": "0x1014EC30",
+      "only_direct_manager_caller": "0x101556B6",
+      "explicit_request_token": false,
+      "semantics": "likely connection/session-bound identity; producer still unknown"
     }
   },
   "capture_audit": {
@@ -1309,13 +1345,17 @@
     ]
   },
   "spp_binding": {
-    "status": "CONFIRMED_STATIC for shared table/serializer/reply and SDP; HVS on-air INFERRED_STRONG",
+    "status": "CONFIRMED_STATIC for Pro 3 SPP SDP and known 2B2A RFCOMM route; HVS 2B58/2B59 route INFERRED_STRONG via shared dispatcher/reply/class3 path; no live HVS capture",
     "report": "research/2026-12-10-pro3-spp-binding.md",
     "anc": "2B2A",
     "ack": "2B58",
     "pose": "2B59",
     "additional_candidate": "2B5A",
-    "external_pro3_anc_report": "https://github.com/silverpoetry/HyperEars/blob/main/docs/huawei-freebuds-protocol.md"
+    "external_pro3_anc_report": "https://github.com/silverpoetry/HyperEars/blob/main/docs/huawei-freebuds-protocol.md",
+    "hvs_enable_frame_candidate": "5A0006002B580101014209",
+    "hvs_disable_frame_candidate": "5A0006002B580101005228",
+    "hvs_5a_query_frame_candidate": "5A0005002B5A01009A76",
+    "hvs_pose_frame_shape": "5A 00 1B 00 2B 59 01 04 <sequence uint32 LE> 02 10 <w,x,y,z float32 LE> <CRC16/XMODEM BE>"
   },
   "android_client": {
     "source": "android/",
@@ -1336,7 +1376,9 @@
     "artifact_id": 16308627013,
     "artifact_retention_days": 30,
     "apk_install_on_actual_device": "not tested",
-    "diagnostics": "independent live and simulation UI; copy bounded local TX/RX hex log"
+    "diagnostics": "independent live and simulation UI; copy bounded local TX/RX hex log",
+    "pose_decoder": "tools/decode_hvs_pose_body.py (sequence + wxyz quaternion + rotation-vector conversion)",
+    "spp_capture_decoder": "tools/decode_pro3_hvs_spp.py (offline/read-only, no send function)"
   },
   "dsp_ancht": {
     "report": "research/2026-12-10-component04-ancht-ipc-literals.md",
@@ -1386,12 +1428,22 @@
       "state_ram": "0x002AC708",
       "event8_task37": true,
       "session_guards": true,
-      "on_air_frame": "UNKNOWN"
+      "on_air_frame": "INFERRED_STRONG Pro 3 SPP/RFCOMM candidate; enable 5A0006002B580101014209; disable 5A0006002B580101005228; not transmitted",
+      "session_guard": {
+        "identity_length": 6,
+        "registry_ram": "0x002ABEF4",
+        "current_context_ram": "0x002AC6C4",
+        "builder": "0x1014EA9C",
+        "registry_manager": "0x1014EC30",
+        "explicit_token_in_request": false,
+        "producer": "UNKNOWN; only direct manager caller found is 0x101556B6 from internal event handler 0x1015568E"
+      }
     },
     "hvs_capability": {
       "group_command": "2B5A",
       "predicted_response": "2B 5A 01 01 01 02 01 01 03 01 01",
-      "field_semantics": "UNKNOWN"
+      "field_semantics": "UNKNOWN",
+      "query_frame_candidate": "5A0005002B5A01009A76"
     },
     "hvs_pose": {
       "evidence": "CONFIRMED_STATIC internal serializer; INFERRED_STRONG orientation semantics",
@@ -1400,14 +1452,17 @@
       "tag2_len": 16,
       "task37_to_task38": true,
       "likely_float32_components": 4,
-      "axes_order_units_timing": "UNKNOWN"
+      "axes_order_units_timing": "coordinate frame, axes, sign convention during motion, sample rate and prediction horizon UNKNOWN",
+      "sequence_field": "tag1 len4 = uint32 little-endian monotonically incrementing frame sequence counter from 0x002B42A4, copied to record 0x002B427C",
+      "quaternion": "tag2 len16 = four float32 little-endian components in w,x,y,z order (scalar first), high-confidence static inference from 0x100E3B4C identity initialization [1,0,0,0]",
+      "additional_vector": "three floats at 0x002B4294 exist internally but are not included in 2B59 serializer; semantics unknown"
     },
     "spp": {
       "uuid": "00001101-0000-1000-8000-00805F9B34FB",
       "channel": 1,
       "static_sdp": true,
       "owner_android_battery_read": "CONFIRMED_RUNTIME",
-      "hvs_route": "UNKNOWN"
+      "hvs_route": "INFERRED_STRONG through known Pro 3 2B2A RFCOMM/SPP route, shared 69-entry dispatcher, generic reply and class3 lower-message helper; live 2B58/2B59 capture absent"
     },
     "class3": {
       "candidate_node_ram": "0x002A4F98",
@@ -1417,7 +1472,7 @@
         "0x8300",
         "0x8307"
       ],
-      "physical_endpoint": "UNKNOWN"
+      "physical_endpoint": "INFERRED_STRONG phone-facing SPP/RFCOMM path; exact receiver core and live HVS forwarding unverified"
     },
     "user_capture": {
       "file": "pro3-rfcomm_1.bin",
@@ -1431,6 +1486,24 @@
     "safety": {
       "undocumented_write_sent": false,
       "firmware_modified_or_flashed": false
-    }
+    },
+    "shid_ear_hid": {
+      "uuid": "0x1124",
+      "psm_control": "0x0011",
+      "psm_interrupt": "0x0013",
+      "descriptor_length": 80,
+      "reports": "Report ID2 mouse/pointer; Report ID3 Consumer",
+      "android_head_tracker_compatible": false
+    },
+    "android_system_spatializer": "Existing HID descriptor is not AOSP head-tracker; ordinary APK can consume SPP pose for app-level audio, system-wide tracking requires privileged/OEM bridge or firmware HID change"
+  },
+  "android_system_spatializer": {
+    "existing_earbud_hid": "SHID EAR UUID 0x1124; mouse/consumer descriptor, not AOSP head-tracker",
+    "aosp_head_tracker_requirements": "Sensors Usage Page 0x20, Custom Value 1 usage 0xE1, #AndroidHeadTracker#1.0 descriptor and OEM/system support",
+    "current_feasibility": "app-level SPP pose consumption is plausible; system-wide Spatializer needs privileged/OEM bridge or firmware HID change",
+    "references": [
+      "https://source.android.com/docs/core/interaction/sensors/head-tracker-hid-protocol",
+      "https://source.android.com/docs/core/audio/implement-spatial-audio"
+    ]
   }
 }

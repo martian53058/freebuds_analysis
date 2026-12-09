@@ -1,0 +1,357 @@
+{
+  "updatepkg_sha256": "4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77",
+  "component_count": 8,
+  "all_hashes_match": true,
+  "components": [
+    {
+      "component": "01",
+      "package_payload_offset": "0x4ea",
+      "size": 65624,
+      "sha256": "946a199607cf670b3aa872931cbc55c81e6b3f50520dae0b8d919e51d1144d51",
+      "table_sha256": "946a199607cf670b3aa872931cbc55c81e6b3f50520dae0b8d919e51d1144d51",
+      "matches": true,
+      "file": "component_01.bin",
+      "compression": {
+        "format": "raw",
+        "trailing_bytes": 514
+      }
+    },
+    {
+      "component": "03",
+      "package_payload_offset": "0x10764",
+      "size": 916288,
+      "sha256": "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7",
+      "table_sha256": "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7",
+      "matches": true,
+      "file": "component_03.bin",
+      "compression": {
+        "output_size": 916288,
+        "chunk_size": 65536,
+        "lzma_properties": 93,
+        "lc": 3,
+        "lp": 0,
+        "pb": 2,
+        "dictionary_size": 8192,
+        "chunk_count": 14,
+        "compressed_bytes_consumed": 596547,
+        "trailing_bytes": 546,
+        "chunks": [
+          {
+            "compressed_bytes": 42942,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 43855,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 45115,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 42539,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 43702,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 42154,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 41692,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40437,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 38584,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 43087,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 45363,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 45688,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 43087,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 38223,
+            "output_bytes": 64320
+          }
+        ]
+      }
+    },
+    {
+      "component": "04",
+      "package_payload_offset": "0xa23c9",
+      "size": 1266272,
+      "sha256": "e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6",
+      "table_sha256": "e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6",
+      "matches": true,
+      "file": "component_04.bin",
+      "compression": {
+        "output_size": 1266272,
+        "chunk_size": 65536,
+        "lzma_properties": 93,
+        "lc": 3,
+        "lp": 0,
+        "pb": 2,
+        "dictionary_size": 8192,
+        "chunk_count": 20,
+        "compressed_bytes_consumed": 831929,
+        "trailing_bytes": 546,
+        "chunks": [
+          {
+            "compressed_bytes": 43303,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 48014,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 49708,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 47736,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 48332,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 50495,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 43967,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 28691,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 34749,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40646,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 54102,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 35144,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 52072,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 50591,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 25631,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 43106,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 44099,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 50774,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 29881,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 10785,
+            "output_bytes": 21088
+          }
+        ]
+      }
+    },
+    {
+      "component": "05",
+      "package_payload_offset": "0x16d7a4",
+      "size": 1307384,
+      "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+      "table_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9",
+      "matches": true,
+      "file": "component_05.bin",
+      "compression": {
+        "output_size": 1307384,
+        "chunk_size": 65536,
+        "lzma_properties": 93,
+        "lc": 3,
+        "lp": 0,
+        "pb": 2,
+        "dictionary_size": 8192,
+        "chunk_count": 20,
+        "compressed_bytes_consumed": 699402,
+        "trailing_bytes": 546,
+        "chunks": [
+          {
+            "compressed_bytes": 36537,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40111,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 41412,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 39278,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40772,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 28347,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 27714,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 13045,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 5558,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 25180,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 43983,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40397,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 38928,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40695,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 42927,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40621,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 40669,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 36132,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 38530,
+            "output_bytes": 65536
+          },
+          {
+            "compressed_bytes": 38463,
+            "output_bytes": 62200
+          }
+        ]
+      }
+    },
+    {
+      "component": "06",
+      "package_payload_offset": "0x2185b0",
+      "size": 353175,
+      "sha256": "076ac121e22c5911bc213c9d80e81371d40cffd45705165eae6c67e470eb27af",
+      "table_sha256": "076ac121e22c5911bc213c9d80e81371d40cffd45705165eae6c67e470eb27af",
+      "matches": true,
+      "file": "component_06.bin",
+      "compression": {
+        "format": "raw",
+        "trailing_bytes": 514
+      }
+    },
+    {
+      "component": "07",
+      "package_payload_offset": "0x26eb49",
+      "size": 778240,
+      "sha256": "fded9550641fbdc427458d145be31d850c9e62e013ff995ab3fdea77c26cab77",
+      "table_sha256": "fded9550641fbdc427458d145be31d850c9e62e013ff995ab3fdea77c26cab77",
+      "matches": true,
+      "file": "component_07.bin",
+      "compression": {
+        "format": "raw",
+        "trailing_bytes": 514
+      }
+    },
+    {
+      "component": "09",
+      "package_payload_offset": "0x32cd4b",
+      "size": 56552,
+      "sha256": "60e924447ce68a21fc3fbc74927fe1bdd4e03eb98bd788682427d8bdb8091fe3",
+      "table_sha256": "60e924447ce68a21fc3fbc74927fe1bdd4e03eb98bd788682427d8bdb8091fe3",
+      "matches": true,
+      "file": "component_09.bin",
+      "compression": {
+        "format": "raw",
+        "trailing_bytes": 514
+      }
+    },
+    {
+      "component": "0A",
+      "package_payload_offset": "0x33ac35",
+      "size": 252800,
+      "sha256": "f27e321dd3f8348d50f15ba78e350bb4e17434dd9da02457dbfa7fe11f4f6bbc",
+      "table_sha256": "f27e321dd3f8348d50f15ba78e350bb4e17434dd9da02457dbfa7fe11f4f6bbc",
+      "matches": true,
+      "file": "component_0A.bin",
+      "compression": {
+        "format": "raw",
+        "trailing_bytes": 514
+      }
+    }
+  ]
+}

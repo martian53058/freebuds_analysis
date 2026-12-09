@@ -86,3 +86,31 @@ INFERRED_STRONG: `0x2B/0x58` is the best phone-side enable/disable candidate; `0
 UNKNOWN: actual HVS on-air request frame, SPP-to-HVS ingress bridge, class-3 physical peer, session token meaning, `0x2B/0x5A` field semantics, pose axes/order/units/timing and real-device head-tracking operation.
 
 No undocumented command was sent and no firmware was changed.
+
+
+## 8. External cross-project lead: 0x2B/0xB4 spatial-audio mode
+
+A targeted review of the public HuaweiPods repository found a separate, newer-model feature family:
+
+- FreeBuds 7i controller queries spatial mode using `5A000A002BB4010118020003009B3F`.
+- It writes spatial mode using `2B B4`, feature TLV tag 1 = `0x18`, then tag 2 = mode: `0` off, `1` head tracking, `2` fixed.
+- The same controller queries head-motion gesture state using feature `0x0B`, tag 2, and maps it separately from spatial mode.
+- FreeBuds 7 adaptation notes describe the same `2B B4` feature 0x18 mode mapping, and state that write + state readback were tested on FreeBuds 7.
+- FreeClip 2 also has a corresponding implementation and capture-backed test fixtures.
+
+**Crucial model boundary:** the inspected HuaweiPods route table/controller has no matching FreeBuds Pro 3 spatial-audio mode controller or verified Pro 3 `2B B4 / feature 0x18` capture. The public implementation documents Pro 3 for ANC and other settings, but its 2BB4 spatial-mode proof is for 7 / 7i / FreeClip 2 / Pro 5 families. This is a high-value hypothesis to investigate in Pro 3 firmware, not a command to send to Pro 3. Do not copy the FreeBuds 7 packet to Pro 3 without a Pro 3-specific code path or real capture.
+
+This is an important additional search target: inspect the Pro 3 command table for 0x2B/0xB4 and related feature dispatch, and determine whether Pro 3's older/internal 0x2B/0x58 HVS handler is a separate generation of the spatial mode mechanism or the same feature exposed through a different route.
+
+## 9. Android OS delivery boundary
+
+AOSP defines a Bluetooth/USB HID head-tracker protocol for Android 13+ and explains that the Android device must be configured to support that HID head tracker. For Bluetooth spatial audio, pose must be reported over the HID protocol when head tracking is enabled. Therefore there are two separate Android-side deliverables:
+
+1. **Vendor control/telemetry:** activate the Pro 3 HVS session and retrieve its pose over the actual earbud transport.
+2. **Android spatializer integration:** expose the pose through an Android-compatible head-tracker path (potentially HID over Bluetooth, or a supported OEM dynamic sensor path). A normal app reading an SPP socket and drawing a quaternion does not automatically make Android's system spatializer consume it.
+
+AOSP references:
+- https://source.android.com/docs/core/interaction/sensors/head-tracker-hid-protocol
+- https://source.android.com/docs/core/audio/implement-spatial-audio
+
+This makes the final requirement broader than merely parsing `2B59`: the Android host must receive pose in a system-recognized head-tracker interface, and device/OEM support for that interface must be checked separately.

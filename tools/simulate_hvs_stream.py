@@ -13,7 +13,7 @@ def run(payload):
     targets = payload["target_times"]
     field1 = bytes.fromhex(payload["field1_hex"])
     if len(field1) != 4:
-        raise ValueError("field1_hex must contain four opaque bytes")
+        raise ValueError("field1_hex must contain four little-endian sequence bytes")
     if len(samples) < 4 or len(times) != len(samples) or len(targets) != len(samples) - 3:
         raise ValueError("expected one target for each complete four-sample window")
     if any(not math.isfinite(t) for t in [*times, *targets]):
@@ -27,13 +27,14 @@ def run(payload):
         if target < times[i+3]:
             raise ValueError("prediction target precedes the final sample")
         prediction = predict_quaternion(samples[i:i+4], times[i:i+4], target)
-        body = encode(field1, struct.pack("<4f", *prediction))
+        sequence = (int.from_bytes(field1, "little") + i) & 0xffffffff
+        body = encode(sequence.to_bytes(4, "little"), struct.pack("<4f", *prediction))
         frames.append({"window": [i, i+3], "target_time": target,
                        "model_components": list(prediction), "body_hex": body.hex(),
                        "decoded": decode(body)})
     return {"model_only": True, "hardware_execution": False, "frames": frames,
             "limitations": ["caller-supplied quaternion history, not IMU/AHRS",
-                            "not bit-exact firmware, unknown component order and horizon",
+                            "not bit-exact firmware, scalar-first input, unknown actual axes and horizon",
                             "internal HVS body only, not Bluetooth framing"]}
 
 def main():

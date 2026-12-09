@@ -2,7 +2,7 @@
 """Read-only decoder for FreeBuds Pro 3 RFCOMM/SPP application frames.
 
 No Bluetooth connection or write operation is implemented. The parser expects
-the Pro 3 framing: 5A, flags=00, uint16 little-endian length, group, command,
+the Pro 3 framing: 5A, uint16 big-endian length, flags=00, group, command,
 TLVs, CRC16/XMODEM (big-endian).
 """
 from __future__ import annotations
@@ -46,9 +46,9 @@ def parse_tlvs(data: bytes) -> dict[int, bytes]:
 
 
 def decode_frame(frame: bytes) -> dict:
-    if len(frame) < 8 or frame[0:2] != b"\x5a\x00":
+    if len(frame) < 8 or frame[0] != 0x5a or frame[3] != 0:
         raise ValueError("not a Pro 3 SPP frame")
-    payload_length = int.from_bytes(frame[2:4], "little")
+    payload_length = int.from_bytes(frame[1:3], "big")
     if len(frame) != 5 + payload_length:
         raise ValueError("frame length mismatch")
     expected_crc = int.from_bytes(frame[-2:], "big")
@@ -60,7 +60,7 @@ def decode_frame(frame: bytes) -> dict:
     result = {
         "group": group,
         "command": command,
-        "flags": frame[1],
+        "flags": frame[3],
         "payload_length": payload_length,
         "raw_hex": frame.hex(),
         "tlvs": {f"0x{k:02x}": v.hex() for k, v in fields.items()},
@@ -75,7 +75,11 @@ def decode_frame(frame: bytes) -> dict:
             result["hvs_control_interpretation"] = "0=disable, 1=enable (static handler inference)"
         if 2 in fields and len(fields[2]) == 1:
             result["hvs_ack_status_raw"] = fields[2][0]
-            result["hvs_ack_status_meaning"] = "unknown; do not infer success from ACK alone"
+            result["hvs_ack_status_meaning"] = {0: "handler accepted; task/stream gates still apply", 1: "global state rejected", 2: "active saved-session ownership conflict"}.get(fields[2][0], "unknown raw status")
+    elif group == 0x2b and command == 0xa7:
+        if 1 in fields and len(fields[1]) == 1:
+            result["hvs_restore_value_raw"] = fields[1][0]
+            result["interpretation"] = "desired/restore flag candidate; not immediate runtime enable"
     elif group == 0x2b and command == 0x5a:
         result["fixed_status_fields"] = {
             f"tag_{tag}": value[0] if len(value) == 1 else None
@@ -99,7 +103,7 @@ class Pro3SppParser:
     def feed(self, chunk: bytes):
         self.buffer.extend(chunk)
         while self.buffer:
-            start = self.buffer.find(b"\x5a\x00")
+            start = self.buffer.find(b"\x5a")
             if start < 0:
                 keep = 1 if self.buffer[-1] == 0x5a else 0
                 discard = len(self.buffer) - keep
@@ -112,8 +116,8 @@ class Pro3SppParser:
                 del self.buffer[:start]
             if len(self.buffer) < 4:
                 break
-            payload_length = int.from_bytes(self.buffer[2:4], "little")
-            if not 3 <= payload_length <= MAX_FRAME_LENGTH:
+            payload_length = int.from_bytes(self.buffer[1:3], "big")
+            if self.buffer[3] != 0 or not 3 <= payload_length <= MAX_FRAME_LENGTH:
                 self.stats["bad_length"] += 1
                 del self.buffer[0]
                 continue

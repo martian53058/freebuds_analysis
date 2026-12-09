@@ -1505,5 +1505,40 @@
       "https://source.android.com/docs/core/interaction/sensors/head-tracker-hid-protocol",
       "https://source.android.com/docs/core/audio/implement-spatial-audio"
     ]
+  },
+  "native_hvs_session_crosscore": {
+    "report": "research/2026-12-10-hvs-session-crosscore-and-restore.md",
+    "evidence": "analysis/component05/hvs-session-crosscore.json",
+    "disassembly": "disassembly/hvs_session",
+    "runtime_flag": "0x002AC708",
+    "desired_restore_flag": "0x002AC715",
+    "session_registry_active_identity": "0x002ABEF7",
+    "incoming_context": "0x002AC6C4",
+    "saved_header": "0x002AC709",
+    "ownership_reject": "S==A && S!=C && (runtime_on || request_on)",
+    "start_gate": [
+      "0x002ABE51 == 1",
+      "0x002ABE53 == 1",
+      "0x002AC5E9 == 0"
+    ],
+    "stream_additional_gate": "0x002ABF32 == 2",
+    "event_8400_producer_component03": "0xBE180",
+    "event_8400_consumer_component05": "0x10155690",
+    "control_2BA7_handler": "0x10164714",
+    "component03_811d_receiver": "0xBDC24",
+    "controller_request_opcode_candidate": "0xFC0B",
+    "controller_request_subtypes": [
+      "0x70",
+      "0x71"
+    ],
+    "hardware_verified": false,
+    "targeted_host_tests_passed": 6,
+    "next": "resolve gate semantics, audio rendering / ANCHT and physical route; controlled hardware evidence",
+    "full_regression": {
+      "modules_passed": 29,
+      "failed": 0,
+      "timed_out": 0,
+      "not_run": 0
+    }
   }
 }

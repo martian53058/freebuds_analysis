@@ -47,7 +47,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(x["acl_stats"]["complete_l2cap"], 4)
         self.assertEqual([e["kind"] for e in x["candidate_events"]], ["control","pose","control"])
         self.assertEqual([e["seconds"] for e in x["candidate_events"]], [0,1.5,2])
-        self.assertEqual(x["candidate_events"][1]["candidate"]["candidate_float_components"], [1,0,0,0])
+        self.assertEqual(x["candidate_events"][1]["candidate"]["quaternion_wxyz"], [1,0,0,0])
         self.assertEqual(x["candidate_events"][1]["offset_in_l2cap"], 6)
         self.assertTrue(x["candidate_events"][0]["candidate"]["enable"])
         self.assertFalse(x["candidate_events"][2]["candidate"]["enable"])

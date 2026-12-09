@@ -252,3 +252,9 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
 - Resolved 2B59 tag1 as a uint32 LE sequence counter and tag2 as a scalar-first w,x,y,z float32 quaternion (high-confidence static inference).
 - Found the SHID EAR HID service UUID 0x1124 and decoded its 80-byte mouse/Consumer descriptor; it is not an AOSP head-tracker HID.
 - Added offline read-only Pro 3 SPP decoder and regression tests. No undocumented writes or firmware modifications.
+
+## 2026-12-10 — HVS ownership/restore and Component03 controller checkpoint
+- Corrected 2B58 ownership and ACK semantics; located 0x8400 producer/consumer, 2BA7 desired-state setter, state gates and role predicate.
+- Located cross-core 0x811D receiver and FC0B controller request candidate; preserved exact disassembly and reproducible host branch-execution tests.
+- Native HVS live activation and system spatial audio still unverified; no undocumented writes sent.
+- Corrected SPP length/flag layout and aligned offline pose simulation with scalar-first quaternion/sequence decoding. Full functional regression: 29 modules passed.

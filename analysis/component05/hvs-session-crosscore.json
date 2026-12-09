@@ -1,0 +1,115 @@
+{
+  "tables": [
+    {
+      "component": "05",
+      "payload_offset": "0x67ed8",
+      "id": "0x58",
+      "thumb_pointer": "0x101643d1",
+      "address_space": "source address"
+    },
+    {
+      "component": "05",
+      "payload_offset": "0x67ee0",
+      "id": "0xa7",
+      "thumb_pointer": "0x10164715",
+      "address_space": "source address"
+    },
+    {
+      "component": "05",
+      "payload_offset": "0x67ee8",
+      "id": "0x5a",
+      "thumb_pointer": "0x10164905",
+      "address_space": "source address"
+    },
+    {
+      "component": "05",
+      "payload_offset": "0x67908",
+      "id": "0x8400",
+      "thumb_pointer": "0x10155691",
+      "address_space": "source address"
+    },
+    {
+      "component": "05",
+      "payload_offset": "0x67d18",
+      "id": "0x58",
+      "thumb_pointer": "0x101646a5",
+      "address_space": "source address"
+    },
+    {
+      "component": "05",
+      "payload_offset": "0x67d20",
+      "id": "0xa7",
+      "thumb_pointer": "0x10164839",
+      "address_space": "source address"
+    },
+    {
+      "component": "03",
+      "payload_offset": "0xded7c",
+      "id": "0x811d",
+      "thumb_pointer": "0xbdc25",
+      "address_space": "runtime address"
+    },
+    {
+      "component": "03",
+      "payload_offset": "0xdede4",
+      "id": "0x8128",
+      "thumb_pointer": "0xbee49",
+      "address_space": "runtime address"
+    },
+    {
+      "component": "03",
+      "payload_offset": "0xdf174",
+      "id": "0x82",
+      "thumb_pointer": "0x97b03",
+      "address_space": "runtime address"
+    }
+  ],
+  "component03_event_descriptors": [
+    {
+      "id": "0x8400",
+      "payload_offset": "0xdeec4",
+      "length": 8,
+      "selector": 1,
+      "reserved": 0
+    },
+    {
+      "id": "0x8410",
+      "payload_offset": "0xdef24",
+      "length": 8,
+      "selector": 1,
+      "reserved": 0
+    }
+  ],
+  "disassembly_paths": [
+    "component_05/dispatch_context.asm",
+    "component_05/session_event_dispatch.asm",
+    "component_05/session_event_8400.asm",
+    "component_05/session_manager.asm",
+    "component_05/active_session_getter.asm",
+    "component_05/session_selection.asm",
+    "component_05/runtime_request.asm",
+    "component_05/runtime_sync.asm",
+    "component_05/restore_request.asm",
+    "component_05/restore_read.asm",
+    "component_05/restore_sync.asm",
+    "component_05/restore_ipc.asm",
+    "component_05/event8_gate.asm",
+    "component_05/runtime_gate.asm",
+    "component_05/restore_gate.asm",
+    "component_05/stream_gate.asm",
+    "component_05/state_writer.asm",
+    "component_03/session_event_producer.asm",
+    "component_03/session_event_sender.asm",
+    "component_03/internal_event_descriptor_dispatch.asm",
+    "component_03/internal_event_frame.asm",
+    "component_03/session_event_caller.asm",
+    "component_03/receiver_811d.asm",
+    "component_03/receiver_queue.asm",
+    "component_03/queue_handler.asm",
+    "component_03/connection_record.asm",
+    "component_03/hvs_controller_request.asm",
+    "component_03/controller_vendor_command.asm",
+    "component_03/controller_enqueue.asm"
+  ],
+  "scope": "static extraction only; no file identity check, no device communication"
+}

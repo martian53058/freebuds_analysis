@@ -391,3 +391,6 @@ Task37 counter RAM 0x002B42A4 increments at 0x1018ACAA and is copied to record 0
 
 ## HVS-ANDROID-018 — SHID EAR HID is not Android HeadTracker
 Component03 SHID EAR profile dynamically registers UUID 0x1124 with PSM 0x11/0x13 and copies an 80-byte descriptor at runtime 0x8FFC6. Descriptor is Mouse/Pointer (buttons and relative X/Y/Wheel) plus Consumer controls (Report IDs 2 and 3). It lacks Sensor Usage Page 0x20, Custom Value 1 usage 0xE1 and AOSP #AndroidHeadTracker#1.0 string. Thus it is a real HID profile but not the AOSP head-tracker interface. See analysis/component03/shid-ear-hid-report-descriptor.json.
+
+## HVS-ANDROID-019–023 — session, restore, controller
+See research/2026-12-10-hvs-session-crosscore-and-restore.md for the exact branch predicates, raw address spaces, function offsets, competing interpretations and reproduction. CONFIRMED_STATIC: corrected ownership conditions; incoming 12-byte context source; 03 0x8400 producer and 05 0x8400 dispatch consumer; 2BA7 desired/restore state and distinct synchronization path; gate/role bytes; 03 0x811D receiver and controller-side FC0B request. INFERRED_STRONG: cross-core queue 0x82 consumer chain and connection lifecycle semantics. UNKNOWN: exact ordinary Android SPP session conditions, live HVS packets, controller vendor request semantics and native DSP rendering.

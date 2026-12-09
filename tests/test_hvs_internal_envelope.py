@@ -17,7 +17,7 @@ class EnvelopeTest(unittest.TestCase):
         row=decode_envelope(header+body)
         self.assertEqual(row["body_length"],26)
         self.assertEqual(row["subtype"],9)
-        self.assertEqual(row["pose"]["candidate_float_components"],[1,0,0,0])
+        self.assertEqual(row["pose"]["quaternion_wxyz"],[1,0,0,0])
         for bad in (header[:10],header+body[:-1],header+body+b"\0",header+bytes(26)):
             with self.assertRaises(ValueError):decode_envelope(bad)
 

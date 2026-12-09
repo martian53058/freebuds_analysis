@@ -295,3 +295,12 @@ The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/
 - [ ] Resolve 2B59 quaternion coordinate frame, axes, handedness, sign continuity, sample rate and prediction horizon from controlled movement.
 - [ ] Establish whether 2B5A is a required read-only query/handshake; its three returned fields remain semantically unknown.
 - [ ] Keep SHID EAR classified as mouse/Consumer HID, not Android HeadTracker; system-wide Spatializer requires a compatible HID/sensor or privileged/OEM bridge.
+
+## Native HVS remaining after cross-core checkpoint
+- [x] Identify Component03 source of 0x8400 and Component05 consumer. Exact profile/event semantics further upstream remain open.
+- [x] Recover exact 2B58 rejection predicate and additional event/stream gates.
+- [x] Identify separate 2BA7 desired/restore control and its synchronization endpoint.
+- [x] Identify Component03 0x811D callback and downstream controller request candidate FC0B.
+- [ ] Resolve physical meaning of wear/link/role hypotheses for 0x002ABE51/53, 0x002AC5E9 and 0x002ABF32. Follow 0x1F5 event path and state writer call sites.
+- [ ] Determine native audio path vs phone rendering via 0x8128/type0xF and Component04 ANCHT IPC. Do not conflate controller command with DSP.
+- [ ] Native HVS-only Android hardware test: explicit start, ACK, real movement correlated pose/sequence, stop, reconnect and actual audio behavior. Then coordinate mapping and platform spatializer integration if required. User approval for candidate control experiment requested, pending at checkpoint.

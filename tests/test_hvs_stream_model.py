@@ -23,10 +23,11 @@ class HVSStreamModelTests(unittest.TestCase):
             body = bytes.fromhex(frame["body_hex"])
             self.assertEqual(len(body), 26)
             self.assertEqual(body[:4].hex(), "2b590104")
-            components = frame["decoded"]["candidate_float_components"]
+            self.assertEqual(frame["decoded"]["sequence"], n)
+            components = frame["decoded"]["quaternion_wxyz"]
             self.assertAlmostEqual(sum(v*v for v in components), 1.0, places=6)
-            self.assertGreater(components[2], last)
-            last = components[2]
+            self.assertGreater(components[3], last)
+            last = components[3]
             for a, b in zip(components, frame["model_components"]):
                 self.assertAlmostEqual(a, b, places=6)
 

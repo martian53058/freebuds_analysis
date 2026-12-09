@@ -20,7 +20,7 @@ class ReceiverTest(unittest.TestCase):
             p=Parser()
             rows=list(p.feed(self.frame[:n]))+list(p.feed(self.frame[n:]))
             self.assertEqual(len(rows),1)
-            self.assertEqual(rows[0]["candidate_float_components"],[1,0,0,0])
+            self.assertEqual(rows[0]["quaternion_wxyz"],[1,0,0,0])
             self.assertEqual(p.stats()["trailing_bytes"],0)
 
     def test_known_other_model_crc_and_filter(self):
@@ -52,7 +52,7 @@ class ReceiverTest(unittest.TestCase):
         row=list(p.feed(frame))[0]
         self.assertEqual(row["message_id"],0x8307)
         self.assertEqual(row["sequence"],17)
-        self.assertEqual(row["candidate_float_components"],[1,0,0,0])
+        self.assertEqual(row["quaternion_wxyz"],[1,0,0,0])
         self.assertEqual(row["framing"],"component05 nested commu candidate")
 
     def test_real_socket_stream_end_to_end(self):

@@ -14,7 +14,7 @@ from decode_hvs_pose_body import encode as encode_pose_body
 
 def make_frame(body: bytes) -> bytes:
     payload_length = len(body) + 1
-    without_crc = b"\x5a\x00" + payload_length.to_bytes(2, "little") + body
+    without_crc = b"\x5a" + payload_length.to_bytes(2, "big") + b"\x00" + body
     return without_crc + crc16_xmodem(without_crc).to_bytes(2, "big")
 
 
@@ -53,6 +53,25 @@ class Pro3SppDecoderTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["command"], 0x2A)
         self.assertEqual(parser.finish()["valid_frames"], 1)
+
+    def test_big_endian_multibyte_length_and_fragmentation(self):
+        body = bytes.fromhex("2b5a") + bytes([1, 255]) + bytes(255)
+        frame = make_frame(body)
+        self.assertEqual(frame[:4], bytes.fromhex("5a010400"))
+        parser = Pro3SppParser()
+        rows = []
+        for byte in frame:
+            rows.extend(parser.feed(bytes([byte])))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["payload_length"], 260)
+        self.assertEqual(rows[0]["flags"], 0)
+
+    def test_ack_and_restore_semantics(self):
+        ack = decode_frame(make_frame(bytes.fromhex("2b58020102")))
+        self.assertIn("ownership", ack["hvs_ack_status_meaning"])
+        restore = decode_frame(make_frame(bytes.fromhex("2ba7010101")))
+        self.assertEqual(restore["hvs_restore_value_raw"], 1)
+        self.assertIn("not immediate", restore["interpretation"])
 
     def test_bad_crc_is_discarded(self):
         frame = bytearray(bytes.fromhex("5a0005002b2a0100427e"))

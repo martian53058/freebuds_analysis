@@ -114,3 +114,8 @@ AOSP references:
 - https://source.android.com/docs/core/audio/implement-spatial-audio
 
 This makes the final requirement broader than merely parsing `2B59`: the Android host must receive pose in a system-recognized head-tracker interface, and device/OEM support for that interface must be checked separately.
+
+
+## Follow-up report
+
+The next-stage analysis has expanded this initial static review. See research/2026-12-10-pro3-hvs-spp-hid-pose-format.md for the Pro 3 SPP/RFCOMM binding, six-byte session guard, sequence-counter and scalar-first quaternion recovery, and SHID EAR HID descriptor analysis.

@@ -244,3 +244,11 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
 - Recorded 2B59 task-38 pose serialization (tag1=4 bytes, tag2=16 bytes) and 2B5A fixed three-field response with unknown semantics.
 - Confirmed static SPP channel 1 and the owner's basic Android SPP battery read, while leaving the HVS class-3-to-SPP physical bridge explicitly unresolved.
 - Added the next static task: trace component03 SPP RX/TX to HVS dispatch/class3. No undocumented write or firmware modification.
+
+
+## 2026-12-10 — Pro 3 SPP/HID/pose format follow-up
+- Bound the 2B58/2B59 HVS route strongly to the known Pro 3 SPP/RFCOMM command/reply path; calculated enable/disable frame candidates without transmitting them.
+- Recovered the 2B58 six-byte session identity guard and left its producer as the next P0.
+- Resolved 2B59 tag1 as a uint32 LE sequence counter and tag2 as a scalar-first w,x,y,z float32 quaternion (high-confidence static inference).
+- Found the SHID EAR HID service UUID 0x1124 and decoded its 80-byte mouse/Consumer descriptor; it is not an AOSP head-tracker HID.
+- Added offline read-only Pro 3 SPP decoder and regression tests. No undocumented writes or firmware modifications.

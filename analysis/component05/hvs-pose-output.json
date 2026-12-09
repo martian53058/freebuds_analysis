@@ -93,7 +93,21 @@
     "queue_call": "0x1018af70",
     "queue_veneer": "0x101ce768",
     "destination_task": 38,
-    "record_subtype": 0
+    "record_subtype": 0,
+    "sequence_counter_ram": "0x002B42A4",
+    "sequence_increment_source": "0x1018ACAA",
+    "sequence_record_ram": "0x002B427C",
+    "sequence_store_source": "0x1018AEC0",
+    "quaternion_source_function": "0x100E3B4C",
+    "quaternion_wrapper": "0x100DEAA8",
+    "quaternion_identity_initialization": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "quaternion_order": "w,x,y,z (scalar first)",
+    "additional_three_float_semantics": "UNKNOWN; present at 0x002B4294 but not serialized in 0x2B59"
   },
   "consumer": {
     "task": 38,
@@ -117,12 +131,14 @@
       {
         "type": 1,
         "length": 4,
-        "record_offset": 0
+        "record_offset": 0,
+        "semantic": "uint32 little-endian sequence counter copied from 0x002B427C"
       },
       {
         "type": 2,
         "length": 16,
-        "record_offset": 4
+        "record_offset": 4,
+        "semantic": "four float32 quaternion components in w,x,y,z order (high-confidence static inference)"
       }
     ],
     "internal_body_length": 26,
@@ -131,10 +147,48 @@
     "lower_message_call": "0x10163e04"
   },
   "limitations": [
-    "Resolved: event 4 sets r4=1, branches to the gate and passes default callback; actual runtime delivery not demonstrated.",
+    "Resolved statically: event 4 sets r4=1, branches to the gate and passes the default callback; actual runtime delivery not demonstrated.",
     "Task38 sends only under additional state conditions; one branch replaces orientation with identity-like values.",
-    "Group 0x2b command 0x59 is confirmed in internal serialized body, not an on-air transport frame; no capture.",
-    "Fourth component order and meaning of field1 not established."
+    "The internal 0x2B/0x59 body contains tag1 sequence counter (uint32 LE) and tag2 scalar-first quaternion (w,x,y,z; float32 LE). This is high-confidence static inference, not a live over-air capture.",
+    "Quaternion coordinate frame, axis mapping, sign convention in motion, sample rate, timestamp scale and prediction horizon remain unknown; live movement capture required.",
+    "The additional three-float vector at 0x002B4294 and status word at offset 20 are not serialized in the 0x2B/0x59 fields."
   ],
-  "event4_gate_evidence": "analysis/component05/event4-output-gate.json"
+  "event4_gate_evidence": "analysis/component05/event4-output-gate.json",
+  "pose_record_layout": {
+    "record_base": "0x002B427C",
+    "sequence_counter": {
+      "offset": 0,
+      "size": 4,
+      "source_counter_ram": "0x002B42A4",
+      "increment_source": "0x1018ACAA",
+      "store_source": "0x1018AEC0"
+    },
+    "quaternion": {
+      "offset": 4,
+      "size": 16,
+      "ram": "0x002B4280",
+      "source_function": "0x100E3B4C",
+      "wrapper": "0x100DEAA8",
+      "order": "w,x,y,z",
+      "encoding": "IEEE-754 float32 little-endian",
+      "identity_initialization": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "status_word": {
+      "offset": 20,
+      "size": 4,
+      "ram": "0x002B4290",
+      "semantics": "UNKNOWN"
+    },
+    "additional_vector": {
+      "offset": 24,
+      "size": 12,
+      "ram": "0x002B4294",
+      "semantics": "UNKNOWN; not included in 0x2B59 serializer"
+    }
+  }
 }

@@ -103,3 +103,6 @@ Read research/2026-12-09-class3-commu-and-component03-correction.md first. 03/04
 
 ## Latest control/mailbox checkpoint
 Read research/2026-12-09-hvs-control-and-mailbox.md before new work. Internal 0x58 handler 0x101643D0 uses tag1 and sends event8 to task37; 0x2B/0x58 tag2 response. Do not treat as verified air command. Backend initialized by 0x100A1934 -> 0x100A1E08; mailbox-like notify MMIO 0x52000034, peer unknown. Next acceptance requires real paired Pro3 capture; offline fixtures must not be transmitted.
+
+## Source custody checkpoint (2026-12-09)
+Before repeating any artifact recovery, read docs/artifacts/source-custody-audit-2026-12-09.json. Its private bundle is verified but is not public GitHub content. Never circumvent a rejected public raw-layer publication. Use an explicitly authorized private source location and the fail-closed verifier (tools/verify_handoff_artifacts.py) to check exact files before analysis. The public derived records remain the source of truth for prior evidence. Distinguish source custody, host regression and actual earbud tests.

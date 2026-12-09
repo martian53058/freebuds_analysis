@@ -1221,14 +1221,14 @@
     "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
     "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
     "binary_upload_authorized_by_repository_owner": true,
-    "current_source_layer_manifest": "docs/artifacts/component03-04-source-layer-2026-12-09.json",
-    "source_archive_status": "private source available; publication blocked",
-    "component_payloads_status": "05 raw and xz pinned on GitHub; 03 and 04 hash-verified locally, raw publication blocked; derived metadata committed",
+    "current_source_layer_manifest": "docs/artifacts/source-custody-audit-2026-12-09.json",
+    "source_archive_status": "verified private source bundle retained; public raw publication blocked",
+    "component_payloads_status": "all eight and 17 LittleFS root resources verified in private bundle; 05 raw/XZ public; no other raw components publicly present",
     "next_stage": "HT-HARDWARE-ACCEPTANCE-11",
     "next_stage_gate": "actual paired Pro3 + authorized feature-toggle and motion capture",
-    "current_stage": "HT-CONTROL-MAILBOX-10",
-    "current_stage_status": "control body and event8 task37 path, commu internal mailbox notification statically traced; external protocol and runtime verification blocked by absent device",
-    "current_stage_report": "research/2026-12-09-hvs-control-and-mailbox.md",
+    "current_stage": "HT-ARTIFACT-CUSTODY-11",
+    "current_stage_status": "source custody audit, private recovery and fail-closed verifier complete; no external/hardware protocol advancement",
+    "current_stage_report": "research/2026-12-09-source-custody-audit.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
     "next_stage_scope": "external service, session, enable/disable and live orientation validation",
     "do_not_repeat": [
@@ -1237,7 +1237,21 @@
       "component extraction",
       "SBC decoding",
       "AT command table and control-handler decoding"
-    ]
+    ],
+    "private_bundle": {
+      "filename": "freebuds_pro3_private_source_layers_2026-12-09.zip",
+      "size": 11075959,
+      "sha256": "dc25fc862171355379cb6a0b249a4ccdcce6ab9ed9d4cebf17dfdf5f4fa08254",
+      "members": 31,
+      "location": "authorized owner private storage; no access link in public repo"
+    },
+    "local_regression": {
+      "modules": 25,
+      "tests": 75,
+      "failed": 0,
+      "skipped": 0,
+      "timed_out": 0
+    }
   },
   "hvs_class3_binding": {
     "evidence": "analysis/component05/hvs-class-binding.json",

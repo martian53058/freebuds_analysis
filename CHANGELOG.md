@@ -193,3 +193,7 @@
 - Revalidated component-05 ARM Thumb mapping, task/module strings, predictor arithmetic, quaternion helper cluster and LiteAIRotationPredict descriptor.
 - Corrected component-09 FSB Debug UART device ID to 4; 115200 baud and /sss path are confirmed. MTS UART binding remains unknown.
 - Added host-side scripts and tests; host tests do not validate physical UART hardware.
+
+## 2026-12-09 — source custody and fail-closed artifact verification
+- Audited public tree; recovered 31 verified source/intermediate members in private archive; added exhaustive machine-readable path, size and SHA-256 inventory; no additional public binaries.
+- Added source layer verifier and six dynamic tests, retained full host regression (75/75, 25 modules, no skips). Hardware acceptance unchanged.

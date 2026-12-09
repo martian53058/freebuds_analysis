@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-09
 
+## 2026-12-09 source custody checkpoint (newest)
+- Audited public main at `dcaa1ac684fa463b13be2f80724638e68fc8a8ab`: 201 Git blobs, 100 analysis/disassembly files, only component05 raw and XZ among the 31 expected private source-layer members. Do not equate a local copy with an uploaded copy.
+- Recovered the existing 03/04/05 copies and required missing sibling layers privately; verified the archive and package digests, all eight component table hashes, 17 reconstructed LittleFS resources (FFmpeg decode 17/17), and all 31 private bundle members. The private archive `freebuds_pro3_private_source_layers_2026-12-09.zip` (11,075,959 bytes, sha256 `dc25fc862171355379cb6a0b249a4ccdcce6ab9ed9d4cebf17dfdf5f4fa08254`) is retained for the authorized owner. It is not uploaded to public main, nor are access links published.
+- Exact paths, lengths, SHA-256 and public presence are in [source custody audit](artifacts/source-custody-audit-2026-12-09.json). `tools/verify_handoff_artifacts.py` refuses missing/mismatched stage artifacts. Verify the private checkout before use. Public raw publication was rejected; do not attempt alternate public upload routes.
+- Full local regression with hash-verified 03/04/05: 25 modules, 75 tests, 0 failures/skips/timeouts. [Log](../research/logs/2026-12-09-handoff-full-regression.txt). Hardware status unchanged: actual paired device and capture absent.
+
 ## 2026-12-09 control and backend (newest)
 
 - Internal command 0x58 handler, tag1 value and queue event8 to task37 resolved; event8 branches explicitly on 1/0; response group 0x2B/0x58 tag2. Strong internal control candidate; external group dispatch, runtime session and exact semantics require hardware.

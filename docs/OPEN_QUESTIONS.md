@@ -231,3 +231,7 @@ See research/2026-12-09-rotation-task-liteai-and-uart-dispatch.md.
 - [ ] Resolve indirect task-create calls through function-pointer tables.
 - [ ] Prove creation callsites and entrypoints for task indices 15, 37, 44 and 47.
 - [ ] Do not label 0x101CEB20 as a task-creation API until its source implementation proves it.
+
+## Current handoff dependencies (2026-12-09)
+- Private source bundle now verified; public custody is incomplete. Owner must identify an authorized private repository or grant an existing private storage location for cross-AI exact binary access; do not represent the public repo as complete.
+- Actual paired FreeBuds Pro 3 capture remains missing. Runtime session, service, coordinate axes and external control/pose protocol are not proven. Prior static HVS findings stand.

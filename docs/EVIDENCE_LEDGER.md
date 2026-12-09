@@ -333,3 +333,6 @@ Report: research/2026-12-09-class3-commu-and-component03-correction.md.
 - HVS-011 CONFIRMED_STATIC: 0x58 -> handler 0x101643D0 -> tag1 lookup -> state 0x002AC708 -> event8 to task37 -> 1/0 branches. Response 0x2B/0x58 tag2; INFERRED_STRONG candidate control body, wire format/session unverified.
 - HVS-012 CONFIRMED_STATIC: 0x100A1934/0x100A1E08 populate backend callback table; commu descriptor sender 0x100AEBB8 calls notifier 0x100ABA30; index0 sets bit0 at MMIO 0x52000034. INFERRED mailbox, recipient unknown.
 See research/2026-12-09-hvs-control-and-mailbox.md, analysis/component05/hvs-control-mailbox.json.
+
+## CUSTODY-011 — Source custody audit and verified private recovery
+CONFIRMED_STATIC: Git tree metadata, pinned expected hashes, exact archive/package and eight component hashes, 17 LittleFS resources, private ZIP integrity and all 31 members verified. Public repository has only component05 raw and XZ among inventory; public raw transfer remains blocked. CONFIRMED_RUNTIME (host only): 75 tests across 25 modules and FFmpeg 17/17. See docs/artifacts/source-custody-audit-2026-12-09.json and research/logs/2026-12-09-handoff-full-regression.txt. No hardware verification or new protocol inference.

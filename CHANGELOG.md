@@ -236,3 +236,11 @@ Component04 ANCHT name and literal reference plus generic Xtensa L32R/store sequ
 **CONFIRMED_RUNTIME (owner screenshot, not raw packet inspection):** the v0.1 research Android app has successfully received a valid public-protocol battery response from an actual HUAWEI FreeBuds Pro 3: overall 63%, left 63%, right 65%, case 43%. Therefore the Android standard SPP UUID connection and direct 5A battery request/response implementation have real-device support. Screenshot also shows offline simulation; v0.1 intentionally disconnects SPP when simulation starts, so its four quaternion-like values are synthetic, not headset telemetry. ANC response, link timing and true HVS commands are not established by this screenshot. Raw RX file was provided but not readable in this session; no fabricated contents, no public raw log upload. Await owner-provided readable bytes or pasted hex.
 
 v0.2 diagnostics separate live connection, battery, ANC and pose from simulation, preserve both independent read responses, and offer bounded text TX/RX capture with relative local timestamps for explicit user copying. No new headset commands or undocumented writes. Raw export retains a snapshot before Android leaves the foreground. New local analyzer tools/analyze_rfcomm_capture.py decodes CRC-valid frames and retains opcode/field evidence for owner-provided captures. Host tests are separate from physical verification. Next: inspect raw capture or v0.2 text log and obtain an official HVS off/on motion capture before sending unproven HVS controls.
+
+
+## 2026-12-10 — Android-only HVS control-path static review
+- Separated the AT^HT diagnostic command path from the HVS phone-side command dispatcher.
+- Recorded 2B58 tag-1 enable/disable candidate, session/state guards, event-8/task-37 activation path and tag-2 acknowledgement.
+- Recorded 2B59 task-38 pose serialization (tag1=4 bytes, tag2=16 bytes) and 2B5A fixed three-field response with unknown semantics.
+- Confirmed static SPP channel 1 and the owner's basic Android SPP battery read, while leaving the HVS class-3-to-SPP physical bridge explicitly unresolved.
+- Added the next static task: trace component03 SPP RX/TX to HVS dispatch/class3. No undocumented write or firmware modification.

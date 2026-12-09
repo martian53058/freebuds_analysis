@@ -273,3 +273,15 @@ Component04 ANCHT name and literal reference plus generic Xtensa L32R/store sequ
 **CONFIRMED_RUNTIME (owner screenshot, not raw packet inspection):** the v0.1 research Android app has successfully received a valid public-protocol battery response from an actual HUAWEI FreeBuds Pro 3: overall 63%, left 63%, right 65%, case 43%. Therefore the Android standard SPP UUID connection and direct 5A battery request/response implementation have real-device support. Screenshot also shows offline simulation; v0.1 intentionally disconnects SPP when simulation starts, so its four quaternion-like values are synthetic, not headset telemetry. ANC response, link timing and true HVS commands are not established by this screenshot. Raw RX file was provided but not readable in this session; no fabricated contents, no public raw log upload. Await owner-provided readable bytes or pasted hex.
 
 v0.2 diagnostics separate live connection, battery, ANC and pose from simulation, preserve both independent read responses, and offer bounded text TX/RX capture with relative local timestamps for explicit user copying. No new headset commands or undocumented writes. Raw export retains a snapshot before Android leaves the foreground. New local analyzer tools/analyze_rfcomm_capture.py decodes CRC-valid frames and retains opcode/field evidence for owner-provided captures. Host tests are separate from physical verification. Next: inspect raw capture or v0.2 text log and obtain an official HVS off/on motion capture before sending unproven HVS controls.
+
+
+## 2026-12-10 — Android-only HVS route (new P0)
+- [ ] Trace component03 SPP receive callbacks into component05 ingress and prove/disprove delivery to the 0x2B/0x58 HVS dispatcher.
+- [ ] Trace class3 callback 0x101C29A0 and table 0x200078A8 to the physical SPP send callback, or prove a different endpoint.
+- [ ] Resolve 0x2B/0x58 six-byte session identity, state/template gates and acknowledgement meanings (0/1/2).
+- [ ] Determine whether 0x2B/0x5A is a required query/handshake; keep its three fields semantically unknown until mapped.
+- [ ] Establish the external frame wrapper for 0x2B/0x58 and 0x2B/0x59; do not equate internal nested commu framing with the direct SPP 0x5A frame.
+- [ ] Establish 0x2B/0x59 float ordering, axes, units, timestamps/rate and teardown behavior.
+- [ ] Keep AT^HT=0/1 classified as an internal diagnostic candidate, not an Android SPP command.
+
+The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/2B5A evidence and no TX direction. No undocumented writes have been sent.

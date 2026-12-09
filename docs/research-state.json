@@ -1232,11 +1232,11 @@
     "current_source_layer_manifest": null,
     "source_archive_status": "public and SHA-256 verified",
     "component_payloads_status": "owner uploaded public components; direct use",
-    "next_stage": "HT-ANDROID-CLIENT-14",
-    "next_stage_gate": "offline protocol/client tests; actual headset unavailable, no guessed command transmission",
-    "current_stage": "HT-SPP-BINDING-13",
-    "current_stage_status": "31/31 GitHub source files verified; SDP and ANC/HVS response convergence established statically",
-    "current_stage_report": "research/2026-12-10-pro3-spp-binding.md",
+    "next_stage": "HT-ANDROID-SPP-ROUTE-15",
+    "next_stage_gate": "Trace component03 SPP receive/send callbacks to component05 HVS command dispatch and class3 output; no undocumented writes.",
+    "current_stage": "HT-ANDROID-CONTROL-STATIC-14",
+    "current_stage_status": "Static review: AT^HT diagnostic path separated from HVS 2B58 control candidate; 2B59 pose output and 2B5A fixed response recorded; SPP physical bridge still unknown.",
+    "current_stage_report": "research/2026-12-10-android-hvs-control-static-review.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
     "next_stage_scope": "external service, session, enable/disable and live orientation validation",
     "do_not_repeat": [
@@ -1364,5 +1364,73 @@
     "pose": "synthetic only",
     "hvs_activation": "not tested",
     "true_hvs_end_to_end": false
+  },
+  "android_hvs_control_review": {
+    "report": "research/2026-12-10-android-hvs-control-static-review.md",
+    "at_ht": {
+      "evidence": "CONFIRMED_STATIC",
+      "candidate_syntax": [
+        "AT^HT=1",
+        "AT^HT=0"
+      ],
+      "handler": "0x101AAB6C",
+      "ingress": "task9 internal selectors AA/AB/AC; physical origin UNKNOWN",
+      "android_spp_binding": false
+    },
+    "hvs_control": {
+      "evidence": "CONFIRMED_STATIC internal handler; INFERRED_STRONG phone-side control",
+      "group_command": "2B58",
+      "handler": "0x101643D0",
+      "request_tlv": "tag1 len1 value0/1",
+      "response_tlv": "tag2 len1",
+      "state_ram": "0x002AC708",
+      "event8_task37": true,
+      "session_guards": true,
+      "on_air_frame": "UNKNOWN"
+    },
+    "hvs_capability": {
+      "group_command": "2B5A",
+      "predicted_response": "2B 5A 01 01 01 02 01 01 03 01 01",
+      "field_semantics": "UNKNOWN"
+    },
+    "hvs_pose": {
+      "evidence": "CONFIRMED_STATIC internal serializer; INFERRED_STRONG orientation semantics",
+      "group_command": "2B59",
+      "tag1_len": 4,
+      "tag2_len": 16,
+      "task37_to_task38": true,
+      "likely_float32_components": 4,
+      "axes_order_units_timing": "UNKNOWN"
+    },
+    "spp": {
+      "uuid": "00001101-0000-1000-8000-00805F9B34FB",
+      "channel": 1,
+      "static_sdp": true,
+      "owner_android_battery_read": "CONFIRMED_RUNTIME",
+      "hvs_route": "UNKNOWN"
+    },
+    "class3": {
+      "candidate_node_ram": "0x002A4F98",
+      "callback": "0x101C29A0",
+      "frame_builder": "0x101C274C",
+      "candidate_ids": [
+        "0x8300",
+        "0x8307"
+      ],
+      "physical_endpoint": "UNKNOWN"
+    },
+    "user_capture": {
+      "file": "pro3-rfcomm_1.bin",
+      "bytes": 101,
+      "valid_crc_frames": 6,
+      "contains_hvs_control": false,
+      "contains_hvs_pose": false,
+      "contains_hvs_capability_response": false,
+      "tx_direction_present": false
+    },
+    "safety": {
+      "undocumented_write_sent": false,
+      "firmware_modified_or_flashed": false
+    }
   }
 }

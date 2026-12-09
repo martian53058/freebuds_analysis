@@ -111,3 +111,7 @@ The AT/HT static control chain is documented in research/2026-12-06-component05-
 ## MTS event dispatch checkpoint
 
 Read research/2026-12-06-component05-mts-event-dispatch-and-task-creation.md before repeating MTS analysis. The event table registration mechanism and service-loop indirect dispatch are statically confirmed. The descriptor array population owner and physical transport remain unresolved.
+
+
+## 2026-12-10 — Android client prototype 0.1
+Native Android source under android/. Native SDP SPP connection, bounded read-only reception, local raw capture export, direct and nested candidate 0x5A parser and separate offline control/pose simulation. No real device writes or system Spatializer integration. Hardware acceptance remains 0%; no real device/capture available. Android Actions workflow builds a debug APK and runs JVM protocol tests; build outcome must be checked separately. The app deliberately does not advertise headset control as functional until the HVS wire/session is established.

@@ -1,0 +1,23 @@
+package org.freebuds.research;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import java.util.*;
+public class ProtocolTest {
+    @Test public void crcVector(){byte[] s="123456789".getBytes(java.nio.charset.StandardCharsets.US_ASCII);assertEquals(0x31c3,Protocol.crc(s,s.length));}
+    @Test public void splitAndMultipleFrames(){
+        byte[] f=Protocol.direct(Protocol.poseFixture(123,new float[]{1,0,0,0}));
+        Protocol.Parser p=new Protocol.Parser();
+        for(int i=0;i<f.length;i++){List<Protocol.Pose> ps=p.feed(new byte[]{f[i]},1);assertEquals(i==f.length-1?1:0,ps.size());}
+        byte[] two=new byte[f.length*2];System.arraycopy(f,0,two,0,f.length);System.arraycopy(f,0,two,f.length,f.length);
+        assertEquals(2,p.feed(two,two.length).size());assertEquals(3,p.poses);
+    }
+    @Test public void badCrcAndNoiseRecovery(){
+        byte[] f=Protocol.direct(Protocol.poseFixture(7,new float[]{1,0,0,0})),bad=f.clone();bad[14]^=1;
+        Protocol.Parser p=new Protocol.Parser();p.feed(new byte[]{1,2,0x5a,0,0},5);assertTrue(p.feed(bad,bad.length).isEmpty());
+        assertEquals(1,p.feed(f,f.length).size());assertTrue(p.badCrc>0);assertTrue(p.badLength>0);
+    }
+    @Test public void decodeOpaqueAndFloats(){byte[] f=Protocol.direct(Protocol.poseFixture(0x12345678,new float[]{.5f,.5f,.5f,.5f}));Protocol.Pose p=new Protocol.Parser().feed(f,f.length).get(0);assertEquals("78563412",Protocol.hex(p.opaque));assertEquals(1,p.norm(),1e-7);}
+    @Test public void malformedAndNonFinite(){byte[] f=Protocol.direct(Protocol.poseFixture(0,new float[]{Float.NaN,0,0,0}));Protocol.Parser p=new Protocol.Parser();assertTrue(p.feed(f,f.length).isEmpty());assertEquals(1,p.invalidPose);}
+    @Test public void controlFixtureNotPose(){Protocol.Parser p=new Protocol.Parser();byte[] f=Protocol.direct(Protocol.controlFixture(true));assertEquals("2B58010101",Protocol.hex(Protocol.controlFixture(true)));assertEquals("2B58010100",Protocol.hex(Protocol.controlFixture(false)));assertTrue(p.feed(f,f.length).isEmpty());assertEquals(1,p.other);}
+    @Test public void nested(){byte[] body=Protocol.poseFixture(0,new float[]{1,0,0,0});byte[] f=new byte[47];f[0]=0x5a;f[2]=42;f[5]=(byte)0x83;f[17]=26;System.arraycopy(body,0,f,19,26);int crc=Protocol.crc(f,45);f[45]=(byte)(crc>>8);f[46]=(byte)crc;assertEquals(1,new Protocol.Parser().feed(f,f.length).size());}
+}

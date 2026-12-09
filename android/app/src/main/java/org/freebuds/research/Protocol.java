@@ -71,7 +71,7 @@ public final class Protocol {
     public static final class Parser {
         private final byte[] buffer=new byte[MAX+5];private int used;
         public long valid, poses, invalidPose, badCrc, badLength, discarded, other, readReplies;
-        public String lastReadReply;
+        public String lastReadReply,lastBatteryReply,lastAncReply;
         public List<Pose> feed(byte[] chunk,int length){
             if(length<0||length>chunk.length)throw new IllegalArgumentException("length");
             List<Pose> output=new ArrayList<>();
@@ -95,7 +95,7 @@ public final class Protocol {
                             output.add(new Pose(Arrays.copyOfRange(buffer,19,total-2),"nested commu / 83xx"));poses++;
                         }else {
                         other++;
-                        if(buffer[3]==0){String reply=readReply(Arrays.copyOfRange(buffer,4,total-2));if(reply!=null){lastReadReply=reply;readReplies++;}}
+                        if(buffer[3]==0){String reply=readReply(Arrays.copyOfRange(buffer,4,total-2));if(reply!=null){lastReadReply=reply;readReplies++;if(buffer[4]==1)lastBatteryReply=reply;else if(buffer[4]==0x2b)lastAncReply=reply;}}
                     }
                     }catch(IllegalArgumentException e){invalidPose++;}
                     consume(total);

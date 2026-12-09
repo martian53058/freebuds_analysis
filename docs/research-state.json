@@ -1319,7 +1319,7 @@
   },
   "android_client": {
     "source": "android/",
-    "version": "0.1-research",
+    "version": "0.2-research",
     "scope": "paired SPP; explicit public read-only battery/ANC queries; candidate pose parser; offline control/pose; local raw export",
     "hardware_validated": false,
     "real_control": false,
@@ -1329,13 +1329,14 @@
     "read_only_handshake": true,
     "second_build": "SDK setup action failed before compilation",
     "independent_jvm_tests": "android/protocol-test",
-    "build_status": "success",
+    "build_status": "CI pending",
     "jvm_tests": "success",
     "android_tests": "success",
     "workflow_run_id": 48350148305,
     "artifact_id": 16308627013,
     "artifact_retention_days": 30,
-    "apk_install_on_actual_device": "not tested"
+    "apk_install_on_actual_device": "not tested",
+    "diagnostics": "independent live and simulation UI; copy bounded local TX/RX hex log"
   },
   "dsp_ancht": {
     "report": "research/2026-12-10-component04-ancht-ipc-literals.md",
@@ -1347,5 +1348,21 @@
     "run_id": 48350148332,
     "result": "success"
   },
-  "hardware_end_to_end_progress_percent": 0
+  "hardware_end_to_end_progress_percent": 0,
+  "first_owner_runtime": {
+    "source": "owner screenshot 2026-12-10",
+    "device_display_name": "HUAWEI FreeBuds Pro 3",
+    "spp_connection": "confirmed by owner screenshot with parsed live battery response",
+    "battery_percent": {
+      "overall": 63,
+      "left": 63,
+      "right": 65,
+      "case": 43
+    },
+    "raw_capture_read": "unavailable due local materialization error",
+    "anc": "unconfirmed",
+    "pose": "synthetic only",
+    "hvs_activation": "not tested",
+    "true_hvs_end_to_end": false
+  }
 }

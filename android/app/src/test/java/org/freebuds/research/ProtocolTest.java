@@ -27,5 +27,15 @@ public class ProtocolTest {
         f=Protocol.direct(new byte[]{0x2b,0x2a,1,2,3,1});p.feed(f,f.length);assertEquals(2,p.readReplies);assertTrue(p.lastReadReply.contains("mode=1"));
         f=Protocol.direct(new byte[]{1,8,1,8,64});p.feed(f,f.length);assertEquals(2,p.readReplies);
     }
+    @Test public void independentReadRepliesAndLog(){
+        Protocol.Parser p=new Protocol.Parser();byte[] b=Protocol.direct(new byte[]{1,8,1,1,63,2,3,63,65,43});
+        byte[] a=Protocol.direct(new byte[]{0x2b,0x2a,1,2,3,1});
+        byte[] both=new byte[b.length+a.length];System.arraycopy(b,0,both,0,b.length);System.arraycopy(a,0,both,b.length,a.length);p.feed(both,both.length);
+        assertTrue(p.lastBatteryReply.contains("63/65/43"));assertTrue(p.lastAncReply.contains("mode=1"));
+        SessionLog log=new SessionLog(256);log.reset(100);log.add(110,true,new byte[]{1,2},2);log.add(125,false,new byte[]{(byte)0xff},1);
+        log.add(150,false,new byte[256],256);
+        String s=log.snapshot();assertTrue(s.contains("10ms TX 2 bytes 0102"));assertTrue(s.contains("25ms RX 1 bytes FF"));assertTrue(s.contains("omitted chunks=1"));assertTrue(s.contains("RX bytes=257"));
+        log.reset(200);assertFalse(log.snapshot().contains("0102"));
+    }
     @Test public void nested(){byte[] body=Protocol.poseFixture(0,new float[]{1,0,0,0});byte[] f=new byte[47];f[0]=0x5a;f[2]=42;f[5]=(byte)0x83;f[17]=26;System.arraycopy(body,0,f,19,26);int crc=Protocol.crc(f,45);f[45]=(byte)(crc>>8);f[46]=(byte)crc;assertEquals(1,new Protocol.Parser().feed(f,f.length).size());}
 }

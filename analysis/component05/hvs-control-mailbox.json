@@ -17,21 +17,50 @@
     "response_group": "0x2b",
     "response_command": "0x58",
     "response_tag": 2,
-    "scope": "internal enable/disable candidate, external request framing/session unverified"
+    "scope": "internal enable/disable handler confirmed; Pro 3 SPP/RFCOMM outer frame is an INFERRED_STRONG candidate through the shared 2B2A dispatcher/reply route; live HVS transaction not captured",
+    "external_frame_candidates": {
+      "enable": "5A0006002B580101014209",
+      "disable": "5A0006002B580101005228",
+      "tlv": "tag1 len1 value 1=enable / 0=disable",
+      "status": "not transmitted; requires explicit controlled hardware validation"
+    },
+    "session_guard": {
+      "handler": "0x101643D0",
+      "session_registry_ram": "0x002ABEF4",
+      "current_session_context_getter": "0x1015C454",
+      "current_session_context_ram": "0x002AC6C4",
+      "six_byte_identity_builder": "0x1014EA9C",
+      "session_registry_manager": "0x1014EC30",
+      "only_direct_manager_caller_found": "0x101556B6",
+      "identity_length": 6,
+      "request_contains_explicit_session_tlv": false,
+      "interpretation": "handler compares a six-byte identity from the internal session registry with the current transport/session context; likely connection-bound peer/session identity, exact producer and semantics unresolved"
+    }
   },
   "commu_backend": {
     "callback_table_ram": "0x200078a8",
     "initializer_source": "0x100a1934",
     "copy_source": "0x100a1e08",
     "copy_length": 44,
-    "callback_sources": {"+0x18": "0x100a16d4", "+0x1c": "0x100a1734", "+0x28": "0x100a16d0"},
+    "callback_sources": {
+      "+0x18": "0x100a16d4",
+      "+0x1c": "0x100a1734",
+      "+0x28": "0x100a16d0"
+    },
     "send_descriptor_source": "0x100aebb8",
     "notify_source": "0x100aba30",
     "index0_notify_source": "0x100aba00",
     "status_mmio": "0x52000030",
     "notify_mmio": "0x52000034",
     "notify_index0_bit": 0,
-    "scope": "mailbox-like memory/notification path; receiver core and external physical route unknown"
+    "scope": "mailbox-like memory/notification path; receiver core and exact physical endpoint unresolved. HVS route to phone is INFERRED_STRONG from the shared class3 lower-message path used by the known Pro 3 2B2A SPP reply."
   },
-  "report": "research/2026-12-09-hvs-control-and-mailbox.md"
+  "report": "research/2026-12-09-hvs-control-and-mailbox.md",
+  "transport_binding": {
+    "known_spp_anchor": "2B2A request/reply on Pro 3 RFCOMM/SPP using UUID 0x1101 channel 1",
+    "shared_dispatcher": true,
+    "shared_generic_reply": true,
+    "hvs_pose_same_lower_message_helper": "0x1014D12C",
+    "confidence": "INFERRED_STRONG, not live-verified"
+  }
 }

@@ -1,0 +1,200 @@
+{
+  "scope": "static literal references, candidate HIF memory mappings and incomplete generic Xtensa decode; no execution or ARM-DSP message association",
+  "capstone": "6.0.0",
+  "names": {
+    "module_ancht": {
+      "string_offset": "0x6fe3c",
+      "runtime_candidate": "0xe80f73ac",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x34190",
+          "runtime_candidate": "0xe80bb700",
+          "segment": 67,
+          "l32r": [
+            {
+              "offset": "0x341c6",
+              "runtime_candidate": "0xe80bb736",
+              "bytes": "21f2ff",
+              "instruction": "l32r a2, . 0xe80bb700"
+            },
+            {
+              "offset": "0x350b2",
+              "runtime_candidate": "0xe80bc622",
+              "bytes": "8137fc",
+              "instruction": "l32r a8, . 0xe80bb700"
+            },
+            {
+              "offset": "0x5b8d5",
+              "runtime_candidate": "0xe80e2e45",
+              "bytes": "812e62",
+              "instruction": "l32r a8, . 0xe80bb700"
+            }
+          ]
+        }
+      ]
+    },
+    "module_histen_tws": {
+      "string_offset": "0x6fe28",
+      "runtime_candidate": "0xe80f7398",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x33264",
+          "runtime_candidate": "0xe80ba7d4",
+          "segment": 67,
+          "l32r": [
+            {
+              "offset": "0x3329a",
+              "runtime_candidate": "0xe80ba80a",
+              "bytes": "21f2ff",
+              "instruction": "l32r a2, . 0xe80ba7d4"
+            },
+            {
+              "offset": "0x3348f",
+              "runtime_candidate": "0xe80ba9ff",
+              "bytes": "8175ff",
+              "instruction": "l32r a8, . 0xe80ba7d4"
+            }
+          ]
+        }
+      ]
+    },
+    "ipc_base_send_message_fifo": {
+      "string_offset": "0x6c1f0",
+      "runtime_candidate": "0xe80f3760",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x7684",
+          "runtime_candidate": "0xe8084d24",
+          "segment": 42,
+          "l32r": []
+        }
+      ]
+    },
+    "ipc_base_send_message_sync": {
+      "string_offset": "0x6c210",
+      "runtime_candidate": "0xe80f3780",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x7668",
+          "runtime_candidate": "0xe8084d08",
+          "segment": 42,
+          "l32r": []
+        }
+      ]
+    },
+    "ipc_base_register_handler": {
+      "string_offset": "0x6c230",
+      "runtime_candidate": "0xe80f37a0",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x98e0",
+          "runtime_candidate": "0xe8090e50",
+          "segment": 67,
+          "l32r": [
+            {
+              "offset": "0x3a089",
+              "runtime_candidate": "0xe80c15f9",
+              "bytes": "81153e",
+              "instruction": "l32r a8, . 0xe8090e50"
+            }
+          ]
+        }
+      ]
+    },
+    "ipc_base_send_message_async": {
+      "string_offset": "0x6c300",
+      "runtime_candidate": "0xe80f3870",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x9b88",
+          "runtime_candidate": "0xe80910f8",
+          "segment": 67,
+          "l32r": []
+        }
+      ]
+    },
+    "audio_fx_ipc_send_fifo": {
+      "string_offset": "0x70070",
+      "runtime_candidate": "0xe80f75e0",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x3ea4c",
+          "runtime_candidate": "0xe80c5fbc",
+          "segment": 67,
+          "l32r": []
+        }
+      ]
+    },
+    "audio_fx_ipc_send_fifo_without_free": {
+      "string_offset": "0x700c0",
+      "runtime_candidate": "0xe80f7630",
+      "segment": 68,
+      "literals": [
+        {
+          "offset": "0x3eac0",
+          "runtime_candidate": "0xe80c6030",
+          "segment": 67,
+          "l32r": []
+        }
+      ]
+    }
+  },
+  "windows": [
+    {
+      "offset": "0x34194",
+      "runtime_candidate": "0xe80bb704",
+      "bytes": "36410016120416e303ad033e0c05b482",
+      "decoded": [
+        {
+          "address": "0xe80bb704",
+          "bytes": "364100",
+          "text": "entry a1, 0x20"
+        },
+        {
+          "address": "0xe80bb707",
+          "bytes": "161204",
+          "text": "beqz a2, . +0x45"
+        },
+        {
+          "address": "0xe80bb70a",
+          "bytes": "16e303",
+          "text": "beqz a3, . +0x42"
+        },
+        {
+          "address": "0xe80bb70d",
+          "bytes": "ad03",
+          "text": "mov.n a10, a3"
+        }
+      ]
+    },
+    {
+      "offset": "0x341c6",
+      "runtime_candidate": "0xe80bb736",
+      "bytes": "21f2ff91f0ff99432e23c400824e83490044b61df0006ca21df0",
+      "decoded": [
+        {
+          "address": "0xe80bb736",
+          "bytes": "21f2ff",
+          "text": "l32r a2, . 0xe80bb700"
+        },
+        {
+          "address": "0xe80bb739",
+          "bytes": "91f0ff",
+          "text": "l32r a9, . 0xe80bb6fc"
+        },
+        {
+          "address": "0xe80bb73c",
+          "bytes": "9943",
+          "text": "s32i.n a9, a3, 0x10"
+        }
+      ]
+    }
+  ]
+}

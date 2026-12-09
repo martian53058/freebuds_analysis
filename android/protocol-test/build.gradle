@@ -1,0 +1,8 @@
+plugins { id 'java' }
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+sourceSets {
+  main { java { srcDirs = ['../app/src/main/java']; include 'org/freebuds/research/Protocol.java' } }
+  test { java { srcDirs = ['../app/src/test/java'] } }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }

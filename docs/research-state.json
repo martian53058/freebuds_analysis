@@ -1326,6 +1326,14 @@
     "system_spatializer_integrated": false,
     "ci": "android-client.yml; inspect workflow outcome",
     "first_build": "failed during Android SDK preparation, before compilation; retry changed setup",
-    "read_only_handshake": true
+    "read_only_handshake": true,
+    "second_build": "SDK setup action failed before compilation",
+    "independent_jvm_tests": "android/protocol-test"
+  },
+  "dsp_ancht": {
+    "report": "research/2026-12-10-component04-ancht-ipc-literals.md",
+    "data": "analysis/component04/ancht-ipc-literals.json",
+    "local_tests": "2/2 passed",
+    "cross_core_hvs_link": "unknown"
   }
 }

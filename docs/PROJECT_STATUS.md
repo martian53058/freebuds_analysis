@@ -360,3 +360,9 @@ A new report, research/2026-12-06-component05-mts-event-dispatch-and-task-creati
 The MTS API veneers resolve back into component 05, not component 09. Physical transport remains unknown. Task indices 15, 37, 44 and 47 still lack proven creation edges and entrypoints.
 
 Latest local full regression: 24 modules / 69 tests, all passed, zero skips/failures/timeouts using hash-verified component03/04/05 (2026-12-09). GitHub CI cannot run private 03/04 tests unless those exact input layers are provided to its environment.
+
+
+## 2026-12-10 — SPP/phone protocol convergence (supersedes stale custody status)
+- User completed public archive transfer; all 31 listed paths individually fetched and SHA-256 verified against the original historical audit, pinned cb97540ec793217da744c3e041a9e859f4ead61c. See `docs/artifacts/source-custody-verified-2026-12-10.json`.
+- Component03 SDP record 0x31441 confirms static SerialPort UUID 0x1101 / RFCOMM channel 1; external Pro3 ANC/battery report corroborates channel 1. HVS 2B58 / 2B5A ack share ANC 2B2A serializer and generic reply 0x1015DBAC -> task41 -> class3/8300. HVS 2B59 uses separate unsolicited context sender, conditional class3/8300 or 8307. Actual HVS air framing and live state are still unverified.
+- Read `research/2026-12-10-pro3-spp-binding.md` and `analysis/component05/pro3-spp-binding.json`. Do not repeat the whole archive extraction or classify 2B5A as proven feature capability meanings. No actual hardware, no blind undocumented writes. Next: offline Android client and session/pose verification.

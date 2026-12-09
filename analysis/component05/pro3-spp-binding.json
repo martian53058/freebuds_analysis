@@ -1,0 +1,160 @@
+{
+  "source": {
+    "component03_sha256": "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7",
+    "component05_sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
+  },
+  "capstone": "5.0.6",
+  "sdp": {
+    "record_payload_offset": "0x31441",
+    "end_exclusive": "0x3148b",
+    "service_uuid": "00001101-0000-1000-8000-00805f9b34fb",
+    "rfcomm_channel": 1,
+    "attributes_hex": {
+      "0x0": "0a00000000",
+      "0x1": "3503191101",
+      "0x4": "350c350319010035051900030801",
+      "0x5": "3503191002",
+      "0x6": "350909656e09006a090100",
+      "0x9": "35083506191101090100"
+    },
+    "scope": "static record; live registration and forwarding not demonstrated"
+  },
+  "command_table": {
+    "0x2a": {
+      "offset": "0x67db8",
+      "thumb_pointer": "0x1015e861"
+    },
+    "0x58": {
+      "offset": "0x67ed8",
+      "thumb_pointer": "0x101643d1"
+    },
+    "0x5a": {
+      "offset": "0x67ee8",
+      "thumb_pointer": "0x10164905"
+    }
+  },
+  "anchors": {
+    "0x1015e88e": {
+      "bytes": "2a21",
+      "mnemonic": "movs",
+      "operands": "r1, #0x2a"
+    },
+    "0x1015e892": {
+      "bytes": "2b20",
+      "mnemonic": "movs",
+      "operands": "r0, #0x2b"
+    },
+    "0x1015e89a": {
+      "bytes": "02f083fb",
+      "mnemonic": "bl",
+      "operands": "#0x10160fa4"
+    },
+    "0x1015e8d2": {
+      "bytes": "fff76bf9",
+      "mnemonic": "bl",
+      "operands": "#0x1015dbac"
+    },
+    "0x101642f8": {
+      "bytes": "5821",
+      "mnemonic": "movs",
+      "operands": "r1, #0x58"
+    },
+    "0x101642fc": {
+      "bytes": "2b20",
+      "mnemonic": "movs",
+      "operands": "r0, #0x2b"
+    },
+    "0x10164304": {
+      "bytes": "fcf74efe",
+      "mnemonic": "bl",
+      "operands": "#0x10160fa4"
+    },
+    "0x1016432c": {
+      "bytes": "f9f73efc",
+      "mnemonic": "bl",
+      "operands": "#0x1015dbac"
+    },
+    "0x10164938": {
+      "bytes": "5a21",
+      "mnemonic": "movs",
+      "operands": "r1, #0x5a"
+    },
+    "0x1016493a": {
+      "bytes": "2b20",
+      "mnemonic": "movs",
+      "operands": "r0, #0x2b"
+    },
+    "0x1016495e": {
+      "bytes": "fcf721fb",
+      "mnemonic": "bl",
+      "operands": "#0x10160fa4"
+    },
+    "0x10164986": {
+      "bytes": "f9f711f9",
+      "mnemonic": "bl",
+      "operands": "#0x1015dbac"
+    },
+    "0x1015dc52": {
+      "bytes": "f2f777fb",
+      "mnemonic": "bl",
+      "operands": "#0x10150344"
+    },
+    "0x101503bc": {
+      "bytes": "2920",
+      "mnemonic": "movs",
+      "operands": "r0, #0x29"
+    },
+    "0x101503c4": {
+      "bytes": "7ef0d0f9",
+      "mnemonic": "bl",
+      "operands": "#0x101ce768"
+    },
+    "0x101502f8": {
+      "bytes": "2920",
+      "mnemonic": "movs",
+      "operands": "r0, #0x29"
+    },
+    "0x1015031e": {
+      "bytes": "fff7fffe",
+      "mnemonic": "bl",
+      "operands": "#0x10150120"
+    },
+    "0x1015028e": {
+      "bytes": "fcf74dff",
+      "mnemonic": "bl",
+      "operands": "#0x1014d12c"
+    },
+    "0x101502a4": {
+      "bytes": "fcf742ff",
+      "mnemonic": "bl",
+      "operands": "#0x1014d12c"
+    },
+    "0x10163eb2": {
+      "bytes": "5921",
+      "mnemonic": "movs",
+      "operands": "r1, #0x59"
+    },
+    "0x10163eb4": {
+      "bytes": "2b20",
+      "mnemonic": "movs",
+      "operands": "r0, #0x2b"
+    },
+    "0x10163ec4": {
+      "bytes": "fdf76ef8",
+      "mnemonic": "bl",
+      "operands": "#0x10160fa4"
+    },
+    "0x10163edc": {
+      "bytes": "fff7f2fe",
+      "mnemonic": "bl",
+      "operands": "#0x10163cc4"
+    },
+    "0x10163e04": {
+      "bytes": "e9f792f9",
+      "mnemonic": "bl",
+      "operands": "#0x1014d12c"
+    }
+  },
+  "hvs_5a_body_candidate_hex": "2b5a010101020101030101",
+  "scope": "static; no real headset or HVS on-air observation"
+}

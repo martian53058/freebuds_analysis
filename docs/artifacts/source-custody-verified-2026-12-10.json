@@ -1,0 +1,194 @@
+{
+  "pinned_commit": "cb97540ec793217da744c3e041a9e859f4ead61c",
+  "date": "2026-12-10",
+  "verified": 31,
+  "total": 31,
+  "inventory": [
+    {
+      "path": "extracted/littlefs/manifest.json",
+      "verified": true,
+      "size_bytes": 3802,
+      "sha256": "905ec4252d51363bb8dd753cdfe18afe7acbcef000940ecb0bc9679c4776a3f2"
+    },
+    {
+      "path": "extracted/littlefs/path_to_aha_off_en.sbc",
+      "verified": true,
+      "size_bytes": 11592,
+      "sha256": "e02c6cd00496a71de5027c9d705dc7d608d07b60e06e06041d11e4e725f84e92"
+    },
+    {
+      "path": "extracted/littlefs/path_to_anc_switch_on_en.sbc",
+      "verified": true,
+      "size_bytes": 20454,
+      "sha256": "657acc198d43091ba42f25e1deaa4d4802e91b124e79f0d2bf2e9ae8f9fbc8a0"
+    },
+    {
+      "path": "extracted/littlefs/path_to_connected.sbc",
+      "verified": true,
+      "size_bytes": 22512,
+      "sha256": "20f63e6a8bd7e344fbb2f137c4f2e4a6e92510a6734dd6f04fe139d872a81a98"
+    },
+    {
+      "path": "extracted/littlefs/path_to_disconnected.sbc",
+      "verified": true,
+      "size_bytes": 23604,
+      "sha256": "4c7a20c073bc666cb6b3487e090b5e7c115d2f61764d0e60546206a75b0b9b0f"
+    },
+    {
+      "path": "extracted/littlefs/path_to_find_phone.sbc",
+      "verified": true,
+      "size_bytes": 202524,
+      "sha256": "8efaa98814ac85abf1e3ed8a776498d8e37548035582955cef3ec5bbfccc16b0"
+    },
+    {
+      "path": "extracted/littlefs/path_to_hear_through_en.sbc",
+      "verified": true,
+      "size_bytes": 18228,
+      "sha256": "52a3cdc16ba7af4d385fc0fb2052aab71936231138d0564718cc45b9c38e7eab"
+    },
+    {
+      "path": "extracted/littlefs/path_to_incoming_call_l.sbc",
+      "verified": true,
+      "size_bytes": 56532,
+      "sha256": "129eb37ab4dbfeab4f5f720b91cb4d68307f1b251334b90ac5e87032b4342e52"
+    },
+    {
+      "path": "extracted/littlefs/path_to_incoming_call_r.sbc",
+      "verified": true,
+      "size_bytes": 56532,
+      "sha256": "a972bb1f0150760bc9c785822f0fb1c6589d876dbbdf16fdad2b81b3acd7f1c7"
+    },
+    {
+      "path": "extracted/littlefs/path_to_low_battery.sbc",
+      "verified": true,
+      "size_bytes": 23268,
+      "sha256": "01517aecf8a0e9489ec5e34b77c0643cd1f6ac1be3ba6dfbc63392559edc40a0"
+    },
+    {
+      "path": "extracted/littlefs/path_to_max_volume.sbc",
+      "verified": true,
+      "size_bytes": 3738,
+      "sha256": "2de83dcc5bfc7316e95a4e19fef66a41c5b90b62facbded643f9535120dda6f6"
+    },
+    {
+      "path": "extracted/littlefs/path_to_min_volume.sbc",
+      "verified": true,
+      "size_bytes": 3738,
+      "sha256": "ebb4ecb56ee4d354729aae61fc265f6d69b3086ac2ef64effac9d8f3ef365f24"
+    },
+    {
+      "path": "extracted/littlefs/path_to_mute.sbc",
+      "verified": true,
+      "size_bytes": 1554,
+      "sha256": "6b4e003fff3a3e000fc0cd20bccc7c4d298c792a06878cbb10556de0d4d7518c"
+    },
+    {
+      "path": "extracted/littlefs/path_to_shut_down.sbc",
+      "verified": true,
+      "size_bytes": 29148,
+      "sha256": "a732236f569b5021c6034cc0fdfbaa98cb038f7b3ff0a754fc120f38cb6d3a6f"
+    },
+    {
+      "path": "extracted/littlefs/path_to_turn_down.sbc",
+      "verified": true,
+      "size_bytes": 3612,
+      "sha256": "b8fe15c2ab6ac467fe553f7874549ef17b94cbb14931bd57b4319b122cf736b9"
+    },
+    {
+      "path": "extracted/littlefs/path_to_turn_up.sbc",
+      "verified": true,
+      "size_bytes": 3612,
+      "sha256": "b8fe15c2ab6ac467fe553f7874549ef17b94cbb14931bd57b4319b122cf736b9"
+    },
+    {
+      "path": "extracted/littlefs/path_to_wear_notify_cn.sbc",
+      "verified": true,
+      "size_bytes": 78750,
+      "sha256": "245fe2c333849356fa95a406b2cda8ac91cec8f0a65e1c5535070348fbed2e9d"
+    },
+    {
+      "path": "extracted/littlefs/path_to_wear_notify_en.sbc",
+      "verified": true,
+      "size_bytes": 78750,
+      "sha256": "0c02f4d4af3be20520667af0e04b681d9e77e962c69074703f709d2088844573"
+    },
+    {
+      "path": "firmware/components/component_01.bin",
+      "verified": true,
+      "size_bytes": 65624,
+      "sha256": "946a199607cf670b3aa872931cbc55c81e6b3f50520dae0b8d919e51d1144d51"
+    },
+    {
+      "path": "firmware/components/component_03.bin",
+      "verified": true,
+      "size_bytes": 916288,
+      "sha256": "3d3fc4277f50de92d7c9945e583cd06d7d1fe3efb502cde02c72b52bc5b1a3b7"
+    },
+    {
+      "path": "firmware/components/component_04.bin",
+      "verified": true,
+      "size_bytes": 1266272,
+      "sha256": "e61b97ac9da242ad060c7aad3e1f08c5202e0e68b46d44f81069b048bdc116c6"
+    },
+    {
+      "path": "firmware/components/component_05.bin",
+      "verified": true,
+      "size_bytes": 1307384,
+      "sha256": "7ef3570687d44f8e756c4f79888a9cdc250a44b4482fb0d934d501c9739005b9"
+    },
+    {
+      "path": "firmware/components/component_05.bin.xz",
+      "verified": true,
+      "size_bytes": 660232,
+      "sha256": "d8ab9a0f33517a67f7b1745fe55c9cd6f976cc0f4dbff7758c6f474a5ef17157"
+    },
+    {
+      "path": "firmware/components/component_06.bin",
+      "verified": true,
+      "size_bytes": 353175,
+      "sha256": "076ac121e22c5911bc213c9d80e81371d40cffd45705165eae6c67e470eb27af"
+    },
+    {
+      "path": "firmware/components/component_07.bin",
+      "verified": true,
+      "size_bytes": 778240,
+      "sha256": "fded9550641fbdc427458d145be31d850c9e62e013ff995ab3fdea77c26cab77"
+    },
+    {
+      "path": "firmware/components/component_09.bin",
+      "verified": true,
+      "size_bytes": 56552,
+      "sha256": "60e924447ce68a21fc3fbc74927fe1bdd4e03eb98bd788682427d8bdb8091fe3"
+    },
+    {
+      "path": "firmware/components/component_0A.bin",
+      "verified": true,
+      "size_bytes": 252800,
+      "sha256": "f27e321dd3f8348d50f15ba78e350bb4e17434dd9da02457dbfa7fe11f4f6bbc"
+    },
+    {
+      "path": "firmware/components/manifest.json",
+      "verified": true,
+      "size_bytes": 9579,
+      "sha256": "6178d12c4a87ab1d42a6d5433ffed94246b7873cd5c03ad4f6ddd8ed5911869d"
+    },
+    {
+      "path": "firmware/original/update_accessory_fw.zip",
+      "verified": true,
+      "size_bytes": 3243813,
+      "sha256": "d62797fb0a4a5c546c1b8bac149ba72c7d4c5c23bbb1ddf2f2a45903615fa520"
+    },
+    {
+      "path": "firmware/package/updatepkg.bin",
+      "verified": true,
+      "size_bytes": 3639735,
+      "sha256": "4dadd55cec23bb4f02608daeee83d7c20040d741bca7725b65e378d58a2a9a77"
+    },
+    {
+      "path": "SOURCE_MANIFEST.json",
+      "verified": true,
+      "size_bytes": 5573,
+      "sha256": "f427be3d18fd30a59041dda3e9df4912f95ed332d2b98f98e707dcf2e8fdce24"
+    }
+  ]
+}

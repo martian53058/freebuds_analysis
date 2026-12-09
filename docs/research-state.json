@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "FreeBuds Pro 3 head-tracking firmware reverse engineering",
   "repository": "https://github.com/martian53058/freebuds_analysis",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "device": "HUAWEI FreeBuds Pro 3",
   "firmware": {
     "sku": "BTFT0018",
@@ -1198,6 +1198,13 @@
       ],
       "semantics": "INFERRED_STRONG HCI LE Set PHY; earlier 03-to-05 sensor link withdrawn due address collision",
       "evidence": "analysis/component03/callback-map.json"
+    },
+    "spp_service": {
+      "payload_offset": "0x31441",
+      "uuid": "00001101-0000-1000-8000-00805f9b34fb",
+      "channel": 1,
+      "evidence": "analysis/component05/pro3-spp-binding.json",
+      "scope": "static SDP descriptor"
     }
   },
   "ci_timeout_strategy": {
@@ -1222,14 +1229,14 @@
     "protocol": "docs/RESEARCH_HANDOFF_PROTOCOL.md",
     "rule": "resume from the latest uploaded, hash-verified layer; never restart from the source archive without a recorded reason",
     "binary_upload_authorized_by_repository_owner": true,
-    "current_source_layer_manifest": "docs/artifacts/source-custody-audit-2026-12-09.json",
-    "source_archive_status": "verified private source bundle retained; public raw publication blocked",
-    "component_payloads_status": "all eight and 17 LittleFS root resources verified in private bundle; 05 raw/XZ public; no other raw components publicly present",
-    "next_stage": "HT-HARDWARE-ACCEPTANCE-11",
-    "next_stage_gate": "paired exact-firmware Pro3 capture OFF/ON/motion/OFF/reconnect plus authorized exact private source access for cross-component stage",
-    "current_stage": "HT-CAPTURE-TOOLING-12",
-    "current_stage_status": "offline capture analysis ready; no actual device HCI capture yet",
-    "current_stage_report": "research/2026-12-09-hvs-btsnoop-capture-audit.md",
+    "current_source_layer_manifest": "docs/artifacts/source-custody-verified-2026-12-10.json",
+    "source_archive_status": "public and SHA-256 verified",
+    "component_payloads_status": "all 31 inventory files public and hash-verified",
+    "next_stage": "HT-ANDROID-CLIENT-14",
+    "next_stage_gate": "offline protocol/client tests; actual headset unavailable, no guessed command transmission",
+    "current_stage": "HT-SPP-BINDING-13",
+    "current_stage_status": "31/31 GitHub source files verified; SDP and ANC/HVS response convergence established statically",
+    "current_stage_report": "research/2026-12-10-pro3-spp-binding.md",
     "disassembly_path": "disassembly/component_05/at_ht_control",
     "next_stage_scope": "external service, session, enable/disable and live orientation validation",
     "do_not_repeat": [
@@ -1294,5 +1301,14 @@
       "no verified service or actual control/pose semantics",
       "negative result not proof of absence"
     ]
+  },
+  "spp_binding": {
+    "status": "CONFIRMED_STATIC for shared table/serializer/reply and SDP; HVS on-air INFERRED_STRONG",
+    "report": "research/2026-12-10-pro3-spp-binding.md",
+    "anc": "2B2A",
+    "ack": "2B58",
+    "pose": "2B59",
+    "additional_candidate": "2B5A",
+    "external_pro3_anc_report": "https://github.com/silverpoetry/HyperEars/blob/main/docs/huawei-freebuds-protocol.md"
   }
 }

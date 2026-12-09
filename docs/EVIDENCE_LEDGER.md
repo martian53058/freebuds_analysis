@@ -339,3 +339,9 @@ CONFIRMED_STATIC: Git tree metadata, pinned expected hashes, exact archive/packa
 
 ## CAPTURE-012 — Offline H4 btsnoop candidate audit
 CONFIRMED_RUNTIME (host only): strict btsnoop parsing, ACL/L2CAP fragment reconstruction, CRC-valid candidate detection and CLI replay demonstrated on synthetic traffic (6 new tests); host regression 81/81, 26 modules. No real Pro3 HCI capture, confirmed radio service, session or coordinate interpretation. See research/2026-12-09-hvs-btsnoop-capture-audit.md; negative audit does not exclude other transport/framing.
+
+
+## 2026-12-10 — SPP/phone protocol convergence (supersedes stale custody status)
+- User completed public archive transfer; all 31 listed paths individually fetched and SHA-256 verified against the original historical audit, pinned cb97540ec793217da744c3e041a9e859f4ead61c. See `docs/artifacts/source-custody-verified-2026-12-10.json`.
+- Component03 SDP record 0x31441 confirms static SerialPort UUID 0x1101 / RFCOMM channel 1; external Pro3 ANC/battery report corroborates channel 1. HVS 2B58 / 2B5A ack share ANC 2B2A serializer and generic reply 0x1015DBAC -> task41 -> class3/8300. HVS 2B59 uses separate unsolicited context sender, conditional class3/8300 or 8307. Actual HVS air framing and live state are still unverified.
+- Read `research/2026-12-10-pro3-spp-binding.md` and `analysis/component05/pro3-spp-binding.json`. Do not repeat the whole archive extraction or classify 2B5A as proven feature capability meanings. No actual hardware, no blind undocumented writes. Next: offline Android client and session/pose verification.

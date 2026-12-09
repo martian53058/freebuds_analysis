@@ -258,3 +258,4 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
 - Located cross-core 0x811D receiver and FC0B controller request candidate; preserved exact disassembly and reproducible host branch-execution tests.
 - Native HVS live activation and system spatial audio still unverified; no undocumented writes sent.
 - Corrected SPP length/flag layout and aligned offline pose simulation with scalar-first quaternion/sequence decoding. Full functional regression: 29 modules passed.
+- Follow-up: traced 0x8128/type0xF restore state to Component03 0xAA/per-peer bitfield and 0x841A cross-core gate event. Added extraction windows/tests.

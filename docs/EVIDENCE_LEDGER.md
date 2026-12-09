@@ -394,3 +394,6 @@ Component03 SHID EAR profile dynamically registers UUID 0x1124 with PSM 0x11/0x1
 
 ## HVS-ANDROID-019–023 — session, restore, controller
 See research/2026-12-10-hvs-session-crosscore-and-restore.md for the exact branch predicates, raw address spaces, function offsets, competing interpretations and reproduction. CONFIRMED_STATIC: corrected ownership conditions; incoming 12-byte context source; 03 0x8400 producer and 05 0x8400 dispatch consumer; 2BA7 desired/restore state and distinct synchronization path; gate/role bytes; 03 0x811D receiver and controller-side FC0B request. INFERRED_STRONG: cross-core queue 0x82 consumer chain and connection lifecycle semantics. UNKNOWN: exact ordinary Android SPP session conditions, live HVS packets, controller vendor request semantics and native DSP rendering.
+
+## HVS-ANDROID-024 — restore state counterpart
+CONFIRMED_STATIC: 0x8128/type0xF jump table target 0xBEFD0, len8, queue0xAA; 0xAA table candidate 0x9833D; getter/setter three-bit per-peer field, record copy and sync. 0x841A producer 0xBE914 -> consumer 0x1015627C, gate-state values. See updated cross-core report, extractor JSON and disassembly.

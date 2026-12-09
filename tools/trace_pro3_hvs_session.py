@@ -28,6 +28,7 @@ WINDOWS05 = {
     "restore_gate": (0x10163BAC, 0x10163BE4),
     "stream_gate": (0x101640F0, 0x10164196),
     "state_writer": (0x10156298, 0x10156370),
+    "gate1_writer": (0x10159640, 0x10159750),
 }
 WINDOWS03 = {
     "session_event_producer": (0xBE180, 0xBE1C8),
@@ -42,6 +43,15 @@ WINDOWS03 = {
     "hvs_controller_request": (0xA8370, 0xA84B0),
     "controller_vendor_command": (0x7F128, 0x7F15C),
     "controller_enqueue": (0x90290, 0x902DC),
+    "restore_receiver_8128": (0xBEFD0, 0xBEFF8),
+    "restore_queue_consumer": (0x9833C, 0x983CC),
+    "restore_peer_setter": (0xA44B0, 0xA450C),
+    "restore_peer_getter": (0xA451C, 0xA4532),
+    "restore_peer_record_update": (0xA1B5C, 0xA1BB8),
+    "restore_peer_sync": (0xA2822, 0xA2844),
+    "state_event_841a_producer": (0xBE914, 0xBE938),
+    "state_event_caller": (0xBB96A, 0xBB9B6),
+
 }
 
 def extract(c03, c05, outdir=None):
@@ -74,7 +84,7 @@ def extract(c03, c05, outdir=None):
     for component, data, pos in (("05", c05, 0x67ED8), ("05", c05, 0x67EE0),
           ("05", c05, 0x67EE8), ("05", c05, 0x67908), ("05", c05, 0x67D18),
           ("05", c05, 0x67D20), ("03", c03, 0xDED7C), ("03", c03, 0xDEDE4),
-          ("03", c03, 0xDF174)):
+          ("03", c03, 0xDF174), ("03", c03, 0xDF334), ("05", c05, 0x679D8)):
         cmd, ptr = struct.unpack_from("<II", data, pos)
         rows.append({"component":component,"payload_offset":hex(pos),"id":hex(cmd),
                      "thumb_pointer":hex(ptr),"address_space":"source address" if component=="05" else "runtime address"})
@@ -82,13 +92,19 @@ def extract(c03, c05, outdir=None):
     descriptors = []
     for i in range(69):
         msg,n,t,z=struct.unpack_from("<HHBB",c03,p+i*6)
-        if msg in (0x8400,0x8410):
+        if msg in (0x8400,0x8410,0x841a):
             descriptors.append({"id":hex(msg),"payload_offset":hex(p+i*6),
                                 "length":n,"selector":t,"reserved":z})
+    # TBH at runtime 0xBEE62 uses table at the next instruction boundary.
+    # Recover the actual type 0xF target rather than treating the jump table as code.
+    jump_base = 0xBEE66
+    jump_off = off03(jump_base)
+    type_f_target = jump_base + 2*struct.unpack_from("<H",c03,jump_off+2*0xF)[0]
     if outdir:
         for name,content in windows.items():
             out=outdir/name;out.parent.mkdir(parents=True,exist_ok=True);out.write_text(content,encoding="utf-8")
     return {"tables":rows,"component03_event_descriptors":descriptors,
+            "component03_8128_type_f_target_runtime":hex(type_f_target),
             "disassembly_paths":list(windows),
             "scope":"static extraction only; no file identity check, no device communication"}
 

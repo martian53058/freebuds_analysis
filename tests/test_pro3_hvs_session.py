@@ -40,6 +40,10 @@ class HVSSessionTest(unittest.TestCase):
         self.assertIn(("05","0x8400","0x10155691"),rows)
         self.assertIn(("05","0xa7","0x10164715"),rows)
         self.assertIn(("05","0x58","0x101646a5"),rows)
+        self.assertIn(("03","0xaa","0x9833d"),rows)
+        self.assertIn(("05","0x841a","0x1015627d"),rows)
+        self.assertEqual(r["component03_8128_type_f_target_runtime"],"0xbefd0")
+        self.assertTrue(any(a["id"]=="0x841a" and a["length"]==4 for a in r["component03_event_descriptors"]))
         self.assertTrue(any(a["id"]=="0x8400" and a["length"]==8 for a in r["component03_event_descriptors"]))
 
 if __name__ == "__main__":

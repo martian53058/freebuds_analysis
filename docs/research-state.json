@@ -1539,6 +1539,13 @@
       "failed": 0,
       "timed_out": 0,
       "not_run": 0
-    }
+    },
+    "component03_8128_type_f_handler": "0xBEFD0",
+    "restore_peer_event": "0xAA",
+    "restore_peer_consumer_candidate": "0x9833C",
+    "restore_peer_bitfield": "record+0x3E bits4..6",
+    "gate3_crosscore_event": "0x841A",
+    "gate3_event_producer": "0xBE914",
+    "gate3_event_consumer": "0x1015627C"
   }
 }

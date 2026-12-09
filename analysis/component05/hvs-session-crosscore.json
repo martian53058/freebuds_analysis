@@ -62,6 +62,20 @@
       "id": "0x82",
       "thumb_pointer": "0x97b03",
       "address_space": "runtime address"
+    },
+    {
+      "component": "03",
+      "payload_offset": "0xdf334",
+      "id": "0xaa",
+      "thumb_pointer": "0x9833d",
+      "address_space": "runtime address"
+    },
+    {
+      "component": "05",
+      "payload_offset": "0x679d8",
+      "id": "0x841a",
+      "thumb_pointer": "0x1015627d",
+      "address_space": "source address"
     }
   ],
   "component03_event_descriptors": [
@@ -78,8 +92,16 @@
       "length": 8,
       "selector": 1,
       "reserved": 0
+    },
+    {
+      "id": "0x841a",
+      "payload_offset": "0xdef9c",
+      "length": 4,
+      "selector": 1,
+      "reserved": 0
     }
   ],
+  "component03_8128_type_f_target_runtime": "0xbefd0",
   "disassembly_paths": [
     "component_05/dispatch_context.asm",
     "component_05/session_event_dispatch.asm",
@@ -98,6 +120,7 @@
     "component_05/restore_gate.asm",
     "component_05/stream_gate.asm",
     "component_05/state_writer.asm",
+    "component_05/gate1_writer.asm",
     "component_03/session_event_producer.asm",
     "component_03/session_event_sender.asm",
     "component_03/internal_event_descriptor_dispatch.asm",
@@ -109,7 +132,15 @@
     "component_03/connection_record.asm",
     "component_03/hvs_controller_request.asm",
     "component_03/controller_vendor_command.asm",
-    "component_03/controller_enqueue.asm"
+    "component_03/controller_enqueue.asm",
+    "component_03/restore_receiver_8128.asm",
+    "component_03/restore_queue_consumer.asm",
+    "component_03/restore_peer_setter.asm",
+    "component_03/restore_peer_getter.asm",
+    "component_03/restore_peer_record_update.asm",
+    "component_03/restore_peer_sync.asm",
+    "component_03/state_event_841a_producer.asm",
+    "component_03/state_event_caller.asm"
   ],
   "scope": "static extraction only; no file identity check, no device communication"
 }

@@ -304,3 +304,5 @@ The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/
 - [ ] Resolve physical meaning of wear/link/role hypotheses for 0x002ABE51/53, 0x002AC5E9 and 0x002ABF32. Follow 0x1F5 event path and state writer call sites.
 - [ ] Determine native audio path vs phone rendering via 0x8128/type0xF and Component04 ANCHT IPC. Do not conflate controller command with DSP.
 - [ ] Native HVS-only Android hardware test: explicit start, ACK, real movement correlated pose/sequence, stop, reconnect and actual audio behavior. Then coordinate mapping and platform spatializer integration if required. User approval for candidate control experiment requested, pending at checkpoint.
+- [x] Resolve 0x8128/type 0xF receiver and per-peer state field. Next establish whether the peer record is saved across reboot, what 0x2D transport does, and whether it affects audio rendering.
+- [x] Locate cross-core gate+3 event 0x841A; physical event meaning upstream of Component03 event case0 remains open.

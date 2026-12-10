@@ -18,3 +18,7 @@ While parked there is no RFCOMM reader, HVS start/retry, or pose conversion. The
 ### Authorized reboot checkpoint
 
 A single authorized reboot completed. All 14 installed payload hashes checked against the ZIP, version v0.5.3-rc1 and current-boot service confirmed. The phone reported the enrolled target and the expected locked-before-first-unlock phase. At this checkpoint current route capability still reported present with Spatializer OFF; actual rendering was disabled. This is not a post-first-unlock stop/resume test.
+
+### Post-unlock OFF check
+
+After the first user unlock the enrolled route started directly in `standby_spatial_off`. Over two samples approximately 28 s apart, the native tracker remained registered and the route still reported tracker capability. There were zero connected HVS/SPP sessions, zero raw pose samples, and zero native deliveries. Fixed-to-tracking transition on the handset remains unverified; no system setting was changed during this check.

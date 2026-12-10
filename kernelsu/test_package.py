@@ -53,6 +53,17 @@ class PackageTest(unittest.TestCase):
                 self.assertIn(b"run('request-listen')",z.read("webroot/app.js"))
                 self.assertEqual(z.getinfo("service.sh").external_attr>>16&0o777,0o755)
 
+    def test_auto_transport_reuses_one_reference_but_preserves_manual_limit(self):
+        root = Path(__file__).resolve().parent
+        shell = (root / "module/bin/web-ctl").read_text(encoding="utf-8")
+        backend = (root / "websrc/WebBackend.java").read_text(encoding="utf-8")
+        self.assertIn("wall_limit=300", shell)
+        self.assertIn("wall_limit=21600", shell)
+        self.assertIn("transport_duration=0", shell)
+        self.assertIn('durationSeconds==0 ? Long.MAX_VALUE', backend)
+        self.assertIn("is_original_media", shell)
+        self.assertIn('touch "$STATE/attempt-stop"', shell)
+
     def test_identity_address_is_used_for_head_tracker_uuid(self):
         root = Path(__file__).resolve().parent
         backend = (root / "websrc/WebBackend.java").read_text(encoding="utf-8")

@@ -262,3 +262,34 @@ bound route. The verified rc1 Java and native bytes are unchanged. It does
 not correct unknown vendor stream interruptions or physical pose axes.
 Candidate ZIP SHA-256:
 89158c6f526b9ad4a86db1381db7f460148f8a468367543d60dc86edf72d90a4.
+
+### Auto-resume boot validation and v0.4.5-rc1
+
+After installing v0.4.4-rc1, opt-in enrollment was verified and the phone
+rebooted. The watcher waited for first unlock, then started automatically
+while the KernelSU Manager process remained absent. Initial attempts got
+successful HVS acknowledgements and zero raw poses. A limited muted 5.1
+test verified the exact A2DP route and the native actual mode stayed
+RELATIVE_WORLD in every sample during the test. Tracking later dropped
+again. The test did not prove that playback itself is a required firmware
+precondition; it proved that auto-resume can deliver real poses without
+opening the Manager. No regular playback was interrupted.
+
+A manual recenter verification on the old package was rejected despite
+an initial live mode observation. The recenter guard had used a nonstandard
+Java getter. The new package checks Android's Spatializer.getHeadTrackingMode
+first, retains all live route guards, and was checked on-device with the
+corrected diagnostic (the tracker was unavailable then, so actual recenter
+was intentionally skipped). Android first-delivered-pose and stillness
+recentering are separate from the module's sampled startup neutral. The
+updated WebUI tells the wearer to wait for Android to start tracking.
+
+The normal manual path remains at five minutes. The automatic path now
+keeps the same sensor on a healthy media connection rather than forcing a
+five-minute restart, with a six-hour safety ceiling and existing route,
+stop and genuine-pose timeouts. It also separates prior boot logs and uses
+consecutive real samples for stable start. The Java/D8 build and local
+packaging tests passed; the deterministic ZIP SHA-256 is
+6ab3f2f46bc01a14437ac3dd0a80714b5ca2d34302e864c71fe739bcd62ab0de.
+Real axis mapping and long-duration onboard stability have not yet been
+verified. The v0.4.5-rc1 update was staged without a second restart.

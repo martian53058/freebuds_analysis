@@ -25,7 +25,7 @@ byId('listen').onclick=()=>{
   byId('listen').disabled=true;
   show('正在初始化。请面向希望的正前方，短暂停住头部，再正常转头。');
   run('request-listen').then(result=>{
-    if(result.includes('listen_request_sent=true')) show('已请求后台启动。请面向正前方短暂停住，再正常转头。');
+    if(result.includes('listen_request_sent=true')) show('已请求后台启动。请保持面向正前方，直到 Android 开始追踪。可点「刷新系统状态」检查。');
     else if(result.includes('listen_request_skipped=already_active')) show('追踪会话已运行。可刷新状态、回正或停止。');
     else if(result.includes('listen_request_skipped=service_')) show('后台服务未就绪。请确认模块升级后已重启。');
     else show(result);

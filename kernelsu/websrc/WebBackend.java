@@ -40,7 +40,7 @@ public final class WebBackend {
     boolean start=(a.length==8||a.length==9)&&a[0].equals("start");
     if((!probe&&!identify&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
     int durationSeconds=a.length==9?Integer.parseInt(a[8]):30;
-    if(durationSeconds!=30&&durationSeconds!=300) throw new IllegalArgumentException();
+    if(durationSeconds!=30&&durationSeconds!=300&&durationSeconds!=0) throw new IllegalArgumentException();
     NativePoseReport converter=(probe||capture||identify||reconnect)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"),true);
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     if(adapter==null){System.out.println("Bluetooth service unavailable in no-APK process");System.exit(3);}
@@ -111,7 +111,8 @@ public final class WebBackend {
         OutputStream out=sock.getOutputStream();
         trial.begin();
         long begin=System.nanoTime();
-        long deadline=begin+TimeUnit.SECONDS.toNanos(durationSeconds);
+        // A route-owned automatic session is stopped by the supervisor or a real input failure.
+        long deadline=durationSeconds==0 ? Long.MAX_VALUE : begin+TimeUnit.SECONDS.toNanos(durationSeconds);
         long initialPoseDeadline=begin+TimeUnit.SECONDS.toNanos(12);
         AtomicBoolean stopping=new AtomicBoolean(false);
         AtomicReference<Throwable> readerProblem=new AtomicReference<>();

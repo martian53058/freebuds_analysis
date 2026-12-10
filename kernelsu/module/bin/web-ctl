@@ -102,7 +102,15 @@ elif [ "$1" = listen ]; then
       *) return 1 ;;
     esac
   }
-  deadline=$(($(monotonic_seconds) + 300))
+  wall_limit=300
+  transport_duration=300
+  if [ -n "${auto_route:-}" ]; then
+    # Keep one native sensor/reference during the same connection instead of
+    # rebuilding it every five minutes. Route, disable and stop still win.
+    wall_limit=21600
+    transport_duration=0
+  fi
+  deadline=$(($(monotonic_seconds) + wall_limit))
   phase=
   log_phase() {
     if [ "$1" != "$phase" ]; then
@@ -110,7 +118,7 @@ elif [ "$1" = listen ]; then
       printf 'session_phase=%s\n' "$phase" >>"$STATE/last.log"
     fi
   }
-  echo 'profile=freebuds-pro-3-provisional duration_seconds=300' >"$STATE/last.log"
+  printf "profile=freebuds-pro-3-provisional duration_seconds=%s\n" "$wall_limit" >"$STATE/last.log"
   failures=0
   while [ ! -f "$STATE/stop" ] && [ "$(monotonic_seconds)" -lt "$deadline" ]; do
     if [ -n "${auto_route:-}" ] && [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ]; then break; fi
@@ -127,7 +135,7 @@ elif [ "$1" = listen ]; then
     log_phase starting
     rm -f "$STATE/attempt-stop"
     started=$(monotonic_seconds)
-    timeout 315 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" 1 2 3 direct "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" 300 >>"$STATE/last.log" 2>&1 &
+    timeout "$((wall_limit + 15))" app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" 1 2 3 direct "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" "$transport_duration" >>"$STATE/last.log" 2>&1 &
     child=$!
     paused=false
     while kill -0 "$child" 2>/dev/null; do
@@ -165,7 +173,7 @@ elif [ "$1" = listen ]; then
   done
   if [ "$(monotonic_seconds)" -ge "$deadline" ] &&
       tail -n 8 "$STATE/last.log" | grep -Eq 'last_bridge_age_ms=([0-9]{1,2}|1[01][0-9])$' &&
-      tail -n 18 "$STATE/last.log" | grep -q 'first live pose delivered'; then
+      grep -q 'first live pose delivered' "$STATE/last.log"; then
     echo 'session_verified_live=true' >>"$STATE/last.log"
   fi
   log_phase ended

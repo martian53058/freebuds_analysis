@@ -17,6 +17,8 @@ BOOT=$(cat /proc/sys/kernel/random/boot_id)
 # Clear only this module's abandoned lock from a previous boot.
 if [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" != "$BOOT" ]; then
   rmdir "$STATE/lock" 2>/dev/null || true
+  if [ -f "$STATE/last.log" ]; then mv -f "$STATE/last.log" "$STATE/previous-boot.log"; fi
+  rm -f "$STATE/auto-status"
   rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active" "$STATE/auto-snooze"
 fi
 FIFO="$STATE/service.fifo"

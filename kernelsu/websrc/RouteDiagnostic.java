@@ -62,6 +62,11 @@ public final class RouteDiagnostic {
     }
   }
 
+  private static int actualTrackingMode(Spatializer spatializer) {
+    int mode=invokeIntIfPresent(spatializer,"getHeadTrackingMode");
+    return mode!=-1 ? mode : invokeIntIfPresent(spatializer,"getActualHeadTrackingMode");
+  }
+
   private static boolean matchesCurrentMedia(AudioManager audio,Class<?> deviceClass,String target) throws Exception {
     AudioAttributes media=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
     Object devices=AudioManager.class.getMethod("getDevicesForAttributes",AudioAttributes.class).invoke(audio,media);
@@ -121,11 +126,11 @@ public final class RouteDiagnostic {
       System.out.println("route_has_head_tracker="+has);
       System.out.println("route_head_tracker_enabled="+trackerEnabled);
       System.out.println("head_tracker_available_for_active_spatializer="+spatializer.isHeadTrackerAvailable());
-      System.out.println("actual_head_tracking_mode="+invokeIntIfPresent(spatializer,"getActualHeadTrackingMode"));
+      System.out.println("actual_head_tracking_mode="+actualTrackingMode(spatializer));
       System.out.println("desired_head_tracking_mode="+invokeIntIfPresent(spatializer,"getDesiredHeadTrackingMode"));
 
       if(recenter) {
-        int actual=invokeIntIfPresent(spatializer,"getActualHeadTrackingMode");
+        int actual=actualTrackingMode(spatializer);
         int world=Spatializer.class.getField("HEAD_TRACKING_MODE_RELATIVE_WORLD").getInt(null);
         int device=Spatializer.class.getField("HEAD_TRACKING_MODE_RELATIVE_DEVICE").getInt(null);
         if(audio.getMode()!=AudioManager.MODE_NORMAL || !has || !trackerEnabled ||
@@ -150,7 +155,7 @@ public final class RouteDiagnostic {
         System.out.println("enable_call=accepted");
         System.out.println("route_head_tracker_enabled_after="+after);
         System.out.println("head_tracker_available_after="+spatializer.isHeadTrackerAvailable());
-        System.out.println("actual_head_tracking_mode_after="+invokeIntIfPresent(spatializer,"getActualHeadTrackingMode"));
+        System.out.println("actual_head_tracking_mode_after="+actualTrackingMode(spatializer));
       }
     } catch(Throwable t) {
       Throwable cause=t.getCause();

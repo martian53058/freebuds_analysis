@@ -270,7 +270,7 @@ public final class MainActivity extends Activity {
                         if(!destroyed&&generation==bridgeGeneration)status.setText("KernelSU: "+line);
                     }));
                     if(generation!=bridgeGeneration||current!=c||c.hvsStopIssued){
-                        bridge.close();return;
+                        bridge.close();ui.post(()->handoffToRoot=false);return;
                     }
                     hidBridge=bridge;hidForwarding=true;
                     ui.post(()->{
@@ -289,6 +289,7 @@ public final class MainActivity extends Activity {
         dialog.show();
     }
     private void stopHidBridge(){
+        handoffToRoot=false;
         bridgeGeneration++;
         hidForwarding=false;
         hidEncoder=null;

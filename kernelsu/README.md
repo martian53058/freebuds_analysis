@@ -1,84 +1,91 @@
 # FreeBuds Pro 3 — KernelSU WebUI head tracker
 
-Experimental system head-tracker bridge for OnePlus 13 PJZ110, Android 17
-(SDK 37), ARM64. This version uses the KernelSU Manager WebUI and does not
-require the companion APK. It does not install a boot service, replace vendor
-files, impersonate a Bluetooth peer, or modify system audio policy.
+Experimental no-companion-APK system head-tracker bridge for OnePlus 13
+PJZ110, Android 17 (SDK 37), ARM64. Open the module WebUI from KernelSU
+Manager. No boot service, vendor overlay, Bluetooth identity spoofing, or
+audio-policy file modification is installed.
 
-## What the module does
+## Integration path
 
-1. The WebUI starts a root app_process backend and initializes the normal
-   Android Bluetooth framework wrapper without changing caller identity or
-   permissions.
-2. It connects over SPP to the already bonded FreeBuds Pro 3, sends the
-   previously tested HVS start request, and parses real HVS pose frames.
-3. The Java converter applies the user-selected signed axis permutation and
-   quaternion direction, then emits AOSP Head Tracker HID v1 reports.
-4. The native ARM64 bridge creates a local UHID sensor and receives 14-byte
-   reports through a flushed process pipe. Its Persistent Unique ID uses the
-   Bluetooth identity address (eight zero octets, ASCII BT, then six identity
-   MAC octets), not an assumed transient connection address.
-5. The WebUI can query the active A2DP route's hasHeadTracker and
-   isHeadTrackerEnabled state, and explicitly call
-   Spatializer.setHeadTrackerEnabled(true, route) after Android has
-   associated the virtual sensor with that route.
+- A root app_process backend initializes Android's normal Bluetooth framework
+  wrapper and connects to the already bonded FreeBuds Pro 3 over SPP.
+- It starts the previously tested HVS stream and parses genuine 2B59 pose
+  frames using the repository's audited protocol decoder.
+- The converter applies an explicit axis permutation and quaternion direction,
+  then writes AOSP Head Tracker HID v1 reports to a native ARM64 UHID process.
+- The HID Persistent Unique ID uses the Bluetooth identity address: eight
+  zero octets, ASCII BT, then six identity-MAC octets.
+- Each 14-byte report is flushed to the native process immediately. No pose
+  interpolation, duplication, or fabricated timestamps are used.
+- The WebUI can inspect the active A2DP route's tracker association and
+  preference, and explicitly call Android's per-device
+  Spatializer.setHeadTrackerEnabled(true, route) after the route has a tracker.
 
-Only real pose samples are forwarded. The bridge does not interpolate,
-duplicate or fabricate samples. The observed HVS rate has been about
-27–29.6 Hz; this is below the AOSP 50 Hz head-tracker target/requirement and
-does not claim protocol rate compliance.
+The real HVS stream observed on PJZ110 is approximately 27–29.6 Hz. The
+module has no 50 Hz creation gate and forwards only fresh real samples. This
+does not claim compliance with AOSP's 50 Hz head-tracker requirement, but
+real-device tests have demonstrated that this ColorOS build can enumerate
+and use the tracker at the observed lower rate.
 
-## Install and operate
+## Install and use
 
-1. Confirm the device is OnePlus PJZ110, Android 17 / SDK 37, ARM64. Install
-   the ZIP in KernelSU Manager and reboot if KernelSU requests it.
-2. Pair FreeBuds Pro 3 normally and select it as the active media output.
-3. Open this module's WebUI in KernelSU Manager.
-4. Run **蓝牙身份地址检查** and confirm an identity address is returned.
-5. Enter a physically calibrated signed axis permutation and quaternion
-   direction. No guessed default mapping is supplied.
-6. Press **启动 30 秒试验**. This starts HVS and creates the virtual HID
-   sensor after the first convertible real pose.
-7. While that session is still running, press **检查系统头追踪关联**.
-   The diagnostic commands intentionally do not acquire the HVS session lock,
-   so they can run concurrently. Wait and retry if asynchronous discovery has
-   not completed yet.
-8. If route_has_head_tracker=true and
-   route_head_tracker_enabled=false, press **启用系统头追踪**. This calls
-   Android's per-device Spatializer API; it does not edit Settings databases
-   or bypass permissions. A permission denial is reported rather than patched.
-9. Use **刷新系统状态** to inspect SensorService and Spatializer state.
-   Press **结束试验** to send the HVS stop candidate and destroy the virtual
-   sensor.
+1. Verify the device is OnePlus PJZ110, Android 17 / SDK 37, ARM64.
+2. Install the v0.4.1 ZIP in KernelSU Manager. Reboot if KernelSU requests it.
+3. Pair FreeBuds Pro 3 normally and select it as the active media output.
+4. Open the FreeBuds module WebUI in KernelSU Manager.
+5. Press **启动头部追踪**. The one-click profile is axes 1,2,3 with direct
+   quaternion direction; this is a provisional mapping, not a completed
+   physical wearing calibration. The session runs for at most five minutes.
+6. Use **刷新系统状态** or **检查系统头追踪关联** during the session.
+   If route_has_head_tracker=true but route_head_tracker_enabled=false,
+   press **启用系统头追踪**. This calls the Android Spatializer per-device
+   API and reports permission failures rather than changing permission policy.
+7. Press **停止追踪** to send the HVS stop candidate and destroy the virtual
+   sensor before removing/updating the module.
 
-The HVS trial is bounded to 30 seconds in this release. It is a validation
-session, not an always-on background tracker. Keep the WebUI open while
-running it. status and stop remain available independently.
+### Recovery after reboot or a stalled HVS stream
 
-## Real-device evidence already recorded
+If the SPP connection succeeds but no live pose arrives, or the bridge times
+out repeatedly, open **高级诊断与轴向试验** and press **重新连接耳机**.
+This performs a normal Bluetooth disconnect/reconnect and can briefly
+interrupt audio. Then start head tracking again.
 
-On the owner's PJZ110, a previous v0.3 build completed a bounded native
-integration trial. SensorService enumerated dynamic type 37; the active
-FreeBuds route was associated with the tracker; the per-device head-tracker
-preference was enabled through Android's Spatializer API; the Spatializer
-reported the tracker available and actual mode
-HEAD_TRACKING_MODE_RELATIVE_WORLD; and the native bridge logged its first
-live pose delivered. One test forwarded 808 reports from 821 genuine HVS
-poses at 27.9 Hz on a muted 48 kHz PCM 5.1 stream routed to FreeBuds A2DP.
+The native UHID bridge now tolerates a 30-second no-pose gap without emitting
+stale reports. If it exits after an idle timeout, the backend can recreate it
+when a later valid pose arrives. Non-timeout UHID failures are not silently
+restarted. The 5-minute HVS session remains bounded and can be stopped early.
 
-A post-reboot live check of v0.3 again observed dynamic type 37, host reporting,
-first live pose delivery and actual RELATIVE_WORLD mode while forwarding
-806 reports from 821 genuine frames at 27.4 Hz.
+## Real-device evidence and limitations
 
-These tests establish that the system integration path can work on this
-firmware. They used a provisional axis mapping, so they do not establish
-physical axis calibration, perceived audio quality, latency, full-time
-stability, or AOSP 50 Hz compliance. The v0.3.1 identity/route-control UI
-changes in this package passed CI but have not yet had a separate live-device
+A v0.3/v0.4 live test on the owner's PJZ110 showed:
+- SensorService dynamic sensor type 37.
+- The exact FreeBuds A2DP route reported a head tracker.
+- The per-device tracking preference could be enabled through
+  Spatializer.setHeadTrackerEnabled.
+- Spatializer reported the tracker available and actual
+  HEAD_TRACKING_MODE_RELATIVE_WORLD.
+- The native process logged first live pose delivery.
+- A one-click v0.4 run received 1,159 genuine HVS frames at 29.6 Hz and
+  forwarded 1,139 reports during a five-minute session; route capability and
+  actual RELATIVE_WORLD mode were observed at multiple points.
+
+There were also intermittent post-reboot v0.4 startup failures: one attempt
+received 51 frames before timing out; after a normal Bluetooth reconnect,
+another received 111 frames and 101 reports before timing out. This is why
+v0.4.1 adds an explicit reconnect action, a longer native idle watchdog,
+recoverable UHID idle-timeout restart, and better continuity counters.
+Those v0.4.1 recovery changes have passed CI but still need a new live-device
 acceptance run.
+
+The recorded successful runs used a provisional axis mapping. Physical axis
+calibration, subjective listening quality, latency, long-term stability,
+and the Settings screen's visual switch state are not yet fully verified.
+The module does not claim that every audio app or every ColorOS build will
+use the sensor.
 
 ## Build
 
-From the repository root, CI compiles the WebUI DEX against Android SDK 35,
-builds the ARM64 UHID bridge with Android NDK 27.3.13750724, validates shell
-and Java build inputs, and packages dist/freebuds-hvs-headtracker.zip.
+CI compiles the no-APK WebUI DEX against Android SDK 35, builds the ARM64
+UHID bridge with Android NDK 27.3.13750724, validates shell/JavaScript and
+source wiring tests, checks deterministic packaging, and uploads
+dist/freebuds-hvs-headtracker.zip.

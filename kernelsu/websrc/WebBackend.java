@@ -52,15 +52,8 @@ public final class WebBackend {
       System.out.println("spp_connected=true");
       if(probe) return;
       File stopFile=new File(a[capture?2:7]);
-      Process bridge=capture?null:new ProcessBuilder(a[6],a[1]).redirectErrorStream(true).start();
+      AtomicReference<Process> bridgeRef=new AtomicReference<>();
       try {
-        if(bridge!=null){
-        Thread diagnostics=new Thread(()->{
-          try(java.io.BufferedReader b=new java.io.BufferedReader(new java.io.InputStreamReader(bridge.getInputStream()))) {
-            String line; while((line=b.readLine())!=null) System.out.println("bridge: "+line);
-          }catch(Exception ignored){}
-        });diagnostics.setDaemon(true); diagnostics.start();
-        }
         HvsSession trial=new HvsSession();
         OutputStream out=sock.getOutputStream();
         trial.begin();
@@ -79,7 +72,15 @@ public final class WebBackend {
                   if(e.ack!=null) { trial.ack(e.ack); }
                   else if(!stopping.get()&&trial.pose(e.pose,now/1000000L)&&System.nanoTime()-now<=500000000L) {
                     byte[] report=converter==null?null:converter.update(e.pose.values,e.pose.seq(),now);
-                    if(report!=null&&bridge.isAlive()) { bridge.getOutputStream().write(report); forwarded.incrementAndGet(); }
+                    if(report!=null) {
+                      Process bridge=bridgeRef.get();
+                      if(bridge==null) {
+                        bridge=new ProcessBuilder(a[6],a[1]).redirectErrorStream(true).start();
+                        bridgeRef.set(bridge);
+                        copyBridgeDiagnostics(bridge);
+                      }
+                      if(bridge.isAlive()) { bridge.getOutputStream().write(report); forwarded.incrementAndGet(); }
+                    }
                   }
                 }
               }
@@ -90,7 +91,7 @@ public final class WebBackend {
         try {
           if(stopFile.isFile())return;
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
-          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&(bridge==null||bridge.isAlive())) {
+          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
             Thread.sleep(100);
           }
@@ -109,6 +110,7 @@ public final class WebBackend {
           if(readerProblem.get()!=null)System.out.println("reader_error="+readerProblem.get().getClass().getSimpleName());
         }
       }finally{
+        Process bridge=bridgeRef.get();
         if(bridge!=null){
         try{bridge.getOutputStream().close();}catch(Exception ignored){}
         bridge.destroy();
@@ -116,5 +118,12 @@ public final class WebBackend {
       }
     }finally{worker.shutdownNow();}
   }
+  private static void copyBridgeDiagnostics(Process bridge) {
+    Thread diagnostics=new Thread(()->{
+      try(java.io.BufferedReader b=new java.io.BufferedReader(new java.io.InputStreamReader(bridge.getInputStream()))) {
+        String line; while((line=b.readLine())!=null) System.out.println("bridge: "+line);
+      }catch(Exception ignored){}
+    },"freebuds-hid-diagnostics");
+    diagnostics.setDaemon(true); diagnostics.start();
+  }
 }
-

@@ -207,3 +207,23 @@ spatializer preferences untouched, retries a fresh HVS session a bounded
 number of times when the feed stops, and adds counters for upstream and
 bridge gaps. It does not stretch pose freshness, substitute samples,
 override Android rendering behavior, or claim a native headset lifetime.
+
+## Frozen WebUI child and native recenter
+
+An actual fixed-mode report showed normal media mode, the same A2DP device,
+head tracking requested and available, and the live HVS and bridge processes
+parked in the kernel freezer in the same app cgroup as their parent. The
+cgroup was frozen, and the native pose controller had no recent head events.
+The device additionally logged three WORLD_RELATIVE-to-STATIC transitions
+with last-head-pose age about 125–135 ms, past its own 120 ms cutoff.
+This identifies a separate failure from Bluetooth call routing; it does not
+establish the cause of every upstream Bluetooth/HVS gap.
+
+The WebUI now queues an explicit request to a dormant KernelSU late-start
+service, which rejects execution in an app cgroup and keeps the tracking
+worker outside the WebUI app lifecycle without changing freezer policy.
+It does not begin a headset session on boot. Before registering, the WebUI
+backend waits for a short window of steady, consecutive real samples to
+define neutral. Recenter is a separate explicit call to Android's native
+Spatializer, guarded by the live FreeBuds media route and tracking state. It
+does not fix an unvalidated earbud-axis mapping or prove perceived centering.

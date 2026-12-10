@@ -11,6 +11,16 @@ case "${1:-}" in
     dumpsys sensorservice | grep -F 'FreeBuds HVS Bridge' || true
     test ! -f "$STATE/last.log" || tail -n 18 "$STATE/last.log"
     exit 0 ;;
+  request-listen)
+    test "$#" -eq 1
+    if [ -d "$STATE/lock" ]; then echo 'listen_request_skipped=already_active'; exit 3; fi
+    if [ ! -p "$STATE/service.fifo" ] ||
+       [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" != "$(cat /proc/sys/kernel/random/boot_id)" ]; then
+      echo 'listen_request_skipped=service_not_ready'; exit 4
+    fi
+    timeout 2 /system/bin/sh -c 'printf "%s\n" listen > "$1"' sh "$STATE/service.fifo" ||
+      { echo 'listen_request_skipped=service_not_responding'; exit 4; }
+    echo 'listen_request_sent=true'; exit 0 ;;
   stop) test ! -d "$STATE/lock" || touch "$STATE/stop"; exit 0 ;;
   probe|identify|route|enable|recenter|capture|listen) test "$#" -eq 1 ;;
   start)

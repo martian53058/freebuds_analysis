@@ -82,3 +82,5 @@ acceptance run.
 From the repository root, CI compiles the WebUI DEX against Android SDK 35,
 builds the ARM64 UHID bridge with Android NDK 27.3.13750724, validates shell
 and Java build inputs, and packages dist/freebuds-hvs-headtracker.zip.
+
+The late-start service only waits for an explicit WebUI request; it does not start Bluetooth or tracking on boot. This keeps the virtual sensor worker out of the WebUI app freezer group. In this build startup waits for a steady real pose, and the dedicated recenter button uses the Android Spatializer request without changing the axis mapping.

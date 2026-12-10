@@ -67,7 +67,13 @@ final class NativePoseReport {
             anchor=q; anchorTime=now; anchorLast=now; anchorSeq=sequence; anchorSamples=1;
             return false;
         }
-        if(now<=anchorLast || sequence==anchorSeq) return false;
+        if(now<=anchorLast) return false;
+        long step=(sequence-anchorSeq)&0xffffffffL;
+        if(step==0 || step>=0x80000000L) return false;
+        if(step!=1) {
+            anchor=q; anchorTime=now; anchorLast=now; anchorSeq=sequence; anchorSamples=1;
+            return false;
+        }
         anchorLast=now; anchorSeq=sequence; anchorSamples++;
         return now-anchorTime>=300_000_000L && anchorSamples>=7;
     }

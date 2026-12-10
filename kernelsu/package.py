@@ -29,6 +29,7 @@ def package(binary, output, dex=None):
         with zipfile.ZipFile(stream, "w") as jar:
             jar.writestr(zipfile.ZipInfo("classes.dex"), dex.read_bytes())
         files["lib/web-backend.jar"] = (0o644, stream.getvalue())
+        files["service.sh"] = (0o755, (HERE / "module/service.sh").read_bytes().replace(b"\r\n", b"\n"))
         files["bin/web-ctl"] = (0o755, (HERE / "module/bin/web-ctl").read_bytes().replace(b"\r\n", b"\n"))
         for name in ("index.html", "app.js", "style.css"):
             files["webroot/" + name] = (0o644, (HERE / "module/webroot" / name).read_bytes())

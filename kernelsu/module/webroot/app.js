@@ -24,7 +24,12 @@ byId('capture').onclick=()=>{if(window.confirm('启动一次 30 秒 HVS 采样�
 byId('listen').onclick=()=>{
   byId('listen').disabled=true;
   show('正在初始化。请面向希望的正前方，短暂停住头部，再正常转头。');
-  run('listen',325000).then(show,e=>show(e.message)).finally(()=>{byId('listen').disabled=false;});
+  run('request-listen').then(result=>{
+    if(result.includes('listen_request_sent=true')) show('已请求后台启动。请面向正前方短暂停住，再正常转头。');
+    else if(result.includes('listen_request_skipped=already_active')) show('追踪会话已运行。可刷新状态、回正或停止。');
+    else if(result.includes('listen_request_skipped=service_')) show('后台服务未就绪。请确认模块升级后已重启。');
+    else show(result);
+  },e=>show(e.message)).finally(()=>{byId('listen').disabled=false;});
 };
 byId('recenter').onclick=()=>{
   show('正在请求系统回正…');

@@ -33,6 +33,26 @@ class PackageTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 package(binary, a)
 
+    def test_web_package_includes_worker_and_no_direct_webui_listen(self):
+        root = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            binary, dex, archive = d/"native", d/"classes.dex", d/"module.zip"
+            elf = bytearray(64)
+            elf[:6] = b"\x7fELF\x02\x01"
+            elf[16:20] = bytes((3,0,183,0))
+            binary.write_bytes(elf)
+            dex.write_bytes(b"dex-test-payload")
+            package(binary,archive,dex)
+            with zipfile.ZipFile(archive) as z:
+                worker=z.read("service.sh")
+                self.assertIn(b'service.fifo',worker)
+                self.assertIn(b'proc/self/cgroup',worker)
+                self.assertIn(b'web-ctl" listen',worker)
+                self.assertNotIn(b'cgroup.freeze',worker)
+                self.assertIn(b"run('request-listen')",z.read("webroot/app.js"))
+                self.assertEqual(z.getinfo("service.sh").external_attr>>16&0o777,0o755)
+
     def test_identity_address_is_used_for_head_tracker_uuid(self):
         root = Path(__file__).resolve().parent
         backend = (root / "websrc/WebBackend.java").read_text(encoding="utf-8")

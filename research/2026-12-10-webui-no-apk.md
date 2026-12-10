@@ -108,3 +108,13 @@ installed WebUI backend `status` command ran successfully. Spatial audio was
 active but head tracking was unavailable at idle, as expected before starting
 the manual bridge session. This reboot check did not repeat the live audio
 acceptance test above or validate the physical axis mapping.
+
+The later post-reboot live check used the installed v0.3 backend, with no
+screen automation and with a provisional axis mapping. The audio service
+reported spatialization enabled at idle, and the tracker unavailable before
+starting the bridge. During the manual session SensorService enumerated the
+tracker, and repeated samples showed actual `RELATIVE_WORLD`, with one
+brief `DISABLED` sample despite tracker availability. The bridge confirmed
+host reporting and first live pose delivery; it captured 821 genuine frames
+(27.4 Hz), forwarding 806 reports. This checks the system backend, not the
+ColorOS switch's visual or interaction state or the physical axis mapping.

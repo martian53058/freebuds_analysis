@@ -36,6 +36,19 @@ class PackageTest(unittest.TestCase):
         self.assertIn('new ProcessBuilder(a[6],identityAddress)', backend)
         self.assertNotIn('new ProcessBuilder(a[6],a[1])', backend)
         self.assertIn('nativeInput.flush()', backend)
+        self.assertIn('native_bridge_restart=idle_timeout', backend)
+        self.assertIn('reconnect_connected=', backend)
+
+    def test_idle_gap_recovery_and_reconnect_controls(self):
+        root = Path(__file__).resolve().parent
+        bridge = (root / "native/bridge.c").read_text(encoding="utf-8")
+        control = (root / "module/bin/web-ctl").read_text(encoding="utf-8")
+        page = (root / "module/webroot/index.html").read_text(encoding="utf-8")
+        script = (root / "module/webroot/app.js").read_text(encoding="utf-8")
+        self.assertIn("const uint64_t limit = 30000;", bridge)
+        self.assertIn("reconnect)", control)
+        self.assertIn('id="reconnect"', page)
+        self.assertIn("byId('reconnect').onclick", script)
 
     def test_webui_can_enable_tracker_while_hvs_session_runs(self):
         root = Path(__file__).resolve().parent

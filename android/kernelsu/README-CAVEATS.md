@@ -24,5 +24,17 @@
    configuration and SELinux policy. Do not add broad SELinux allow rules to
    bypass that. The app cannot inject an arbitrary sensor into a proprietary
    Sensor HAL or force Spatializer activation.
-8. The Android Spatializer API result is diagnostic only. A visible virtual
+8. The ROM must have `CONFIG_HIDRAW=y` and Dynamic Sensor HAL enabled in its
+   vendor sensor HAL configuration. KernelSU cannot safely retrofit a missing
+   vendor HAL into a production ROM. Run
+   `su -c /system/bin/freebuds-headtracker-diagnose` to inspect hidraw nodes,
+   type-37 registration, properties and recent SELinux denials.
+9. The Android Spatializer API result is diagnostic only. A visible virtual
    HID device would still not prove that system-wide spatial rendering works.
+10. The supplied Sony ULT OP13 module is a Bluetooth HID Host connector for a
+    headset that already emits AOSP head-tracker HID reports; it does not
+    convert SPP quaternions or create UHID. Its useful transferable pieces are
+    the hidraw SELinux permissions and diagnostics. The Pro 3's existing SHID
+    descriptor is mouse/consumer controls, so connecting that profile alone
+    cannot create a head-tracker sensor. See
+    `research/2026-12-10-sony-ult-headtracker-op13-analysis.md`.

@@ -218,3 +218,15 @@ CI validates DEX compilation, native ARM64 compilation, shell and JS syntax,
 package layout, and source wiring tests. This recovery revision has not yet
 been re-run on the phone; the v0.4 success and post-reboot failures above are
 the current device evidence.
+
+
+## v0.4.1 CI package result
+
+Commit 9d03f578f6ff6b3b6ef06d4bb61bd8adf0eb100f passed the KernelSU module
+workflow: no-APK DEX compilation, shell syntax, WebUI JavaScript syntax,
+package source tests, deterministic ZIP validation, ARM64 ELF validation,
+and artifact upload. Actions run 48551839562 produced artifact
+16409025299 (SHA-256
+67cb8b3a019d5b89de0888cf72c895a9aa26914c3ab8b4895a3d848d6b709463).
+This is a CI-verified v0.4.1 package; the idle-gap/reconnect recovery changes
+still require a fresh PJZ110 live run.

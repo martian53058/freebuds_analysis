@@ -33,18 +33,23 @@ synthesize/replay pose samples.
   in the APK. The first sample establishes the reference and emits no report.
   Duplicate/non-increasing arrival times and stale gaps are not turned into
   synthetic motion.
-- The daemon exposes the virtual HID device only after 101 consecutive real
-  pose packets establish a measured arrival rate of at least 50 Hz, with no
-  inter-packet gap above 40 ms. If the rate falls below this requirement or
-  samples stop for 500 ms, the HID device is removed.
+- The daemon exposes the virtual HID device after the first valid real pose
+  packet. There is no 50 Hz source-rate gate: reports follow the actual HVS
+  packet cadence, subject only to the host-requested HID interval. If no fresh
+  sample arrives for 500 ms, the device is removed as stale. No interpolation,
+  sample duplication or synthetic timing is used.
 
 ## Hard blockers and limitations
 
 The owner's latest real-device report measured about **29.6 Hz** for the
-FreeBuds Pro 3 HVS stream. AOSP's head-tracker HID protocol requires support
-for at least 50 Hz. Therefore, with the currently measured stream, this daemon
-will intentionally **not expose a HID device**. It does not upsample, repeat,
-or interpolate samples to pretend to meet 50 Hz.
+FreeBuds Pro 3 HVS stream. This is below the AOSP protocol's 50 Hz target/
+requirement, but the bridge deliberately does **not** enforce that threshold:
+it exposes the virtual HID device after the first valid pose and forwards
+fresh samples at their real cadence. It does not upsample, repeat, or
+interpolate samples to pretend to meet 50 Hz. A ColorOS sensor HAL or
+Spatializer may still reject, ignore, or provide degraded behavior with a
+sub-50 Hz source; allowing the device to be created does not guarantee that
+system-wide spatial audio will activate.
 
 The HVS frame provides a sequence counter and quaternion, but no independent
 sensor timestamp. Angular velocity is estimated from monotonic Android packet

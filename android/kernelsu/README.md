@@ -15,6 +15,12 @@ synthesize/replay pose samples.
 - A root-only daemon launched on explicit user action from the Android app.
   The app requests KernelSU `su` authorization; the daemon checks the
   connecting process UID using `SO_PEERCRED`.
+- A narrowly scoped `sepolicy.rule` allowing `hal_sensors_default` to access
+  hidraw character devices for HID feature/input reports. The module does not
+  grant broad device or Sensor HAL permissions.
+- A read-only `/system/bin/freebuds-headtracker-diagnose` command that checks
+  `/dev/uhid`, `/dev/hidraw*`, Dynamic Sensor HAL properties, SensorService
+  head-tracker registration and relevant SELinux denials.
 - An abstract Unix `SOCK_SEQPACKET` endpoint named
   `freebuds_headtracker_v1`. Each pose packet is exactly 13 bytes:
   three little-endian signed int16 rotation-vector components (±pi), three
@@ -44,10 +50,13 @@ non-increasing or too-close arrival times are skipped rather than assigned
 invented timing.
 
 The virtual tracker advertises an all-zero persistent UUID, which means
-standalone. It is not associated with the FreeBuds Bluetooth identity. ColorOS
-may not support dynamic HID sensor discovery, may require OEM Sensor HAL
-configuration or SELinux policy, and may not associate this standalone tracker
-with the active FreeBuds audio route. The app's Spatializer query is diagnostic;
+standalone. AOSP permits a standalone tracker to be manually associated with a
+separate audio device; this does not impersonate the FreeBuds Bluetooth
+identity. ColorOS must still have `CONFIG_HIDRAW=y`, an enabled Dynamic Sensor
+HAL in its vendor sensor configuration, and compatible SELinux labels/domains.
+The KernelSU module supplies only the narrow hidraw access rule; it cannot add
+a missing vendor Dynamic Sensor HAL. ColorOS may still refuse the standalone
+sensor or not associate it with the active FreeBuds audio route. The app's Spatializer query is diagnostic;
 it cannot prove or force system-wide rendering.
 
 ## Build and install
@@ -61,9 +70,11 @@ start HVS, wait for a successful ACK, complete the three-axis calibration, and
 then explicitly start the KernelSU bridge. Approve the Root prompt only if you
 intend to run this experiment.
 
-The bridge closes on user stop, HVS stop, or connection teardown. The module
-does not modify system partitions and can be removed from KernelSU. No broad
-SELinux allow rules are installed.
+The bridge closes on user stop, HVS stop, or connection teardown. Run
+`su -c /system/bin/freebuds-headtracker-diagnose` to inspect whether the ROM
+enumerates a type-37 sensor and whether hidraw access is denied. The module
+does not modify system partitions and can be removed from KernelSU. Only the
+narrow `hal_sensors_default` to `hidraw_device` rule is installed.
 
 ## IPC
 

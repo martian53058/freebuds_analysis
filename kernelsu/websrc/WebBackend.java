@@ -34,15 +34,45 @@ public final class WebBackend {
   }
   private static void run(String[] a) throws Exception {
     boolean probe=a.length==2&&a[0].equals("probe");
+    boolean identify=a.length==2&&a[0].equals("identify");
+    boolean reconnect=a.length==2&&a[0].equals("reconnect");
     boolean capture=a.length==3&&a[0].equals("capture");
-    if((!probe&&!capture&&(a.length!=8||!a[0].equals("start")))||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
-    NativePoseReport converter=(probe||capture)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
+    if((!probe&&!identify&&!reconnect&&!capture&&(a.length!=8||!a[0].equals("start")))||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
+    NativePoseReport converter=(probe||capture||identify||reconnect)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     if(adapter==null){System.out.println("Bluetooth service unavailable in no-APK process");System.exit(3);}
     if(!adapter.isEnabled()){System.out.println("Bluetooth disabled or not visible to no-APK process");System.exit(3);}
     BluetoothDevice dev=adapter.getRemoteDevice(a[1]);
     String name=dev.getName();
     if(dev.getBondState()!=BluetoothDevice.BOND_BONDED||name==null||!name.toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3")) throw new IllegalStateException("Not a bonded FreeBuds Pro 3");
+    if(identify) {
+      String identity=(String)BluetoothDevice.class.getMethod("getIdentityAddress").invoke(dev);
+      System.out.println("identity_present="+NativePoseReport.validAddress(identity)+
+          " identity_matches_paired="+a[1].equalsIgnoreCase(identity));
+      return;
+    }
+    if(reconnect) {
+      java.lang.reflect.Method connect=BluetoothDevice.class.getMethod("connect");
+      java.lang.reflect.Method disconnect=BluetoothDevice.class.getMethod("disconnect");
+      java.lang.reflect.Method connected=BluetoothDevice.class.getMethod("isConnected");
+      if(!Boolean.TRUE.equals(connected.invoke(dev)))throw new IllegalStateException("FreeBuds not connected");
+      boolean started=false;
+      try {
+        Object status=disconnect.invoke(dev);
+        started=status instanceof Integer&&Integer.valueOf(0).equals(status);
+        System.out.println("disconnect_accepted="+started);
+        if(started) {
+          long deadline=System.nanoTime()+6_000_000_000L;
+          while(Boolean.TRUE.equals(connected.invoke(dev))&&System.nanoTime()<deadline) Thread.sleep(200);
+        }
+      } finally {
+        if(started) {
+          Object status=connect.invoke(dev);
+          System.out.println("reconnect_accepted="+Integer.valueOf(0).equals(status));
+        }
+      }
+      return;
+    }
     ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r);t.setDaemon(true);return t;});
     try(BluetoothSocket sock=dev.createRfcommSocketToServiceRecord(SPP)) {
       Future<?> open=worker.submit(()->{sock.connect();return null;});

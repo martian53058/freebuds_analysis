@@ -508,7 +508,7 @@ Candidate SHA-256:
 The ColorOS Settings page's resume path refreshes the stored selection and
 availability; merely entering that page did not call the mode setters in the
 inspected build. Native selection, output routing, the host's HID reporting
-request, robot-verified writes into UHID and actual listening remain separate.
+request, observed writes into UHID and actual listening remain separate.
 A read-only snapshot while investigating was on the speaker, not the enrolled
 FreeBuds. In an earlier FreeBuds attempt the capture produced 1,157 real poses
 before an upstream gap and a new SPP start returned ACK 1. These observations
@@ -535,3 +535,13 @@ different player/mixer/renderer stages. It is not additional source detail.
 The earlier reading was corrected to 192, and this particular historical
 routing pipeline was not captured. The format panel queries eligibility,
 not current negotiated Bluetooth sampling rate.
+
+**Integrated package smoke:** The official SDK and ARM64 NDK built the exact
+candidate reproducibly. SHA-256:
+89051e493420441de7b6a32180ef2c3db7bf3dc2aacfb99d14f3feb2d393d81f.
+KernelSU staged v0.5.2 on the OnePlus 13; all 15 runtime entries matched the
+archive. Read-only pending backend commands returned 210 system allowlist rows
+and 570 package/label rows (343 with a label distinct from the identifier)
+with no error. No package names were included in the evidence. Boot identity
+and loaded audio configuration were unchanged. Code activation and a real
+pause/resume listening test remain pending.

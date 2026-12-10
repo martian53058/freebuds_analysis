@@ -26,7 +26,7 @@ jobs:
           mkdir -p /tmp/freebuds-web-classes /tmp/freebuds-web-dex
           src=android/app/src/main/java/org/freebuds/research
           javac -encoding UTF-8 --release 8 -cp "$api" -d /tmp/freebuds-web-classes \
-            "$src/Protocol.java" "$src/HvsSession.java" "$src/NativePoseReport.java" kernelsu/websrc/WebBackend.java
+            "$src/Protocol.java" "$src/HvsSession.java" "$src/NativePoseReport.java" kernelsu/websrc/WebBackend.java kernelsu/websrc/RouteDiagnostic.java
           mapfile -d '' classes < <(find /tmp/freebuds-web-classes -name '*.class' -print0)
           "$tool" --min-api 28 --lib "$api" --output /tmp/freebuds-web-dex "${classes[@]}"
           test -s /tmp/freebuds-web-dex/classes.dex

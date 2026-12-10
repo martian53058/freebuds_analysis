@@ -1,0 +1,59 @@
+package org.freebuds.research;
+
+/** Observations from one user-initiated trial. Not proof of renderer integration. */
+public final class HvsSession {
+    public enum Phase { IDLE, START_REQUESTED, OBSERVING, STOP_REQUESTED, STOP_ACK_CANDIDATE, REJECTED, UNCERTAIN }
+    public Phase phase=Phase.IDLE;
+    public Integer startAck,stopAck;
+    public long frames, advancing, duplicate, reordered, missing, invalidNorm, postStop, preStart;
+    public long firstMs=-1,lastMs=-1, lastSeq=-1;
+    public double maxAngle;
+    private float[] reference;
+    private boolean stopIssued;
+    public void begin(){
+        if(phase!=Phase.IDLE) throw new IllegalStateException("one trial per connection");
+        phase=Phase.START_REQUESTED;
+    }
+    public boolean active(){return phase==Phase.START_REQUESTED||phase==Phase.OBSERVING||phase==Phase.REJECTED||phase==Phase.UNCERTAIN;}
+    public void stop(){if(active()){phase=Phase.STOP_REQUESTED;stopIssued=true;}}
+    public void uncertain(){phase=Phase.UNCERTAIN;}
+    public String ack(int code){
+        if(phase==Phase.START_REQUESTED||phase==Phase.OBSERVING){
+            if(startAck!=null)return "extra ACK";
+            startAck=code;
+            phase=code==0?Phase.OBSERVING:Phase.REJECTED;
+            return "start ACK "+code;
+        }
+        if(phase==Phase.STOP_REQUESTED){
+            stopAck=code;
+            phase=code==0?Phase.STOP_ACK_CANDIDATE:Phase.UNCERTAIN;
+            return "stop ACK candidate "+code;
+        }
+        return "unsolicited ACK "+code;
+    }
+    public void pose(Protocol.Pose p,long now){
+        if(!"direct 5A / 2B59".equals(p.route))return;
+        if(phase==Phase.IDLE){preStart++;return;}
+        if(stopIssued){postStop++;return;}
+        if(phase!=Phase.START_REQUESTED&&phase!=Phase.OBSERVING)return;
+        double norm=p.norm();
+        if(norm<0.90||norm>1.10){invalidNorm++;return;}
+        frames++;
+        long seq=p.seq();
+        if(lastSeq>=0){
+            long delta=(seq-lastSeq)&0xffffffffL;
+            if(delta==0){duplicate++;return;}
+            if(delta>=0x80000000L){reordered++;return;}
+            advancing++;missing+=delta-1;
+        }
+        lastSeq=seq;
+        if(reference==null){reference=p.values.clone();firstMs=now;}
+        lastMs=now;
+        double dot=0,n=0;
+        for(int i=0;i<4;i++){dot+=(double)reference[i]*p.values[i];n+=(double)reference[i]*reference[i];}
+        double cos=Math.min(1,Math.abs(dot)/(Math.sqrt(n)*norm));
+        maxAngle=Math.max(maxAngle,2*Math.acos(cos)*180/Math.PI);
+    }
+    public double rate(){return lastMs>firstMs?advancing*1000.0/(lastMs-firstMs):0;}
+    public boolean motionObserved(){return advancing>=4&&maxAngle>=10;}
+}

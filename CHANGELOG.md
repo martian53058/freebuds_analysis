@@ -259,3 +259,11 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
 - Native HVS live activation and system spatial audio still unverified; no undocumented writes sent.
 - Corrected SPP length/flag layout and aligned offline pose simulation with scalar-first quaternion/sequence decoding. Full functional regression: 29 modules passed.
 - Follow-up: traced 0x8128/type0xF restore state to Component03 0xAA/per-peer bitfield and 0x841A cross-core gate event. Added extraction windows/tests.
+
+## 2026-12-10 — Native HVS trial v0.3
+- Dedicated native Android foreground paired-device client with explicit per-trial
+  consent, 2B58-only start/stop, 30-second stop attempt, bounded HVS-only logs.
+- Decode direct CRC-valid 2B58 acknowledgement and 2B59 WXYZ/sequence events;
+  track sequence wrap, duplicates, missing, reordered and sign-invariant motion.
+- Read public Android Spatializer status; no claim of integration or playback
+  rendering. User hardware still required. No headset command sent here.

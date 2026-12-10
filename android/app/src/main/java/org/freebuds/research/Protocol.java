@@ -48,6 +48,7 @@ public final class Protocol {
         }
         return i==body.length&&s.length()>0?s.toString():null;
     }
+    public static byte[] hvsControl(boolean on){return direct(controlFixture(on));}
     public static byte[] controlFixture(boolean on){return new byte[]{0x2b,0x58,1,1,(byte)(on?1:0)};}
     public static byte[] poseFixture(int index,float[] q){
         if(q.length!=4)throw new IllegalArgumentException("four values");
@@ -66,15 +67,24 @@ public final class Protocol {
             ByteBuffer v=ByteBuffer.wrap(b,10,16).order(ByteOrder.LITTLE_ENDIAN);
             values=new float[4];for(int i=0;i<4;i++){values[i]=v.getFloat();if(!Float.isFinite(values[i]))throw new IllegalArgumentException("nonfinite");}
         }
+        public long seq(){return Integer.toUnsignedLong(ByteBuffer.wrap(opaque).order(ByteOrder.LITTLE_ENDIAN).getInt());}
         public double norm(){double n=0;for(float x:values)n+=(double)x*x;return Math.sqrt(n);}
+    }
+    /** CRC-valid direct 5A HVS events, in arrival order; nested IPC is not live evidence. */
+    public static final class HvsEvent {
+        public final Pose pose;
+        public final Integer ack;
+        public final byte[] frame;
+        HvsEvent(Pose pose,Integer ack,byte[] frame){this.pose=pose;this.ack=ack;this.frame=frame;}
     }
     public static final class Parser {
         private final byte[] buffer=new byte[MAX+5];private int used;
         public long valid, poses, invalidPose, badCrc, badLength, discarded, other, readReplies;
         public String lastReadReply,lastBatteryReply,lastAncReply;
+        public final List<HvsEvent> hvsEvents=new ArrayList<>();
         public List<Pose> feed(byte[] chunk,int length){
             if(length<0||length>chunk.length)throw new IllegalArgumentException("length");
-            List<Pose> output=new ArrayList<>();
+            List<Pose> output=new ArrayList<>();hvsEvents.clear();
             for(int i=0;i<length;i++){
                 buffer[used++]=chunk[i];
                 while(used>0){
@@ -88,7 +98,11 @@ public final class Protocol {
                     valid++;
                     try {
                         if(buffer[3]==0&&buffer[4]==0x2b&&buffer[5]==0x59){
-                            output.add(new Pose(Arrays.copyOfRange(buffer,4,total-2),"direct 5A / 2B59"));poses++;
+                            Pose pose=new Pose(Arrays.copyOfRange(buffer,4,total-2),"direct 5A / 2B59");
+                            output.add(pose);poses++;
+                            hvsEvents.add(new HvsEvent(pose,null,Arrays.copyOf(buffer,total)));
+                        }else if(buffer[3]==0&&buffer[4]==0x2b&&buffer[5]==0x58&&n==6&&buffer[6]==2&&buffer[7]==1){
+                            hvsEvents.add(new HvsEvent(null,buffer[8]&255,Arrays.copyOf(buffer,total)));
                         }else if(n>=16&&(buffer[3]&2)==0&&buffer[5]==(byte)0x83&&(buffer[6]==0||buffer[6]==7)){
                             int m=(buffer[17]&255)|((buffer[18]&255)<<8);
                             if(total-2!=19+m)throw new IllegalArgumentException("inner length");

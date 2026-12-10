@@ -397,3 +397,12 @@ See research/2026-12-10-hvs-session-crosscore-and-restore.md for the exact branc
 
 ## HVS-ANDROID-024 — restore state counterpart
 CONFIRMED_STATIC: 0x8128/type0xF jump table target 0xBEFD0, len8, queue0xAA; 0xAA table candidate 0x9833D; getter/setter three-bit per-peer field, record copy and sync. 0x841A producer 0xBE914 -> consumer 0x1015627C, gate-state values. See updated cross-core report, extractor JSON and disassembly.
+
+### HVS-ANDROID-024 — bounded client acceptance instrumentation
+INFERRED: direct 5A 2B58 and 2B59 are the candidate external route, informed
+by HVS-ANDROID-019..023. Implementation `android/app/src/main/java/org/freebuds/research/`
+uses exact fixed frames, strict CRC, ACK and sequence/relative-angle metrics.
+Only user-initiated start; no device was accessed or command transmitted during
+development. Host tests use fixtures, not hardware. Android public Spatializer
+API exposes current route availability/enabled/head-tracker state, not an
+arbitrary custom sensor integration or earbud rendering proof.

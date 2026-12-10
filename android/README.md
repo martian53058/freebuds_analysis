@@ -1,27 +1,41 @@
-# FreeBuds Pro 3 — Android research client 0.1
+# FreeBuds Pro 3 native HVS trial (v0.3)
 
-Native Android app; no root, hidden Bluetooth APIs, firmware flashing, telemetry or background services. Android 8+; choose the already-paired headset, connect using standard SDP SerialPort UUID, receive and decode two candidate 0x5A formats, and export bounded raw RFCOMM reception locally. Android 12+ asks for BLUETOOTH_CONNECT only. Only explicitly requested, documented read-only battery (01 08) and ANC status (2B 2A) requests are transmitted. Their valid replies establish a transport handshake, not HVS activation. No undocumented write is implemented. External evidence: https://github.com/silverpoetry/HyperEars/blob/main/docs/huawei-freebuds-protocol.md.
+Dedicated, foreground-only Android experimental client for the owner's paired
+FreeBuds Pro 3. Source evidence: research/2026-12-10-hvs-session-crosscore-and-restore.md.
+Not a verified system-wide spatial audio solution. No firmware changes, no
+automatic activation, no extra device commands, no address or identity spoofing.
 
-Offline model enables/disables synthetic pose emission and shows internal HVS candidate control bodies and wrapped candidate frames without transmitting them. Real incoming frames are separately identified as actual bytes with unverified pose semantics. Four values remain in raw order; do not assume WXYZ or axis mapping. The app does not integrate with Android system Spatializer or claim working spatial audio. Hardware acceptance requires actual HVS captures, session establishment, enable/disable, recenter, axis calibration and audio behavior testing.
+## Build
+GitHub Actions workflow Android research client builds debug APK via Gradle 8.9
+and runs Android and standalone JVM unit tests. Alternatively with JDK 17 and
+Android SDK 35 installed, run `gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug`
+from android/. A successful build is not real device verification.
 
-Build with JDK 17, Android SDK 35, Gradle 8.9 and AGP 8.7.3:
-```sh
-cd android
-gradle :app:testDebugUnitTest :app:assembleDebug
-```
-CI builds and publishes the debug APK under Actions → Android research client → Artifacts. Install APK manually only after build succeeds.
+## One paired real-device trial
+1. Pair in Android settings, wear both earbuds, use a low-volume audio track.
+   Open the app, grant Nearby devices permission and choose FreeBuds Pro 3.
+2. Connect via standard SPP. Before enabling, optionally wait a few seconds;
+   note any pre-existing unsolicited HVS frames.
+3. Tap the HVS start button and explicitly accept the experiment; the app sends
+   only `5A0006002B580101014209`. This is a statically derived candidate.
+4. Stay still briefly, then slowly turn left/right, pitch up/down. Observe ACK,
+   advancing sequence, quaternion norm and relative rotation. Keep the phone
+   fixed. No synthetic samples are injected or displayed.
+5. Stop manually or wait for 30-second automatic stop attempt
+   (`5A0006002B580101005228`). Leaving foreground also attempts stop before close.
+   After stop, observe whether the stream ceases. Late ACKs share the same
+   format, so a stop ACK alone is not definitive. Loss of link or process death
+   cannot guarantee stop. Reconnect and inspect if necessary; disconnect and
+   reset using official product controls if abnormal behaviour occurs.
+6. Query Android system spatializer capability under the actual audio route.
+   This is diagnostic only; the app does not inject a sensor or enable the
+   OEM system effect. Compare real audio behaviour while moving your head.
+7. Copy the local text result; review before sharing. Log stores only the fixed
+   HVS TX attempts and CRC-valid direct HVS RX frames, bounded in memory.
+   Do not publish personal captures. No server uploads.
 
-Research: ../research/2026-12-10-pro3-spp-binding.md, ../tools/receive_hvs_candidate.py, ../tools/hvs_control_fixture.py. Source files consumed directly under the repository's owner rule; CRC validation applies only to the live/fixture protocol, not source artifacts.
-
-
-## 2026-12-10 — Android 0.1 build successful
-- Android CI run 48350148305: successful JVM protocol tests, Android Gradle debug assembly and Android unit tests; artifact `FreeBuds-HT-research-debug` (ID 16308627013): https://github.com/martian53058/freebuds_analysis/actions/runs/48350148305 . Artifact retention 30 days; all source/Gradle files committed permanently, so rebuild is reproducible. Requires login to download Actions artifact.
-- Python functional CI run 48350148332: success. DSP local tests: 2/2 passed.
-- APK is a research client, NOT a completed headset head-tracking solution: documented battery/ANC read probes, SPP connect/receive, candidate HVS parser, offline enable/disable simulation, local capture export. Actual HVS Bluetooth service, activation, coordinates, timing, audio/spatializer and end-to-end testing remain unverified (no headset/capture). No undocumented write issued; no claim of hardware success.
-- Stop treating source custody as a gate; use current repository sources directly. Current next research task is external HVS transport/activation/axis semantics and DSP cross-core route, followed by paired-device experiments.
-
-
-## 2026-12-10 — first owner-reported real Pro3 SPP test
-**CONFIRMED_RUNTIME (owner screenshot, not raw packet inspection):** the v0.1 research Android app has successfully received a valid public-protocol battery response from an actual HUAWEI FreeBuds Pro 3: overall 63%, left 63%, right 65%, case 43%. Therefore the Android standard SPP UUID connection and direct 5A battery request/response implementation have real-device support. Screenshot also shows offline simulation; v0.1 intentionally disconnects SPP when simulation starts, so its four quaternion-like values are synthetic, not headset telemetry. ANC response, link timing and true HVS commands are not established by this screenshot. Raw RX file was provided but not readable in this session; no fabricated contents, no public raw log upload. Await owner-provided readable bytes or pasted hex.
-
-v0.2 diagnostics separate live connection, battery, ANC and pose from simulation, preserve both independent read responses, and offer bounded text TX/RX capture with relative local timestamps for explicit user copying. No new headset commands or undocumented writes. Raw export retains a snapshot before Android leaves the foreground. New local analyzer tools/analyze_rfcomm_capture.py decodes CRC-valid frames and retains opcode/field evidence for owner-provided captures. Host tests are separate from physical verification. Next: inspect raw capture or v0.2 text log and obtain an official HVS off/on motion capture before sending unproven HVS controls.
+No 2BA7, 2B5A, HCI vendor commands or AT commands are sent. Only one trial per
+connection, no retry flood. A positive 2B58 ACK is handler acceptance, not
+motion evidence. Advancing 2B59 sequence and changing quaternion are necessary
+but not sufficient for full spatial rendering. Coordinate mapping and native
+audio path require further evidence.

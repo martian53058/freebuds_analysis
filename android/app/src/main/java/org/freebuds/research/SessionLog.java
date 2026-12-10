@@ -20,7 +20,7 @@ public final class SessionLog {
         rows.append('\n');
     }
     public synchronized String snapshot(){
-        return "FreeBuds RFCOMM diagnostic v0.2 (real socket only; synthetic excluded)\n"
+        return "FreeBuds HVS trial v0.3 (CRC-valid HVS RX only; synthetic excluded)\n"
             +"TX bytes="+tx+" RX bytes="+rx+" omitted chunks="+omitted+"\n"
             +rows;
     }

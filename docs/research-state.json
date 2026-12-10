@@ -1547,5 +1547,11 @@
     "gate3_crosscore_event": "0x841A",
     "gate3_event_producer": "0xBE914",
     "gate3_event_consumer": "0x1015627C"
+  },
+  "hvs_android_trial_v03": {
+    "status": "source implemented; CI and owner hardware pending",
+    "path": "android/README.md",
+    "scope": "explicit user-approved fixed 2B58 start/stop; 2B59 direct stream; Android Spatializer read-only",
+    "hardware_verified": false
   }
 }

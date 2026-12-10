@@ -183,3 +183,38 @@ received 111 frames (29.5 Hz), forwarded 101 reports, and then timed out as
 well. No sustained Android tracking mode was verified in these attempts.
 The initial live acceptance above remains valid; it does not establish
 reliable startup after reboot. No screen automation was used.
+
+
+## v0.4.1 startup recovery after post-reboot timeouts
+
+The v0.4 five-minute run had one successful live acceptance before reboot, but
+post-reboot attempts were intermittent: one attempt received 51 HVS frames
+(30.2 Hz) and timed out; after a targeted normal Bluetooth reconnect, another
+received 111 frames (29.5 Hz), forwarded 101 reports, and then timed out.
+The source/bridge logs did not yet identify whether the pause was in the SPP
+stream or the native child.
+
+The v0.4.1 recovery update is deliberately bounded and does not synthesize
+motion:
+
+- Increase the native UHID no-pose watchdog from 8 s to 30 s. No stale pose is
+  repeated while waiting.
+- If the native child exits specifically with idle-timeout code 5, keep the
+  HVS reader alive and recreate the UHID child when a later valid converted
+  pose arrives. Other UHID exit codes remain fatal rather than being hidden.
+- Timestamp each parsed HVS event separately at receipt, while the converter
+  continues to reject burst/coalesced samples that cannot support a defensible
+  angular-velocity estimate.
+- Extend the session summary with advancing/missing/duplicate/reordered/
+  invalid-norm counters and the number of native bridge starts.
+- Expose the already implemented normal Bluetooth disconnect/reconnect
+  recovery method in the WebUI. It is explicit because it may interrupt audio;
+  the reconnect path now waits for the connected state after an accepted
+  reconnect request.
+
+The v0.4.1 build also retains the route identity UUID, per-device Spatializer
+query/enable controls, 5-minute one-click session, and per-frame pipe flush.
+CI validates DEX compilation, native ARM64 compilation, shell and JS syntax,
+package layout, and source wiring tests. This recovery revision has not yet
+been re-run on the phone; the v0.4 success and post-reboot failures above are
+the current device evidence.

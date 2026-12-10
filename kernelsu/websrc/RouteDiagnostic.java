@@ -14,7 +14,7 @@ import java.util.UUID;
 
 public final class RouteDiagnostic {
   public static void main(String[] args) {
-    if((args.length!=1&&!(args.length==2&&args[1].equals("silent")) )||!NativePoseReport.validAddress(args[0])){System.out.println("invalid_expected_route");System.exit(2);}
+    if((args.length!=1&&!(args.length==2&&(args[1].equals("silent")||args[1].equals("enable")) ) )||!NativePoseReport.validAddress(args[0])){System.out.println("invalid_expected_route");System.exit(2);}
     try{
       Looper.prepareMainLooper();
       Class<?> cls=Class.forName("android.app.ActivityThread");
@@ -26,7 +26,7 @@ public final class RouteDiagnostic {
           new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(48000)
           .setChannelMask(AudioFormat.CHANNEL_OUT_5POINT1).build());
       System.out.println("audio_spatial_enabled="+s.isEnabled()+" available="+s.isAvailable()+" tracker_available="+s.isHeadTrackerAvailable()+" can_spatialize_5_1="+can);
-      if(args.length==2){
+      if(args.length==2&&args[1].equals("silent")){
         playSilent(args[0]); return;
       }
       try {
@@ -35,6 +35,19 @@ public final class RouteDiagnostic {
         Object has=Spatializer.class.getMethod("hasHeadTracker",ac).invoke(s,target);
         Object enabled=Spatializer.class.getMethod("isHeadTrackerEnabled",ac).invoke(s,target);
         System.out.println("route_has_tracker="+has+" route_tracker_enabled="+enabled);
+        if(args.length==2&&args[1].equals("enable")){
+          if(!Boolean.TRUE.equals(has)) {
+            System.out.println("unchanged_route_has_no_recognized_tracker");
+            System.exit(4);
+          }
+          if(!Boolean.TRUE.equals(enabled)){
+            Spatializer.class.getMethod("setHeadTrackerEnabled",boolean.class,ac).invoke(s,true,target);
+          }
+          Object post=Spatializer.class.getMethod("isHeadTrackerEnabled",ac).invoke(s,target);
+          System.out.println("route_tracker_enabled_after="+post);
+          if(!Boolean.TRUE.equals(post))System.exit(5);
+          return;
+        }
       }catch(ReflectiveOperationException denied) {
         Throwable cause=denied.getCause();System.out.println("route_query_unavailable="+(cause==null?denied:cause).getClass().getSimpleName());
       }

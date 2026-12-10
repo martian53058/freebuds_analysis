@@ -15,8 +15,11 @@ function run(args) {
   });
 }
 function show(s){byId('out').textContent=s;}
-function handle(a){ show('正在检查…'); run(a).then(show,e=>show(e.message)); }
-for(const id of ['status','probe','stop']) byId(id).onclick=()=>handle(id);
+function handle(a){ show('正在检查…'); run(a).then(show,e=>show(e.message));}
+for(const id of ['status','probe','identify','route','stop']) byId(id).onclick=()=>handle(id);
+byId('enable').onclick=()=>{
+  if(window.confirm('仅当系统已将虚拟头追踪器关联到当前 FreeBuds 音频路由时，才会调用 Spatializer.setHeadTrackerEnabled(true)。继续？')) handle('enable');
+};
 byId('capture').onclick=()=>{if(window.confirm('启动一次 30 秒 HVS 采样，不向 Android 写入姿态。确认？'))handle('capture');};
 byId('start').onclick=()=>{
   const axes=byId('axes').value.trim().split(',').map(x=>x.trim());
@@ -27,4 +30,3 @@ byId('start').onclick=()=>{
   if(window.confirm('只对当前连接的 FreeBuds Pro 3 启动一次 HVS 试验，最长 30 秒。确认？')) handle('start '+axes.join(' ')+' '+dir);
 };
 handle('status');
-

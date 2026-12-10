@@ -242,9 +242,11 @@ static void handle_uhid_event(int fd, struct tracker_state *state) {
 }
 
 static uint64_t interval_ns(uint8_t code) {
-    if (code == 0) return 0;
-    /* Logical [1..63] maps linearly to [20..100] ms. */
-    uint64_t millis = 20U + ((uint64_t)(code - 1U) * 80U + 31U) / 62U;
+    /* HID logical [0..63] maps to physical [20..100] ms in the descriptor.
+     * Logical zero is therefore 20 ms, NOT a disabled/zero interval.
+     * The host disables reports through Reporting State / Power State.
+     */
+    uint64_t millis = 20U + ((uint64_t)code * 80U + 31U) / 63U;
     return millis * 1000000ULL;
 }
 

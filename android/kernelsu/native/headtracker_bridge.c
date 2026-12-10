@@ -38,7 +38,7 @@ static const uint8_t descriptor[] = {
     0xA1,0x02, 0x0A,0x40,0x08, 0x0A,0x41,0x08, 0xB1,0x00, 0xC0,
     0x0A,0x19,0x03, 0x15,0x00, 0x25,0x01, 0x75,0x01, 0x95,0x01,
     0xA1,0x02, 0x0A,0x55,0x08, 0x0A,0x51,0x08, 0xB1,0x00, 0xC0,
-    0x0A,0x0E,0x03, 0x15,0x01, 0x25,0x3F, 0x35,0x14, 0x45,0x64,
+    0x0A,0x0E,0x03, 0x15,0x00, 0x25,0x3F, 0x35,0x14, 0x45,0x64,
     0x75,0x06, 0x95,0x01, 0x0A,0x01,0x10, 0x55,0x0D, 0xB1,0x02,
 
     0x0A,0x44,0x05, 0x16,0x01,0x80, 0x26,0xFF,0x7F,
@@ -59,6 +59,7 @@ struct tracker_state {
     uint8_t reporting_state;
     uint8_t power_state;
     uint8_t interval_code;
+    bool host_open;
     uint64_t last_report_ns;
 };
 
@@ -226,9 +227,13 @@ static void handle_uhid_event(int fd, struct tracker_state *state) {
         case UHID_SET_REPORT:
             handle_set_report(fd, &ev.u.set_report, state);
             break;
+        case UHID_START:
+        case UHID_OPEN:
+            state->host_open = true;
+            break;
         case UHID_STOP:
         case UHID_CLOSE:
-            state->reporting_state = 0;
+            state->host_open = false;
             state->last_report_ns = 0;
             break;
         default:
@@ -271,6 +276,7 @@ static int run_client(int client, uid_t expected_uid) {
         .reporting_state = 0,
         .power_state = 1,
         .interval_code = 0,
+        .host_open = false,
         .last_report_ns = 0
     };
     uint64_t times[RATE_WINDOW] = {0};
@@ -357,7 +363,7 @@ static int run_client(int client, uid_t expected_uid) {
                 fprintf(stderr, "UHID device removed: source rate below 50 Hz\n");
             }
 
-            if (uhid >= 0 && state.reporting_state == 1 && state.power_state == 1) {
+            if (uhid >= 0 && state.host_open && state.reporting_state == 1 && state.power_state == 1) {
                 uint64_t interval = interval_ns(state.interval_code);
                 if (interval != 0 && (state.last_report_ns == 0 || now - state.last_report_ns >= interval)) {
                     send_input_report(uhid, payload);

@@ -109,7 +109,14 @@ public final class WebBackend {
                         bridgeRef.set(bridge);
                         copyBridgeDiagnostics(bridge);
                       }
-                      if(bridge.isAlive()) { bridge.getOutputStream().write(report); forwarded.incrementAndGet(); }
+                      if(bridge.isAlive()) {
+                        OutputStream nativeInput=bridge.getOutputStream();
+                        nativeInput.write(report);
+                        // Process pipes are buffered in ART; a 14-byte frame
+                        // must be flushed or it never reaches UHID in time.
+                        nativeInput.flush();
+                        forwarded.incrementAndGet();
+                      }
                     }
                   }
                 }

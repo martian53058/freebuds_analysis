@@ -83,7 +83,14 @@ public final class WebBackend {
       } finally {
         if(started) {
           Object status=connect.invoke(dev);
-          System.out.println("reconnect_accepted="+Integer.valueOf(0).equals(status));
+          boolean accepted=Integer.valueOf(0).equals(status);
+          System.out.println("reconnect_accepted="+accepted);
+          if(accepted) {
+            long reconnectDeadline=System.nanoTime()+10_000_000_000L;
+            while(!Boolean.TRUE.equals(connected.invoke(dev))&&System.nanoTime()<reconnectDeadline)
+              Thread.sleep(200);
+            System.out.println("reconnect_connected="+Boolean.TRUE.equals(connected.invoke(dev)));
+          }
         }
       }
       return;
@@ -115,22 +122,31 @@ public final class WebBackend {
         AtomicBoolean stopping=new AtomicBoolean(false);
         AtomicReference<Throwable> readerProblem=new AtomicReference<>();
         AtomicLong forwarded=new AtomicLong();
+        AtomicLong bridgeStarts=new AtomicLong();
         Future<?> reader=worker.submit(()->{
           try {
             InputStream in=sock.getInputStream(); byte[] buf=new byte[4096];
             Protocol.Parser p=new Protocol.Parser();
             for(int n;(n=in.read(buf))>=0;) {
-              long now=System.nanoTime(); p.feed(buf,n);
+              p.feed(buf,n);
               for(Protocol.HvsEvent e:p.hvsEvents){
+                long receivedNanos=System.nanoTime();
                 synchronized(trial) {
                   if(e.ack!=null) { trial.ack(e.ack); }
-                  else if(!stopping.get()&&trial.pose(e.pose,now/1000000L)&&System.nanoTime()-now<=500000000L) {
-                    byte[] report=converter==null?null:converter.update(e.pose.values,e.pose.seq(),now);
+                  else if(!stopping.get()&&trial.pose(e.pose,receivedNanos/1000000L)&&System.nanoTime()-receivedNanos<=500000000L) {
+                    byte[] report=converter==null?null:converter.update(e.pose.values,e.pose.seq(),receivedNanos);
                     if(report!=null) {
                       Process bridge=bridgeRef.get();
-                      if(bridge==null) {
+                      if(bridge==null || !bridge.isAlive()) {
+                        if(bridge!=null) {
+                          int exit=bridge.exitValue();
+                          System.out.println("native_bridge_exit_code="+exit);
+                          if(exit!=5) throw new IllegalStateException("native bridge exited unexpectedly: "+exit);
+                          System.out.println("native_bridge_restart=idle_timeout");
+                        }
                         bridge=new ProcessBuilder(a[6],identityAddress).redirectErrorStream(true).start();
                         bridgeRef.set(bridge);
+                        bridgeStarts.incrementAndGet();
                         copyBridgeDiagnostics(bridge);
                       }
                       if(bridge.isAlive()) {
@@ -152,7 +168,12 @@ public final class WebBackend {
         try {
           if(stopFile.isFile())return;
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
-          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
+          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()) {
+            Process activeBridge=bridgeRef.get();
+            if(activeBridge!=null&&!activeBridge.isAlive()&&activeBridge.exitValue()!=5) {
+              System.out.println("native_bridge_stopped=exit_"+activeBridge.exitValue());
+              break;
+            }
             if(!capture&&System.nanoTime()>=initialPoseDeadline&&bridgeRef.get()==null) {
               System.out.println("No valid live pose received; stopping");
               break;
@@ -170,7 +191,9 @@ public final class WebBackend {
           synchronized(trial){
             System.out.println("hvs_frames="+trial.frames+" observed_hz="+String.format(java.util.Locale.ROOT,"%.1f",trial.rate())+
                 " start_ack="+trial.startAck+" stop_ack_candidate="+trial.stopAck+
-                " reports_to_bridge="+forwarded.get());
+                " advancing="+trial.advancing+" missing="+trial.missing+" duplicate="+trial.duplicate+
+                " reordered="+trial.reordered+" invalid_norm="+trial.invalidNorm+
+                " reports_to_bridge="+forwarded.get()+" bridge_starts="+bridgeStarts.get());
           }
           if(readerProblem.get()!=null)System.out.println("reader_error="+readerProblem.get().getClass().getSimpleName());
         }

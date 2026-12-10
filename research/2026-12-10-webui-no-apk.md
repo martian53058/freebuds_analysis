@@ -38,3 +38,25 @@ No companion APK is required by the new build; the separate older APK was
 left untouched.
 
 After the separately approved reboot, the new boot completed, the installed 0.2 module was enabled, and KernelSU Manager rendered the FreeBuds WebUI. The page displayed `spp_connected=true` from its connection check. System spatial audio was enabled; actual head tracking remained disabled. No companion APK was used for the connection check.
+
+## Backend-only HID routing investigation
+
+All phone operations in this investigation used ADB and backend code. The active
+FreeBuds A2DP entry had spatial audio on and no recognized or enabled head
+tracker. The system confirmed it could spatialize 48 kHz PCM 5.1. A provisional
+mapping was used only for message-flow tests, not acoustic calibration.
+
+The installed bridge registered as type 37, but the audio service kept
+`setHeadSensor:-1`; in the eager-start trial, HVS ACKs arrived but no poses
+arrived before bridge teardown. A separate capture-only run received 841 frames
+at 28.1 Hz. The lazy-start build (4fed9cf) waited for real convertible HVS data:
+14 valid frames, three reports submitted to the bridge, and registration as
+type 37. The audio service still selected no sensor. The short registration
+overlapped the driver's asynchronous discovery and a subsequent build extends
+the registration watchdog without emitting stale or synthetic poses.
+
+The read-only root process returned zero visible type-37 sensors via Java while
+SensorService can enumerate them; this client result is not a reliable UUID
+comparison for the system-server consumer. AOSP HID feature layout and UUID
+endianness were independently reviewed. No permissions or audio settings were
+changed, and no screen automation was used.

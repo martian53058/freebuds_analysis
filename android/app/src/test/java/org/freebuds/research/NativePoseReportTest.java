@@ -49,6 +49,20 @@ public class NativePoseReportTest {
         assertEquals(1043,ByteBuffer.wrap(report).order(ByteOrder.LITTLE_ENDIAN).getShort(5));
     }
 
+    @Test public void coalescedReadFramesDoNotCreateFalseNeutralGaps(){
+        NativePoseReport r=new NativePoseReport(new int[]{1,2,3},false,true);
+        long t=1_000_000_000L, seq=0;
+        for(int read=0;read<6;read++){
+            for(int sibling=0;sibling<4;sibling++) assertNull(r.update(z(.42),seq++,t));
+            t+=68_000_000L;
+        }
+        assertFalse("Six independent receive times are insufficient",r.hasNeutral());
+        assertNull(r.update(z(.42),seq++,t));
+        assertTrue(r.hasNeutral());
+        assertNull("No velocity from equal-time siblings",r.update(z(.42),seq++,t));
+        assertNotNull(r.update(z(.52),seq,t+34_000_000L));
+    }
+
     @Test public void gapAndDuplicatePacketsCannotDefineAZeroPoint(){
         NativePoseReport r=new NativePoseReport(new int[]{1,2,3},false,true);
         for(int i=0;i<16;i++) assertNull(r.update(z(0),1,1_000_000_000L+i*34_000_000L));

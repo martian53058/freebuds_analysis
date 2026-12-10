@@ -397,3 +397,36 @@ fake-clock harness ran on the OnePlus 13 and passed all eight scenarios
 idle selection and long-run playback on this build still require reboot
 acceptance. SHA-256:
 5ed112da4384e3d9e0e7d73a437a8ad57164695cd193619945acfddf7f4a627c.
+
+### v0.4.9-rc1: native experience control panel and burst-safe neutral
+
+- The change addresses a reproducible neutral-initialization bug: decoded
+  frames with a shared RFCOMM receipt timestamp retain sequence continuity
+  while contributing only one time point to the stillness window. No source
+  timestamp, velocity or pose is fabricated. Signed axes and quaternion
+  direction remain physically unverified unless the user measures them.
+- The phone-sized WebUI separates OS association and preference, incoming pose,
+  actual Android mode, and background startup. It includes an HVS-only reconnect,
+  an exact current-device binding, native recenter, per-device settings toggles,
+  a validated per-device pose profile with a 30-second trial, and optional
+  bounded/redacted local reports. It refreshes only while visible. The
+  explicit HVS reconnect closes the socket and opens a new one without
+  disconnecting media or removing the managed HID sensor.
+- The supplied Sony ULT module was used as a feature/interaction reference
+  only. This does not use its Bluetooth HID/HOGP connection code, vendor
+  allowlist, global audio policy, high-rate changes, or binaries. Instead,
+  the native compatibility panel checks the real current route and 5.1
+  capability without changing it.
+- Acceptance: a compatible dialog scene should remain in the same perceived
+  place when the wearer turns, be centered under an agreed forward reference,
+  and not cross axes. Compare fixed versus dynamic with the phone held still,
+  then separately check idle registration, actual audio-relative mode, physical
+  right/left, pitch and roll, short stale fallback and recovery, background/
+  screen-off, routing and reboot. Native mode cannot establish listening feel.
+- Java DEX and official ARM64 builds succeeded. Seven package/shell tests,
+  six neutral/frame tests and seven mocked WebUI scenarios passed. The
+  candidate is staged without rebooting at user request. New-module boot,
+  physical axis mapping, and the causal source of intermittent earbud silence
+  remain unverified. There is no through-playback stability guarantee.
+  Package SHA-256:
+  6c81588252201e2b22947026c344e9e749b26e49050a5e2cab13736e22c6438f.

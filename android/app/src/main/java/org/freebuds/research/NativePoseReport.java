@@ -61,20 +61,24 @@ final class NativePoseReport {
     }
     /** A signed-quaternion-safe stillness check; never invents a pose. */
     private boolean observeNeutral(double[] q,long sequence,long now) {
+        if(anchor!=null && now<anchorLast) return false;
         double dot=0;
         if(anchor!=null) for(int i=0;i<4;i++) dot+=anchor[i]*q[i];
         if(anchor==null || now-anchorLast>180_000_000L || Math.abs(dot)<STILL_DOT) {
             anchor=q; anchorTime=now; anchorLast=now; anchorSeq=sequence; anchorSamples=1;
             return false;
         }
-        if(now<=anchorLast) return false;
         long step=(sequence-anchorSeq)&0xffffffffL;
         if(step==0 || step>=0x80000000L) return false;
         if(step!=1) {
             anchor=q; anchorTime=now; anchorLast=now; anchorSeq=sequence; anchorSamples=1;
             return false;
         }
-        anchorLast=now; anchorSeq=sequence; anchorSamples++;
+        anchorSeq=sequence;
+        // RFCOMM coalescing gives siblings the same receipt time. They establish
+        // sequence continuity and stillness, not independent time observations.
+        if(now==anchorLast) return false;
+        anchorLast=now; anchorSamples++;
         return now-anchorTime>=300_000_000L && anchorSamples>=7;
     }
     boolean hasNeutral() { return reference!=null; }

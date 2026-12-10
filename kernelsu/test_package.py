@@ -50,7 +50,7 @@ class PackageTest(unittest.TestCase):
                 self.assertIn(b'proc/self/cgroup',worker)
                 self.assertIn(b'web-ctl" listen',worker)
                 self.assertNotIn(b'cgroup.freeze',worker)
-                self.assertIn(b"run('request-listen')",z.read("webroot/app.js"))
+                self.assertIn(b"'listen':['request-listen'",z.read("webroot/app.js"))
                 self.assertEqual(z.getinfo("service.sh").external_attr>>16&0o777,0o755)
 
     def test_auto_transport_reuses_one_reference_but_preserves_manual_limit(self):
@@ -80,7 +80,7 @@ class PackageTest(unittest.TestCase):
         self.assertIn('setHeadTrackerEnabled', route)
         self.assertIn('hasHeadTracker', route)
         route_dispatch = control.index('  route)')
-        enable_dispatch = control.index('  enable)')
+        enable_dispatch = control.index('  enable|disable-tracking)')
         lock = control.index('if ! mkdir "$STATE/lock"')
         self.assertLess(route_dispatch, lock)
         self.assertLess(enable_dispatch, lock)

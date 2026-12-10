@@ -19,7 +19,7 @@ if [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" != "$BOOT" ]; then
   rmdir "$STATE/lock" 2>/dev/null || true
   if [ -f "$STATE/last.log" ]; then mv -f "$STATE/last.log" "$STATE/previous-boot.log"; fi
   rm -f "$STATE/auto-status"
-  rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active" "$STATE/auto-snooze"
+  rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active" "$STATE/auto-snooze" "$STATE/transport-reset"
 fi
 FIFO="$STATE/service.fifo"
 rm -f "$FIFO"

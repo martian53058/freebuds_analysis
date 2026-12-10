@@ -1,4 +1,73 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'"><title>FreeBuds HVS</title><link rel="stylesheet" href="style.css">
-<main><h1>FreeBuds Pro 3</h1><p>一加 13 · KernelSU 原生头部追踪</p><p>将 FreeBuds Pro 3 设为媒体输出后，可直接启动，不用填写参数。</p><section><button id="listen">启动头部追踪</button><button id="recenter">回正声场</button><button id="stop">停止追踪</button></section><p>手动会话最长 5 分钟；自动模式在同一副耳机的媒体连接期间维持会话，可提前停止。蓝牙通话时暂停，回到同一副耳机的媒体输出后尝试恢复。启动时请继续面向希望的正前方，直到 Android 开始追踪。追踪中可面向希望的方向并点「回正声场」。回正不会修正反向或串轴；默认轴向仍待实戴验证。</p><section><button id="auto-on">启用自动接入</button><button id="auto-off">关闭自动接入</button></section><p>自动接入默认关闭，只绑定当前媒体输出的这副耳机；开机首次解锁后可自动重连。停止追踪会暂停，直到耳机重新接入。</p><details><summary>高级诊断与轴向试验</summary>
-<section><button id="status">刷新系统状态</button><button id="probe">连接检查</button><button id="identify">蓝牙身份地址检查</button><button id="route">检查系统头追踪关联</button><button id="enable">启用系统头追踪</button></section>
-<section><button id="capture">只采样，不接入系统</button><label>三轴（例 2,1,-3）<input id="axes" placeholder="按实测填写"></label><label>四元数方向<select id="dir"><option value="">请选择</option><option value="direct">参考系 → 头部</option><option value="inverse">头部 → 参考系</option></select></label><button id="start">启动 30 秒试验</button></section></details><pre id="out" aria-live="polite">等待状态</pre></main><script src="app.js" defer></script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>FreeBuds · 头部追踪</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body><main class="wrap">
+<header class="mast">
+  <div class="brand"><span class="mark" aria-hidden="true">◉</span><span>FREEBUDS / NATIVE AUDIO</span></div>
+  <span id="version" class="version">KernelSU</span>
+</header>
+<nav class="nav" aria-label="功能">
+  <button type="button" data-panel="home" aria-controls="home" aria-pressed="true">状态</button>
+  <button type="button" data-panel="calibration" aria-controls="calibration" aria-pressed="false">校准</button>
+  <button type="button" data-panel="diagnostic" aria-controls="diagnostic" aria-pressed="false">诊断</button>
+</nav>
+<section id="home" class="panel">
+  <article class="hero">
+    <p class="eyebrow">FREEBUDS PRO 3 · 一加原生空间音频</p>
+    <h1 id="headline">正在查询</h1>
+    <p id="summary">读取本机追踪器、姿态输入及 Android 实际模式。</p>
+    <div class="actions"><button type="button" class="primary" id="listen">启动追踪</button><button type="button" id="recenter">回正</button><button type="button" id="stop">暂停</button></div>
+  </article>
+  <dl class="matrix">
+    <div><dt>系统识别</dt><dd id="sensor">待查询</dd></div>
+    <div><dt>耳机姿态</dt><dd id="transport">待查询</dd></div>
+    <div><dt>Android 实际模式</dt><dd id="native">待查询</dd></div>
+    <div><dt>后台自启</dt><dd id="service">待查询</dd></div>
+  </dl>
+  <article class="card">
+    <div class="row"><div><p class="eyebrow">目标设备</p><h2 id="target">待检查媒体输出</h2></div><span id="autobadge" class="badge">待查询</span></div>
+    <p>只为当前媒体输出的已配对 FreeBuds Pro 3 开启。需要换耳机时，先在系统中切换媒体输出。</p>
+    <div class="actions"><button type="button" id="auto-on">绑定并自启</button><button type="button" id="auto-off">解绑自启</button><button type="button" id="reconnect">重试姿态连接</button></div>
+    <p class="small">重试只重连姿态数据，不断开蓝牙音频。追踪可在无播放时待命，只有系统实际处理音频时才有听感。</p>
+  </article>
+  <article class="card">
+    <h2>系统设置</h2><p id="compat">等待系统报告。</p>
+    <div class="actions"><button type="button" id="enable">启用系统头追</button><button type="button" id="disable-tracking">关闭系统头追</button><button type="button" id="status">刷新</button></div>
+  </article>
+</section>
+<section id="calibration" class="panel" hidden>
+  <article class="card">
+    <p class="eyebrow">REFERENCE &amp; AXES</p><h1>回正与校准</h1>
+    <p>面向屏幕或你希望的正前方，头保持不动，再请求 Android 回正。回正不会改动轴向，也不能修复左右反向。</p>
+    <button type="button" id="recenter-cal">按当前朝向回正</button>
+  </article>
+  <article class="card">
+    <h2>轴向配置</h2><p id="profile-state">待加载当前耳机的配置。</p>
+    <div class="fields"><label>有符号轴顺序<input id="axes" inputmode="text" value="1,2,3" maxlength="9"></label>
+    <label>四元数方向<select id="dir"><option value="direct">参考系 → 头部</option><option value="inverse">头部 → 参考系</option></select></label></div>
+    <div class="actions"><button type="button" id="start">30 秒试听</button><button type="button" class="primary" id="profile-save">保存供下次使用</button><button type="button" id="profile-reset">恢复临时默认</button></div>
+    <ol class="steps"><li>固定手机，播放能启用头追的内容，保持低音量。</li><li>以正前方为基准，分别小幅右转、仰头、向右侧倾，再回到中间。应是同一声源保持在原方向，没有反转或跨轴。</li><li>先用试听验证。有偏移先回正，有反向再改轴。保存只影响下次会话，默认轴向未经这副耳机物理标定。</li></ol>
+  </article>
+</section>
+<section id="diagnostic" class="panel" hidden>
+  <article class="card">
+    <p class="eyebrow">LOCAL DIAGNOSTICS</p><h1>诊断</h1>
+    <p>区分姿态连接、传感器登记与实际处理。不会复制配对地址，也不会抓取整机日志。</p>
+    <div class="actions"><button type="button" id="route">检查空间音频能力</button><button type="button" id="probe">探测姿态连接</button><button type="button" id="capture">30 秒仅采集</button></div>
+  </article>
+  <article class="card">
+    <h2>模块报告</h2><p id="log-state">待查询留存设置。</p>
+    <div class="actions"><button type="button" id="log-on">开启本地留存</button><button type="button" id="log-off">停止留存</button><button type="button" id="log-clear">清除留存</button><button type="button" id="log-read">查看留存</button><button type="button" id="copy-report">复制脱敏报告</button></div>
+    <pre id="out" tabindex="0">等待模块报告。</pre>
+  </article>
+</section>
+<p id="message" class="notice" role="status" hidden></p>
+<footer>FreeBuds 姿态 → 本地 HID → Android Spatializer</footer>
+</main><script src="app.js" defer></script></body></html>

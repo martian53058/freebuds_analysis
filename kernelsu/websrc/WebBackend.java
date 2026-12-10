@@ -100,8 +100,9 @@ public final class WebBackend {
     long deadline=durationSeconds==0 ? Long.MAX_VALUE :
         System.nanoTime()+TimeUnit.SECONDS.toNanos(durationSeconds);
     File stopFile=probe?null:new File(a[capture?2:7]);
+    File reconnectFile=managedPresence?new File(stopFile.getParentFile(),"transport-reset"):null;
     AtomicReference<Process> bridgeRef=new AtomicReference<>();
-    AtomicBoolean healthy=new AtomicBoolean();
+    AtomicBoolean healthy=new AtomicBoolean(), ownerReset=new AtomicBoolean();
     int retries=0, cooldowns=0;
     try {
       if(managedPresence) {
@@ -125,7 +126,7 @@ public final class WebBackend {
         if(managedPresence)System.out.println("hvs_transport=connecting");
         try {
           recover=runTransport(dev,a,identityAddress,stopFile,converter,bridgeRef,
-              healthy,probe,capture,retries>0,deadline);
+              healthy,probe,capture,retries>0,deadline,reconnectFile,ownerReset);
         } catch(java.io.IOException|TimeoutException e) {
           if(probe||capture) throw e;
           System.out.println("hvs_transport_error="+e.getClass().getSimpleName());
@@ -135,6 +136,7 @@ public final class WebBackend {
         Process bridge=bridgeRef.get();
         if(bridge!=null && !bridge.isAlive()) break;
         if(!recover&&!managedPresence) break;
+        if(ownerReset.getAndSet(false)) { retries=0; cooldowns=0; continue; }
         if(healthy.get()) { retries=0; cooldowns=0; }
         boolean coolDown=++retries>2 || !recover;
         if(coolDown&&!managedPresence){
@@ -148,6 +150,7 @@ public final class WebBackend {
           System.out.println("hvs_recovery=holding_registered_sensor retry_in_seconds="+delay);
           long resumeAt=System.nanoTime()+TimeUnit.SECONDS.toNanos(delay);
           while(System.nanoTime()<resumeAt && !stopRequested(stopFile) && bridge.isAlive()){
+            if(consumeReconnect(reconnectFile))break;
             Thread.sleep(150);
           }
         }else{
@@ -167,11 +170,16 @@ public final class WebBackend {
   }
 
   private static final long RAW_GAP_NANOS=TimeUnit.MILLISECONDS.toNanos(2000);
+  private static boolean consumeReconnect(File f) {
+    if(f==null||!f.delete())return false;
+    System.out.println("hvs_recovery=requested_by_owner");
+    return true;
+  }
   private static boolean stopRequested(File stopFile) {return stopFile!=null&&stopFile.isFile();}
 
   private static boolean runTransport(BluetoothDevice dev,String[] a,String identityAddress,
       File stopFile,NativePoseReport converter,AtomicReference<Process> bridgeRef,
-      AtomicBoolean healthy,boolean probe,boolean capture,boolean quickRetry,long deadline) throws Exception {
+      AtomicBoolean healthy,boolean probe,boolean capture,boolean quickRetry,long deadline,File reconnectFile,AtomicBoolean ownerReset) throws Exception {
     ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r);t.setDaemon(true);return t;});
     try(BluetoothSocket sock=dev.createRfcommSocketToServiceRecord(SPP)) {
       Future<?> open=worker.submit(()->{sock.connect();return null;});
@@ -179,6 +187,7 @@ public final class WebBackend {
       try {
         while(!open.isDone()){
           if(System.nanoTime()>=deadline||stopRequested(stopFile)) return false;
+          if(consumeReconnect(reconnectFile)){ownerReset.set(true);return true;}
           if(System.nanoTime()>=connectDeadline) throw new TimeoutException("SPP connect");
           Thread.sleep(75);
         }
@@ -255,6 +264,7 @@ public final class WebBackend {
           System.out.println("hvs_transport=waiting_for_real_pose");
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
           while(System.nanoTime()<deadline&&!stopRequested(stopFile)&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
+            if(consumeReconnect(reconnectFile)){ownerReset.set(true);recover=true;break;}
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
             long now=System.nanoTime(), raw=lastRaw.get();
             if(!capture&&now>=nextLiveness){

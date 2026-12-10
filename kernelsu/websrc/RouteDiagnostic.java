@@ -77,12 +77,12 @@ public final class RouteDiagnostic {
   }
 
   public static void main(String[] args) {
-    if(args.length!=2 || !("check".equals(args[0]) || "enable".equals(args[0]) || "recenter".equals(args[0]))
+    if(args.length!=2 || !("check".equals(args[0]) || "enable".equals(args[0]) || "disable-tracking".equals(args[0]) || "recenter".equals(args[0]))
         || !NativePoseReport.validAddress(args[1])) {
-      System.out.println("usage: RouteDiagnostic check|enable|recenter A2DP_MAC");
+      System.out.println("usage: RouteDiagnostic check|enable|disable-tracking|recenter A2DP_MAC");
       System.exit(2);
     }
-    boolean enable="enable".equals(args[0]), recenter="recenter".equals(args[0]);
+    boolean enable="enable".equals(args[0]), disable="disable-tracking".equals(args[0]), recenter="recenter".equals(args[0]);
     String route=args[1];
     try {
       Looper.prepareMainLooper();
@@ -90,7 +90,7 @@ public final class RouteDiagnostic {
       BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
       if(adapter==null || !adapter.isEnabled()) throw new IllegalStateException("Bluetooth unavailable");
       BluetoothDevice dev=adapter.getRemoteDevice(route);
-      if(recenter&&(dev.getName()==null||!dev.getName().toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3")))
+      if(dev.getName()==null||!dev.getName().toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3"))
         throw new IllegalStateException("Not a FreeBuds Pro 3");
       if(dev.getBondState()!=BluetoothDevice.BOND_BONDED)
         throw new IllegalStateException("Active audio route is not a bonded Bluetooth device");
@@ -143,16 +143,17 @@ public final class RouteDiagnostic {
         System.out.println("recenter_request_sent=true");
       }
 
-      if(enable) {
-        if(!has) {
+      if(enable||disable) {
+        if(!has || audio.getMode()!=AudioManager.MODE_NORMAL ||
+            !route.equalsIgnoreCase(identity) || !matchesCurrentMedia(audio,attributesClass,route)) {
           System.out.println("enable_skipped=system_has_not_associated_a_head_tracker_with_this_route");
           System.exit(4);
         }
         Spatializer.class.getMethod("setHeadTrackerEnabled",boolean.class,attributesClass)
-            .invoke(spatializer,Boolean.TRUE,target);
+            .invoke(spatializer,enable,target);
         Thread.sleep(500);
         boolean after=invokeBoolean(spatializer,"isHeadTrackerEnabled",new Class<?>[]{attributesClass},target);
-        System.out.println("enable_call=accepted");
+        System.out.println("tracker_preference_call=accepted");
         System.out.println("route_head_tracker_enabled_after="+after);
         System.out.println("head_tracker_available_after="+spatializer.isHeadTrackerAvailable());
         System.out.println("actual_head_tracking_mode_after="+actualTrackingMode(spatializer));

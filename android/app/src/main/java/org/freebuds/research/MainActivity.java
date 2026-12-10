@@ -21,11 +21,16 @@ public final class MainActivity extends Activity {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final ExecutorService readers=Executors.newCachedThreadPool();
     private final ExecutorService writer=Executors.newSingleThreadExecutor();
+    private final ExecutorService bridgeWorker=Executors.newSingleThreadExecutor();
     private final List<BluetoothDevice> devices=new ArrayList<>();
     private Spinner picker;
     private TextView status, result, audio, lastPose;
     private Button start,stop,connect;
-    private Connection current;
+    private volatile Connection current;
+    private volatile KernelSuBridge hidBridge;
+    private volatile HeadTrackerHidEncoder hidEncoder;
+    private volatile boolean hidForwarding;
+    private volatile int bridgeGeneration;
     private SessionLog log=new SessionLog(180_000);
     private boolean destroyed;
     private boolean handoffToAudio;
@@ -34,6 +39,7 @@ public final class MainActivity extends Activity {
         volatile BluetoothSocket socket;
         volatile boolean closed;
         boolean connected,closing,stopQueued;
+        volatile boolean hvsAccepted,hvsStopIssued;
         final HvsSession trial=new HvsSession();
         final SessionLog log=new SessionLog(180_000);
         long started;
@@ -60,6 +66,8 @@ public final class MainActivity extends Activity {
         result=text(layout,"尚无实验数据");lastPose=text(layout,"尚未收到真实 HVS 姿态");
         audio=text(layout,"Android 系统空间音频状态：未查询");
         button(layout,"查询 Android 系统空间音频 / 头部跟踪能力",this::checkSpatializer);
+        button(layout,"启动 KernelSU 系统头追桥接（需 Root 与三轴标定）",this::configureAndStartHidBridge);
+        button(layout,"停止 KernelSU 系统头追桥接",this::stopHidBridge);
         button(layout,"打开本应用头部追踪音频实验",this::openHeadTrackedAudio);
         button(layout,"复制 HVS 实验日志（文本）",()->{
             android.content.ClipboardManager clip=getSystemService(android.content.ClipboardManager.class);
@@ -107,8 +115,26 @@ public final class MainActivity extends Activity {
                 post(c,()->{c.connected=true;status.setText("SPP 已连接；等待手动启动");buttons();});
                 Protocol.Parser p=new Protocol.Parser();InputStream in=s.getInputStream();byte[] b=new byte[4096];int n;
                 while((n=in.read(b))!=-1&&!c.closed){
-                    p.feed(b,n);long now=SystemClock.elapsedRealtime();
+                    p.feed(b,n);long now=SystemClock.elapsedRealtime();long arrivalNs=SystemClock.elapsedRealtimeNanos();
                     for(Protocol.HvsEvent event:p.hvsEvents){
+                        if(event.ack!=null){
+                            if(!c.hvsStopIssued)c.hvsAccepted=(event.ack==0);
+                            else c.hvsAccepted=false;
+                        }else if(event.pose!=null&&"direct 5A / 2B59".equals(event.pose.route)
+                                &&c.hvsAccepted&&!c.hvsStopIssued&&hidForwarding){
+                            HeadTrackerHidEncoder encoder=hidEncoder;
+                            KernelSuBridge bridge=hidBridge;
+                            if(encoder!=null&&bridge!=null){
+                                byte[] report=encoder.update(event.pose.values,arrivalNs);
+                                if(report!=null){
+                                    try{bridge.send(report);}
+                                    catch(IOException e){
+                                        hidForwarding=false;
+                                        ui.post(()->{if(!destroyed){status.setText("KernelSU 桥接断开："+e.getClass().getSimpleName());stopHidBridge();buttons();}});
+                                    }
+                                }
+                            }
+                        }
                         c.log.add(now,false,event.frame,event.frame.length);
                         post(c,()->{
                             if(event.ack!=null){status.setText(c.trial.ack(event.ack));}
@@ -131,6 +157,7 @@ public final class MainActivity extends Activity {
     }
     private void begin(Connection c){
         if(current!=c||!c.connected||c.closing||c.trial.phase!=HvsSession.Phase.IDLE)return;
+        HeadPoseBus.clear();c.hvsAccepted=false;c.hvsStopIssued=false;
         HeadPoseBus.clear();c.trial.begin();c.started=SystemClock.elapsedRealtime();status.setText("启动请求排队；等待 2B58 ACK / 2B59");buttons();render(c);
         transmit(c,true);
         ui.postDelayed(()->{if(current==c&&!c.stopQueued)stopTrial(c,false);},TRIAL_MS);
@@ -151,6 +178,7 @@ public final class MainActivity extends Activity {
     private void stopTrial(Connection c,boolean disconnect){
         if(current!=c)return;
         if(disconnect)c.closing=true;
+        c.hvsStopIssued=true;c.hvsAccepted=false;stopHidBridge();
         if(!c.connected||c.trial.phase==HvsSession.Phase.IDLE){if(disconnect){c.close();finish(c,"已断开");}return;}
         if(!c.stopQueued){
             c.stopQueued=true;c.trial.stop();
@@ -169,6 +197,7 @@ public final class MainActivity extends Activity {
     private void finish(Connection c,String message){
         if(current!=c)return;
         if(c.trial.active()||c.trial.phase==HvsSession.Phase.STOP_REQUESTED)c.trial.uncertain();
+        c.hvsStopIssued=true;c.hvsAccepted=false;stopHidBridge();
         c.close();HeadPoseBus.clear();render(c);current=null;status.setText(message);buttons();
     }
     private void render(Connection c){
@@ -190,6 +219,83 @@ public final class MainActivity extends Activity {
         handoffToAudio=true;
         try{startActivity(new Intent(this,HeadTrackedAudioActivity.class));}
         catch(RuntimeException e){handoffToAudio=false;status.setText("无法打开音频实验："+e.getClass().getSimpleName());}
+    }
+    private void configureAndStartHidBridge(){
+        Connection c=current;
+        if(c==null||!c.connected||c.trial.phase!=HvsSession.Phase.OBSERVING||c.hvsStopIssued){
+            status.setText("请先连接耳机、手动启动 HVS，并收到成功 ACK");return;
+        }
+        if(hidBridge!=null&&hidBridge.isConnected()){status.setText("KernelSU 桥接已连接");return;}
+        LinearLayout form=new LinearLayout(this);form.setOrientation(1);form.setPadding(24,8,24,8);
+        String[] mapChoices={"请选择","耳机 +X","耳机 -X","耳机 +Y","耳机 -Y","耳机 +Z","耳机 -Z"};
+        Spinner[] axes=new Spinner[3];
+        String[] labels={"系统 X 轴 ← 耳机轴","系统 Y 轴 ← 耳机轴","系统 Z 轴 ← 耳机轴"};
+        for(int i=0;i<3;i++){
+            TextView label=new TextView(this);label.setText(labels[i]);label.setPadding(0,8,0,4);form.addView(label);
+            axes[i]=new Spinner(this);axes[i].setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,mapChoices));form.addView(axes[i]);
+        }
+        TextView directionLabel=new TextView(this);directionLabel.setText("固件四元数方向");directionLabel.setPadding(0,8,0,4);form.addView(directionLabel);
+        Spinner direction=new Spinner(this);
+        direction.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,
+            new String[]{"请选择","参考系 → 头部","头部 → 参考系"}));form.addView(direction);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("校准 AOSP 头部坐标系")
+            .setMessage("必须通过实际转头动作确定三个轴的对应关系和符号；不能沿用猜测值。AOSP 要求至少 50 Hz。此前真机报告约 29.6 Hz，因此桥接守护进程会在实测输入低于 50 Hz 时拒绝创建设备，不会插值或重复姿态。此虚拟 HID 使用全零 UUID，表示独立设备，不会冒充耳机蓝牙身份；ColorOS 仍可能不识别。")
+            .setView(form).setNegativeButton("取消",null).setPositiveButton("继续并请求 Root",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view->{
+            int[] mapping=new int[3];boolean[] used=new boolean[3];
+            for(int i=0;i<3;i++){
+                int pos=axes[i].getSelectedItemPosition();
+                if(pos<1){status.setText("三个轴都必须完成标定");return;}
+                int axis=(pos+1)/2;int sign=(pos%2==1)?1:-1;
+                mapping[i]=axis*sign;
+                if(used[axis-1]){status.setText("三个输出轴必须分别对应 X、Y、Z，不能重复");return;}
+                used[axis-1]=true;
+            }
+            int d=direction.getSelectedItemPosition();
+            if(d==0){status.setText("必须明确选择固件四元数方向");return;}
+            HeadTrackerHidEncoder.Direction qDirection=d==1
+                ?HeadTrackerHidEncoder.Direction.REFERENCE_TO_HEAD
+                :HeadTrackerHidEncoder.Direction.HEAD_TO_REFERENCE;
+            hidEncoder=new HeadTrackerHidEncoder(mapping,qDirection);
+            hidForwarding=false;
+            int generation=++bridgeGeneration;
+            dialog.dismiss();
+            status.setText("正在请求 KernelSU Root 授权；请在系统弹窗中明确允许");
+            bridgeWorker.execute(()->{
+                KernelSuBridge bridge=new KernelSuBridge();
+                try{
+                    bridge.start(getApplicationContext(),line->ui.post(()->{
+                        if(!destroyed&&generation==bridgeGeneration)status.setText("KernelSU: "+line);
+                    }));
+                    if(generation!=bridgeGeneration||current!=c||c.hvsStopIssued){
+                        bridge.close();return;
+                    }
+                    hidBridge=bridge;hidForwarding=true;
+                    ui.post(()->{
+                        if(!destroyed&&current==c){
+                            status.setText("Root 桥接已连接；等待守护进程实测姿态速率达到 50 Hz 后才会暴露 HID 设备。当前已知真机数据约 29.6 Hz。");
+                            buttons();
+                        }
+                    });
+                }catch(IOException e){
+                    bridge.close();
+                    ui.post(()->{if(!destroyed){status.setText("KernelSU 桥接启动失败："+e.getMessage());buttons();}});
+                }
+            });
+        }));
+        dialog.show();
+    }
+    private void stopHidBridge(){
+        bridgeGeneration++;
+        hidForwarding=false;
+        hidEncoder=null;
+        KernelSuBridge bridge=hidBridge;
+        hidBridge=null;
+        if(bridge!=null){
+            try{bridgeWorker.execute(bridge::close);}
+            catch(RejectedExecutionException e){bridge.close();}
+        }
+        buttons();
     }
     private void checkSpatializer(){
         if(Build.VERSION.SDK_INT<32){audio.setText("Android 系统 Spatializer API 不可用");return;}

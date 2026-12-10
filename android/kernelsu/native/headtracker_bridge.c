@@ -2,6 +2,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/uhid.h>
+#include <linux/input.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>

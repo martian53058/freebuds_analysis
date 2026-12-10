@@ -18,3 +18,16 @@ privileged setting changed by this test. The active FreeBuds A2DP route was
 present, but system spatial audio and actual tracking were off; no audio
 effect or live pose propagation is asserted. No identifiers or raw logs are
 published.
+
+## Authorized install and rate clarification
+
+The owner-authorized installation succeeded via the device's KernelSU installer.
+The expected executable and skip-mount marker were verified in the update slot.
+The phone was not rebooted, so the module is staged, not active. This does not
+change the audio acceptance status.
+
+Native UHID creation does not wait for a measured 50 Hz source. The descriptor
+advertises the protocol's interval range, but the bridge forwards only accepted
+real samples and does not upsample. AOSP requires support for 50 Hz reports;
+the observed upstream rate was about 29.6 Hz, which does not prove compliance
+or successful spatial audio.

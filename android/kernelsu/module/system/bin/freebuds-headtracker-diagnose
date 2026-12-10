@@ -1,0 +1,21 @@
+#!/system/bin/sh
+# Read-only diagnostic for AOSP Dynamic Sensor HAL / UHID discovery.
+set +e
+echo "=== Device / build ==="
+echo "fingerprint=$(getprop ro.build.fingerprint)"
+echo "sdk=$(getprop ro.build.version.sdk)"
+echo "selinux=$(getenforce 2>/dev/null)"
+echo "=== Kernel HID nodes ==="
+ls -lZ /dev/uhid /dev/hidraw* 2>&1
+echo "=== HID uevents (non-identifying fields only) ==="
+for f in /sys/bus/hid/devices/*/uevent; do
+  [ -r "$f" ] || continue
+  echo "--- $(basename "$(dirname "$f")")"
+  grep -E '^(HID_ID|HID_NAME)=' "$f" 2>/dev/null
+done
+echo "=== Dynamic sensor properties ==="
+getprop 2>/dev/null | grep -E 'vendor\.dynamic_sensor\.' || true
+echo "=== SensorService head-tracker registration ==="
+dumpsys sensorservice 2>&1 | grep -iE 'Dynamic Sensor Manager|head_tracker|Head Tracker|type:.*37' || true
+echo "=== Relevant SELinux denials (recent) ==="
+logcat -b all -d -t 1200 2>/dev/null | grep -iE 'avc: denied.*(hidraw|uhid)|DynamicSensorHal.*(hidraw|error|fail)' | tail -n 40

@@ -406,3 +406,23 @@ Only user-initiated start; no device was accessed or command transmitted during
 development. Host tests use fixtures, not hardware. Android public Spatializer
 API exposes current route availability/enabled/head-tracker state, not an
 arbitrary custom sensor integration or earbud rendering proof.
+
+### HVS-ANDROID-025 — deeper 0x841A source route
+CONFIRMED_STATIC: Component03 0xB4510/0xB4300 event 0x10E jump row
+0xB432C -> 0xB43CD -> 0xB19A8 subtype 0x0F table row payload 0x74930
+-> 0xB1745 -> 0xBB8C0 inner record0 -> 0xBB96A -> 0xBE914.
+Physical meaning UNKNOWN. Extractor and assembly saved under
+tools/trace_hvs_gate_event.py and disassembly/hvs_gate/component_03/.
+
+### HVS-ANDROID-026 — Android framework head-tracker adapter boundary
+CONFIRMED_STATIC (public AOSP implementation and published HID spec):
+the framework selects a compatible dynamic head sensor and associates it
+with the audio route. Raw WXYZ is not a public system sensor input.
+Offline converter tools/hvs_android_headtracker.py and four functional
+tests implement explicit calibration and example HID data payload.
+Actual OEM sensor HAL and audio-renderer support UNKNOWN.
+
+### HVS-ANDROID-027 — v0.3 software build
+CONFIRMED_RUNTIME (CI, not headset): run 48473367592 passed Android Gradle
+debug APK assembly and Android/independent JVM protocol tests. Artifact
+16367710321. True hardware activation/pose/audio remains UNKNOWN.

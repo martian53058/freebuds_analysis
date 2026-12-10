@@ -1,0 +1,93 @@
+{
+  "outer_10e_jump_target": "0xb43cd",
+  "subtype_table": [
+    {
+      "id": 1,
+      "thumb_pointer": "0xb1e6d",
+      "payload_offset": "0x748e0"
+    },
+    {
+      "id": 2,
+      "thumb_pointer": "0xb1901",
+      "payload_offset": "0x748e8"
+    },
+    {
+      "id": 4,
+      "thumb_pointer": "0xb29ed",
+      "payload_offset": "0x748f0"
+    },
+    {
+      "id": 5,
+      "thumb_pointer": "0xb1c69",
+      "payload_offset": "0x748f8"
+    },
+    {
+      "id": 7,
+      "thumb_pointer": "0xb1ce9",
+      "payload_offset": "0x74900"
+    },
+    {
+      "id": 8,
+      "thumb_pointer": "0xb1f75",
+      "payload_offset": "0x74908"
+    },
+    {
+      "id": 10,
+      "thumb_pointer": "0xb2c19",
+      "payload_offset": "0x74910"
+    },
+    {
+      "id": 11,
+      "thumb_pointer": "0xb208d",
+      "payload_offset": "0x74918"
+    },
+    {
+      "id": 12,
+      "thumb_pointer": "0xb17d5",
+      "payload_offset": "0x74920"
+    },
+    {
+      "id": 14,
+      "thumb_pointer": "0xb1f2d",
+      "payload_offset": "0x74928"
+    },
+    {
+      "id": 15,
+      "thumb_pointer": "0xb1745",
+      "payload_offset": "0x74930"
+    },
+    {
+      "id": 16,
+      "thumb_pointer": "0xb1609",
+      "payload_offset": "0x74938"
+    },
+    {
+      "id": 17,
+      "thumb_pointer": "0xb16d3",
+      "payload_offset": "0x74940"
+    },
+    {
+      "id": 18,
+      "thumb_pointer": "0xb2c51",
+      "payload_offset": "0x74948"
+    }
+  ],
+  "inner_type0_jump_target": "0xbb96a",
+  "state_ram": {
+    "current": "0x1dd91",
+    "secondary": "0x1dd90"
+  },
+  "scope": "Runtime addresses from Component03 copy map; static control/event dispatch, not physical meaning.",
+  "disassembly": [
+    "disassembly/hvs_gate/component_03/outer_event_dispatch.asm",
+    "disassembly/hvs_gate/component_03/outer_jump_dispatch.asm",
+    "disassembly/hvs_gate/component_03/outer_10e.asm",
+    "disassembly/hvs_gate/component_03/subtype_dispatch.asm",
+    "disassembly/hvs_gate/component_03/subtype_0f.asm",
+    "disassembly/hvs_gate/component_03/inner_tlv_header.asm",
+    "disassembly/hvs_gate/component_03/inner_case0.asm",
+    "disassembly/hvs_gate/component_03/state_get_set.asm",
+    "disassembly/hvs_gate/component_03/state_other_writer_init.asm",
+    "disassembly/hvs_gate/component_03/state_other_writer_reset.asm"
+  ]
+}

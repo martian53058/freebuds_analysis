@@ -424,3 +424,12 @@ no synthetic samples, no automatic activation. HVS direct-frame ACK and pose
 events, motion/sequence metrics, 30-second stop attempt and read-only Android
 Spatializer status. Actual headset transmission is performed only by the owner,
 not by this research session. Build/host verification is separate from hardware.
+
+HVS v0.3 Android CI run 48473367592: both Android build and independent
+JVM tests passed; APK artifact 16367710321. The user needs to explicitly
+initiate the paired-device trial on their phone. Component03 gate+3
+upstream resolved to internal 0x10E/subtype0xF/record0 -> 0x841A.
+Offline Android standard head-tracker conversion now implemented with
+explicit direction/axis calibration and source timing; not a sensor driver.
+See research/2026-12-10-hvs-gate-and-android-headtracker-bridge.md.
+Full Python regression: 31 modules, 99 cases passed.

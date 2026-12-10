@@ -267,3 +267,11 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
   track sequence wrap, duplicates, missing, reordered and sign-invariant motion.
 - Read public Android Spatializer status; no claim of integration or playback
   rendering. User hardware still required. No headset command sent here.
+
+## 2026-12-10 — deeper gate dispatch and Android adapter boundary
+- Actual Android v0.3 build and JVM tests passed, artifact 16367710321.
+- Trace 0x841A upstream to Component03 event 0x10E, subtype 0xF, inner ID0.
+- Implement offline Android head-tracker rotation/velocity report conversion
+  with explicit axis/direction and source timestamps; no privileged sensor
+  injection or hardware I/O.
+- Full Python regression: 31 modules / 99 cases passed.

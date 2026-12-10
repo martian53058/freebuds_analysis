@@ -1549,9 +1549,21 @@
     "gate3_event_consumer": "0x1015627C"
   },
   "hvs_android_trial_v03": {
-    "status": "source implemented; CI and owner hardware pending",
+    "status": "CI passed; owner hardware pending",
     "path": "android/README.md",
     "scope": "explicit user-approved fixed 2B58 start/stop; 2B59 direct stream; Android Spatializer read-only",
+    "hardware_verified": false,
+    "ci_run": 48473367592,
+    "artifact": 16367710321
+  },
+  "hvs_gate_and_android_bridge": {
+    "report": "research/2026-12-10-hvs-gate-and-android-headtracker-bridge.md",
+    "gate_route": "0x10E -> subtype0xF -> inner0 -> 0x841A",
+    "offline_converter": "tools/hvs_android_headtracker.py",
+    "tests": {
+      "modules_passed": 31,
+      "cases_passed": 99
+    },
     "hardware_verified": false
   }
 }

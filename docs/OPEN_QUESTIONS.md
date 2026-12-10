@@ -312,3 +312,12 @@ The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/
   tracking. If ACK0 without pose, capture device state with both buds worn
   and audio active; no blind repeated command attempts. If pose works but
   system does not recognize a tracker, resolve OEM audio/sensor integration.
+
+- [x] Trace 0x841A upstream through internal event 0x10E, subtype0xF and
+  record0; still need origin/physical meaning of 0x10E.
+- [x] Build v0.3 APK and dynamic JVM/Android tests in CI.
+- [x] Implement offline AOSP-coordinate calibrated rotation/velocity
+  conversion and example HID payload; no device registration.
+- [ ] Confirm actual ColorOS 17 OEM dynamic head-tracker HAL support,
+  real calibrated axes, source timing, and audio render location before a
+  system integration implementation. The AOSP fallback is a candidate only.

@@ -31,6 +31,7 @@ def package(binary, output, dex=None):
             item.create_system = 3
             jar.writestr(item, dex.read_bytes())
         files["lib/web-backend.jar"] = (0o644, stream.getvalue())
+        files["bin/auto-ctl"] = (0o755, (HERE / "module/bin/auto-ctl").read_bytes().replace(b"\r\n", b"\n"))
         files["service.sh"] = (0o755, (HERE / "module/service.sh").read_bytes().replace(b"\r\n", b"\n"))
         files["bin/web-ctl"] = (0o755, (HERE / "module/bin/web-ctl").read_bytes().replace(b"\r\n", b"\n"))
         for name in ("index.html", "app.js", "style.css"):

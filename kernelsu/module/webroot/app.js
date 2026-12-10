@@ -47,4 +47,8 @@ byId('start').onclick=()=>{
   }
   if(window.confirm('只对当前连接的 FreeBuds Pro 3 启动一次 HVS 试验，最长 30 秒。确认？')) handle('start '+axes.join(' ')+' '+dir);
 };
+byId('auto-on').onclick=()=>{
+  if(window.confirm('只为当前已配对的 FreeBuds Pro 3 开启自动接入？不会改动 Android 的空间音频或头部跟踪开关。')) handle('auto-on');
+};
+byId('auto-off').onclick=()=>handle('auto-off');
 handle('status');

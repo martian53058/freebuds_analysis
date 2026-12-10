@@ -157,5 +157,65 @@ class PackageTest(unittest.TestCase):
             self.assertFalse((state / "lock").exists())
 
 
+    def test_auto_watch_starts_only_after_unlock_on_enrolled_media(self):
+        shell = os.environ.get("FREEBUDS_TEST_SH") or shutil.which("sh")
+        if not shell:
+            self.skipTest("POSIX shell not available")
+        src = Path(__file__).resolve().parent / "module/bin/auto-ctl"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            state, mock, bindir = base/"state", base/"mock", base/"bin"
+            for d in (state,mock,bindir): d.mkdir()
+            route, unlocked, log = base/"route", base/"unlocked", base/"events"
+            original, other = "12:34:56:78:90:AB", "12:34:56:78:90:CD"
+            auto = bindir/"auto-ctl"
+            auto.write_bytes(src.read_text(encoding="utf8").replace(
+                "STATE=/data/adb/freebuds_hvs_webui", 'STATE="'+state.as_posix()+'"'
+            ).encode())
+            fixtures = {
+                mock/"getprop": '#!/bin/sh\ncase "$1" in sys.boot_completed) echo 1;; *) cat "$MOCK_UNLOCK";; esac\n',
+                mock/"dumpsys": '#!/bin/sh\ncat "$MOCK_ROUTE"\n',
+                bindir/"web-ctl": '#!/bin/sh\ncase "$1" in identify) echo "audio_route_address=$MOCK_ORIGINAL"; echo identity_matches_route=true;; auto-listen) printf "%s\\n" "$2" >>"$MOCK_EVENTS";; esac\n',
+            }
+            for name, body in fixtures.items():
+                name.write_bytes(body.encode())
+                name.chmod(0o755)
+            env = dict(os.environ, MOCK_ROUTE=route.as_posix(), MOCK_UNLOCK=unlocked.as_posix(),
+                       MOCK_EVENTS=log.as_posix(), MOCK_ORIGINAL=original, MOCK_TOOLS=mock.as_posix())
+            def command(action):
+                return [shell, "-c", 'if command -v cygpath >/dev/null; then MOCK_TOOLS=$(cygpath -u "$MOCK_TOOLS"); fi; PATH="$MOCK_TOOLS:$PATH"; sh "$0" "$1"', auto.as_posix(), action]
+            def setroute(address):
+                route.write_bytes(("  -STRATEGY_MEDIA (id: 0)\n  Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:"+address+"}\n").encode())
+            def wait_for(path, marker, deadline=20):
+                end=time.monotonic()+deadline
+                while time.monotonic()<end:
+                    if path.exists() and marker in path.read_text():
+                        return
+                    time.sleep(.1)
+                self.fail(f"Missing marker {marker}: {path.read_text() if path.exists() else ''}")
+            setroute(other)
+            self.assertNotEqual(subprocess.run(command("pin"),env=env,capture_output=True,timeout=5).returncode,0)
+            self.assertFalse((state/"auto-target").exists())
+            setroute(original)
+            subprocess.run(command("pin"),env=env,capture_output=True,timeout=5,check=True)
+            unlocked.write_text("false")
+            watcher=subprocess.Popen(command("watch"),env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            try:
+                wait_for(state/"auto-status","waiting_for_unlock")
+                self.assertFalse(log.exists())
+                setroute(other); unlocked.write_text("true")
+                wait_for(state/"auto-status","waiting_for_bound_media")
+                self.assertFalse(log.exists())
+                setroute(original)
+                wait_for(log,original)
+                self.assertNotIn(other,log.read_text())
+            finally:
+                subprocess.run(command("unpin"),env=env,capture_output=True,timeout=5,check=True)
+                try: watcher.communicate(timeout=17)
+                except subprocess.TimeoutExpired:
+                    watcher.kill(); watcher.communicate(); raise
+            self.assertEqual(watcher.returncode,0)
+
+
 if __name__ == "__main__":
     unittest.main()

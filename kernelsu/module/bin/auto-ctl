@@ -1,0 +1,82 @@
+#!/system/bin/sh
+# A single optional watcher owned by the KernelSU service, not a WebUI process.
+set -eu
+umask 077
+M=$(CDPATH= cd -- "${0%/*}/.." && pwd)
+STATE=/data/adb/freebuds_hvs_webui
+valid_address() { printf '%s\n' "$1" | grep -qEi '^([0-9a-f]{2}:){5}[0-9a-f]{2}$'; }
+media_address() {
+  dumpsys -t 2 media.audio_policy | awk '
+    /-STRATEGY_MEDIA \(id:/ { media=1; next }
+    media && /Selected Device:/ { print; exit }
+    media && /-STRATEGY_/ { exit }
+  ' | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | tr 'a-f' 'A-F'
+}
+target() {
+  [ -f "$STATE/auto-target" ] || return 1
+  val=$(cat "$STATE/auto-target")
+  valid_address "$val" || return 1
+  printf '%s\n' "$val"
+}
+phase() { printf '%s\n' "$1" >"$STATE/auto-status"; }
+case "${1:-}" in
+ pin)
+   [ "$#" -eq 1 ] || exit 2
+   addr=$(media_address)
+   valid_address "$addr" || { echo 'auto_enable_skipped=no_a2dp_media'; exit 4; }
+   # WebBackend verifies the paired device and product and reports its identity.
+   result=$("$M/bin/web-ctl" identify) || { echo 'auto_enable_skipped=unverified_device'; exit 4; }
+   if ! printf '%s\n' "$result" | grep -qiFx "audio_route_address=$addr" ||
+      ! printf '%s\n' "$result" | grep -qFx 'identity_matches_route=true' ||
+      [ "$(media_address)" != "$addr" ]; then
+     echo 'auto_enable_skipped=unverified_device'; exit 4
+   fi
+   tmp=$(mktemp "$STATE/auto-target.XXXXXXXX")
+   printf '%s\n' "$addr" >"$tmp"
+   mv -f "$tmp" "$STATE/auto-target"
+   rm -f "$STATE/auto-snooze"
+   touch "$STATE/auto-reset"
+   echo 'auto_device_enabled=true'
+   ;;
+ unpin)
+   [ "$#" -eq 1 ] || exit 2
+   rm -f "$STATE/auto-target" "$STATE/auto-snooze"
+   if [ -f "$STATE/auto-active" ]; then touch "$STATE/stop"; fi
+   phase off
+   echo 'auto_device_enabled=false'
+   ;;
+ watch)
+   [ "$#" -eq 1 ] || exit 2
+   if grep -qE '^[0-9]+:[^:]*:/apps(/|$)' /proc/self/cgroup; then exit 3; fi
+   attempts=0
+   while [ ! -e "$M/disable" ] && [ ! -e "$M/remove" ]; do
+     addr=$(target) || { phase off; exit 0; }
+     if [ -f "$STATE/auto-reset" ]; then attempts=0; rm -f "$STATE/auto-reset"; fi
+     if [ "$(getprop sys.boot_completed)" != 1 ] || [ "$(getprop sys.user.0.ce_available)" != true ]; then
+       phase waiting_for_unlock; sleep 8; continue
+     fi
+     if [ "$(media_address)" != "$addr" ]; then
+       phase waiting_for_bound_media; attempts=0; rm -f "$STATE/auto-snooze"; sleep 5; continue
+     fi
+     if [ -f "$STATE/auto-snooze" ]; then phase paused_by_user; sleep 5; continue; fi
+     if [ -d "$STATE/lock" ]; then phase waiting_for_existing_session; sleep 5; continue; fi
+     if [ "$attempts" -ge 3 ]; then phase waiting_for_reconnect_after_no_poses; sleep 8; continue; fi
+     sleep 3
+     if [ "$(target || true)" != "$addr" ] || [ "$(media_address)" != "$addr" ] || [ -f "$STATE/auto-snooze" ]; then
+       continue
+     fi
+     phase starting
+     if "$M/bin/web-ctl" auto-listen "$addr" >/dev/null 2>&1 &&
+        grep -q 'session_verified_live=true' "$STATE/last.log"; then
+       attempts=0
+     elif grep -qE '^session_phase=(paused_communication|waiting_original_media)$' "$STATE/last.log"; then
+       attempts=0
+     else
+       attempts=$((attempts + 1))
+     fi
+     phase waiting_before_retry
+     sleep "$((5 + attempts * 10))"
+   done
+   ;;
+ *) exit 2 ;;
+esac

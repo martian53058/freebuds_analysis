@@ -233,3 +233,32 @@ does not fix an unvalidated earbud-axis mapping or prove perceived centering.
 The candidate combines the dormant-service scripts with the byte-identical Java and native binaries validated by CI 48553164232 (8543738). The later sequence-window tightening is intentionally not included in this candidate. Startup still waits for steady real poses and the WebUI exposes Android recenter. A repeated local build produced the same ZIP. Candidate SHA-256: f012fca9b49fe7c681a4fba89891f35b808d050171f7dfbebcadaa84f1e181db.
 
 KernelSU accepted the USB-staged package on PJZ110; the on-device ZIP digest and staged worker, Java, bridge, and WebUI hashes matched. No reboot or activation was performed in this installation step.
+
+After the approved reboot, the new boot completed and the active service,
+control script, DEX, HID bridge and WebUI hashes matched the rc1 archive.
+The boot hook exposed the private mode-0600 request endpoint with the
+current boot ID. An explicit request through the same entry point used by
+WebUI started the HVS worker outside the application cgroup with no freezer
+wait. The active FreeBuds media route was verified. SPP connected and the
+earbuds acknowledged start in an attempt, but no raw poses were received
+in the bounded verification, including retries. The test session was
+stopped; no live HID tracker or recenter action was verified. This separates
+successful boot/worker isolation from the remaining upstream pose issue.
+
+### v0.4.4-rc1: automatic resume for the enrolled media route
+
+RC1 verified on the phone that the live HVS worker and bridge both ran
+outside the app cgroup while spatial tracking was active. The native
+controller nevertheless recorded a later fallback with its last head pose
+about 6.3 seconds old, then resumed with fresh data. This confirms that
+post-boot activation and upstream pose continuity remain distinct.
+
+This candidate adds opt-in auto-resume pinned to the verified paired
+FreeBuds A2DP address. It waits for the first unlock and the exact media
+route, never forces Android settings, runs bounded sessions, backs off on
+failure, and respects manual stop/off. The simulation verifies that it does
+not start before unlock or on another device, and does start for the
+bound route. The verified rc1 Java and native bytes are unchanged. It does
+not correct unknown vendor stream interruptions or physical pose axes.
+Candidate ZIP SHA-256:
+89158c6f526b9ad4a86db1381db7f460148f8a468367543d60dc86edf72d90a4.

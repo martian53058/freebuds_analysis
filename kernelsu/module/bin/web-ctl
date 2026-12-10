@@ -7,21 +7,34 @@ mkdir -p "$STATE"
 case "${1:-}" in
   status)
     test ! -d "$STATE/lock" || echo 'session_active=true'
+    test ! -f "$STATE/auto-target" || echo 'auto_device_enabled=true'
+    if [ -f "$STATE/auto-status" ]; then printf 'auto_state='; cat "$STATE/auto-status"; fi
     dumpsys audio | grep -E 'mSpatLevel:|mActualHeadTrackingMode:|headtracker available:' || true
     dumpsys sensorservice | grep -F 'FreeBuds HVS Bridge' || true
     test ! -f "$STATE/last.log" || tail -n 18 "$STATE/last.log"
     exit 0 ;;
-  request-listen)
+  auto-off) exec "$MODDIR/bin/auto-ctl" unpin ;;
+  auto-on|request-listen)
+    action=listen
+    if [ "$1" = auto-on ]; then action=watch; fi
     test "$#" -eq 1
-    if [ -d "$STATE/lock" ]; then echo 'listen_request_skipped=already_active'; exit 3; fi
+    if [ "$action" = listen ] && [ -d "$STATE/lock" ]; then echo 'listen_request_skipped=already_active'; exit 3; fi
     if [ ! -p "$STATE/service.fifo" ] ||
        [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" != "$(cat /proc/sys/kernel/random/boot_id)" ]; then
       echo 'listen_request_skipped=service_not_ready'; exit 4
     fi
-    timeout 2 /system/bin/sh -c 'printf "%s\n" listen > "$1"' sh "$STATE/service.fifo" ||
-      { echo 'listen_request_skipped=service_not_responding'; exit 4; }
-    echo 'listen_request_sent=true'; exit 0 ;;
-  stop) test ! -d "$STATE/lock" || touch "$STATE/stop"; exit 0 ;;
+    if [ "$action" = watch ]; then "$MODDIR/bin/auto-ctl" pin || exit $?; fi
+    timeout 2 /system/bin/sh -c 'printf "%s\n" "$2" > "$1"' sh "$STATE/service.fifo" "$action" ||
+      { if [ "$action" = watch ]; then "$MODDIR/bin/auto-ctl" unpin >/dev/null; fi; echo 'listen_request_skipped=service_not_responding'; exit 4; }
+    if [ "$action" = watch ]; then echo 'auto_watch_request_sent=true'; else echo 'listen_request_sent=true'; fi; exit 0 ;;
+  stop)
+    test ! -f "$STATE/auto-target" || touch "$STATE/auto-snooze"
+    test ! -d "$STATE/lock" || touch "$STATE/stop"; exit 0 ;;
+  auto-listen)
+    test "$#" -eq 2
+    auto_route=$2
+    set -- listen ;;
+
   probe|identify|route|enable|recenter|capture|listen) test "$#" -eq 1 ;;
   start)
     test "$#" -eq 5
@@ -49,6 +62,9 @@ if ! printf '%s\n' "$route" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$' ||
   esac
   exit 4
 fi
+if [ -n "${auto_route:-}" ] && [ "$route" != "$auto_route" ]; then
+  echo 'automatic_route_changed'; exit 4
+fi
 export CLASSPATH="$MODDIR/lib/web-backend.jar"
 
 # Read-only route/identity checks and the explicit per-device enable operation
@@ -68,8 +84,12 @@ case "$1" in
 esac
 
 if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
-trap 'rm -f "$STATE/stop" "$STATE/attempt-stop"; rmdir "$STATE/lock"' EXIT
+trap 'rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active"; rmdir "$STATE/lock"' EXIT
 rm -f "$STATE/stop"
+if [ -n "${auto_route:-}" ]; then
+  if [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ] || [ -f "$STATE/auto-snooze" ]; then exit 4; fi
+  touch "$STATE/auto-active"
+fi
 if [ "$1" = probe ]; then
   timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend probe "$route"
 elif [ "$1" = listen ]; then
@@ -93,8 +113,10 @@ elif [ "$1" = listen ]; then
   echo 'profile=freebuds-pro-3-provisional duration_seconds=300' >"$STATE/last.log"
   failures=0
   while [ ! -f "$STATE/stop" ] && [ "$(monotonic_seconds)" -lt "$deadline" ]; do
+    if [ -n "${auto_route:-}" ] && [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ]; then break; fi
     selected=$(media_route)
     if ! is_original_media "$selected"; then
+      if [ -n "${auto_route:-}" ]; then break; fi
       case "$selected" in
         *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) log_phase paused_communication ;;
         *) log_phase waiting_original_media ;;
@@ -109,7 +131,8 @@ elif [ "$1" = listen ]; then
     child=$!
     paused=false
     while kill -0 "$child" 2>/dev/null; do
-      if [ -f "$STATE/stop" ] || [ "$(monotonic_seconds)" -ge "$deadline" ]; then
+      if [ -f "$STATE/stop" ] || [ "$(monotonic_seconds)" -ge "$deadline" ] ||
+         { [ -n "${auto_route:-}" ] && [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ]; }; then
         touch "$STATE/attempt-stop"
         break
       fi
@@ -129,7 +152,10 @@ elif [ "$1" = listen ]; then
     wait "$child" || rc=$?
     rm -f "$STATE/attempt-stop"
     if [ -f "$STATE/stop" ] || [ "$(monotonic_seconds)" -ge "$deadline" ]; then break; fi
-    if [ "$paused" = true ]; then failures=0; continue; fi
+    if [ "$paused" = true ]; then
+      if [ -n "${auto_route:-}" ]; then break; fi
+      failures=0; continue
+    fi
     if [ "$(($(monotonic_seconds) - started))" -ge 30 ]; then failures=0; fi
     failures=$((failures + 1))
     printf 'session_attempt_end=%s retry=%s\n' "$rc" "$failures" >>"$STATE/last.log"
@@ -137,6 +163,11 @@ elif [ "$1" = listen ]; then
     log_phase retrying_real_poses
     sleep 3
   done
+  if [ "$(monotonic_seconds)" -ge "$deadline" ] &&
+      tail -n 8 "$STATE/last.log" | grep -Eq 'last_bridge_age_ms=([0-9]{1,2}|1[01][0-9])$' &&
+      tail -n 18 "$STATE/last.log" | grep -q 'first live pose delivered'; then
+    echo 'session_verified_live=true' >>"$STATE/last.log"
+  fi
   log_phase ended
   tail -n 18 "$STATE/last.log"
   exit 0

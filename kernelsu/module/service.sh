@@ -17,20 +17,30 @@ BOOT=$(cat /proc/sys/kernel/random/boot_id)
 # Clear only this module's abandoned lock from a previous boot.
 if [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" != "$BOOT" ]; then
   rmdir "$STATE/lock" 2>/dev/null || true
-  rm -f "$STATE/stop" "$STATE/attempt-stop"
+  rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active" "$STATE/auto-snooze"
 fi
 FIFO="$STATE/service.fifo"
 rm -f "$FIFO"
 mkfifo "$FIFO"
 chmod 600 "$FIFO"
-printf '%s\n' "$BOOT" >"$STATE/service.boot"
+
 # The KernelSU late_start hook starts outside the application process group.
 # Opening both ends keeps the read asleep while there is no writer.
 (
   exec 3<>"$FIFO"
+  printf '%s\n' "$BOOT" >"$STATE/service.boot"
+  watcher=
+  ensure_watch() {
+    if [ -z "$watcher" ] || ! kill -0 "$watcher" 2>/dev/null; then
+      "$MODDIR/bin/auto-ctl" watch </dev/null >/dev/null 2>&1 3<&- &
+      watcher=$!
+    fi
+  }
+  if [ -f "$STATE/auto-target" ]; then ensure_watch; fi
   while IFS= read -r action <&3; do
     [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] || exit 0
     case "$action" in
+      watch) ensure_watch ;;
       listen)
         [ ! -d "$STATE/lock" ] || continue
         "$MODDIR/bin/web-ctl" listen </dev/null >/dev/null 2>&1 3<&- &

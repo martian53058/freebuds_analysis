@@ -15,5 +15,7 @@ if [ -f "$MODPATH/bin/web-ctl" ]; then
   [ -s "$MODPATH/lib/web-backend.jar" ] || abort "! WebUI backend is missing"
   set_perm "$MODPATH/bin/web-ctl" 0 0 0755
   [ -s "$MODPATH/service.sh" ] || abort "! Module worker is missing"
+  [ -s "$MODPATH/bin/auto-ctl" ] || abort "! Auto-resume control is missing"
+  set_perm "$MODPATH/bin/auto-ctl" 0 0 0755
   set_perm "$MODPATH/service.sh" 0 0 0755
 fi

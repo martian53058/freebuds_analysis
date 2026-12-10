@@ -31,3 +31,5 @@ advertises the protocol's interval range, but the bridge forwards only accepted
 real samples and does not upsample. AOSP requires support for 50 Hz reports;
 the observed upstream rate was about 29.6 Hz, which does not prove compliance
 or successful spatial audio.
+
+After a separately approved reboot, the phone returned online and Android reported boot complete. The bridge executable was present in KernelSU's active module directory and no disable or removal marker was set. The passive module was enabled, but the live pose-to-system-audio path was not tested after reboot.

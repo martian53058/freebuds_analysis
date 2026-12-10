@@ -36,7 +36,7 @@ jobs:
           cp -a android/kernelsu/module/. dist/freebuds_headtracker/
           mkdir -p dist/freebuds_headtracker/system/bin
           install -m 0755 android/kernelsu/out/freebuds-headtracker dist/freebuds_headtracker/system/bin/freebuds-headtracker
-          chmod 0755 dist/freebuds_headtracker/service.sh dist/freebuds_headtracker/uninstall.sh dist/freebuds_headtracker/customize.sh
+          chmod 0755 dist/freebuds_headtracker/service.sh dist/freebuds_headtracker/uninstall.sh dist/freebuds_headtracker/customize.sh dist/freebuds_headtracker/system/bin/freebuds-headtracker-diagnose
           cd dist && zip -qr ../FreeBuds-HeadTracker-KernelSU.zip freebuds_headtracker
       - uses: actions/upload-artifact@v4
         with:

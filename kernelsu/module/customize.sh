@@ -1,0 +1,13 @@
+# Sourced by the KernelSU module installer.
+SKIPMOUNT=true
+[ "$(getprop ro.product.model)" = PJZ110 ] || abort "! Only OnePlus 13 PJZ110 is supported"
+[ "$(getprop ro.build.version.sdk)" = 37 ] || abort "! Only Android 17 (SDK 37) is supported"
+case ",$(getprop ro.product.cpu.abilist)," in
+  *,arm64-v8a,*) ;;
+  *) abort "! ARM64 support is required" ;;
+esac
+[ -s "$MODPATH/bin/freebuds-hid-bridge" ] || abort "! Bridge binary is missing"
+set_perm "$MODPATH/bin" 0 0 0755
+set_perm "$MODPATH/bin/freebuds-hid-bridge" 0 0 0755
+touch "$MODPATH/skip_mount" || abort "! Could not set skip_mount"
+ui_print "- Passive module installed. Activation is manual."

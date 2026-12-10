@@ -232,6 +232,13 @@ accessory_submit() {
   return 4
 }
 
+if [ -f "$STATE/melody-relay" ] && [ ! -L "$STATE/melody-relay" ]; then
+  case "$1" in
+    accessory-*|probe|capture|start|request-listen)
+      echo accessory_error=wireless_earphones_owns_connection; exit 4 ;;
+  esac
+fi
+
 case "$1" in
   accessory-status) accessory_cache; exit 0 ;;
   accessory-refresh) accessory_submit refresh -; exit $? ;;
@@ -333,6 +340,7 @@ elif [ "$1" = listen ]; then
     wall_limit=21600
     transport_duration=0
     set -- --managed-presence
+    if [ -f "$STATE/melody-relay" ] && [ ! -L "$STATE/melody-relay" ]; then set -- --melody-relay; fi
   fi
   deadline=$(($(monotonic_seconds) + wall_limit))
   phase=

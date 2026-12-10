@@ -1,0 +1,97 @@
+--- a/module/src/main/java/com/oai/huaweimelodycompat/HookEntryV171MelodyBridge.java
++++ b/module/src/main/java/com/oai/huaweimelodycompat/HookEntryV171MelodyBridge.java
+@@ -486,6 +486,7 @@
+                         registerBridgeReceiver(appContext);
+                         registerModuleSettingsReceiver(appContext);
+                         registerBluetoothLifecycleReceiver(appContext);
++                        if(primaryProcess)HuaweiFeatureBackend.installPoseRelay(appContext,()->targetMac);
+                         requestModuleSettings(appContext);
+                     }
+                 }
+--- a/module/src/main/java/com/oai/huaweimelodycompat/HuaweiFeatureBackend.java
++++ b/module/src/main/java/com/oai/huaweimelodycompat/HuaweiFeatureBackend.java
+@@ -224,6 +224,75 @@
+                 new HashMap<Integer, HuaweiPairedDeviceCodec.PairedDevice>();
+     }
+ 
++    // Added transport-only bridge; no changes to existing actions, scopes or IPC.
++    private static volatile LegacyHvsRelay poseRelay;
++    static synchronized void installPoseRelay(android.content.Context context,
++            java.util.function.Supplier<String> existingTargetMac) {
++        if(poseRelay!=null||context==null||!"com.oplus.melody".equals(android.app.Application.getProcessName()))
++            return;
++        try {
++            Field commandsField=HuaweiBackend.class.getDeclaredField("COMMANDS");
++            commandsField.setAccessible(true);
++            Object value=commandsField.get(null);
++            if(!(value instanceof ExecutorService))return;  // no second queue
++            ExecutorService sharedCommands=(ExecutorService)value;
++            Class<?> sessionType=Class.forName("com.oai.huaweimelodycompat.HuaweiBackend$Session",false,
++                    HuaweiBackend.class.getClassLoader());
++            Field socketField=sessionType.getDeclaredField("socket");
++            socketField.setAccessible(true);
++            android.media.AudioManager audio=context.getSystemService(android.media.AudioManager.class);
++            if(audio==null)return;
++            Class<?> attributes=Class.forName("android.media.AudioDeviceAttributes");
++            Method mediaRoutes=android.media.AudioManager.class.getMethod("getDevicesForAttributes",android.media.AudioAttributes.class);
++            Method routeType=attributes.getMethod("getType"),routeAddress=attributes.getMethod("getAddress");
++            android.media.AudioAttributes media=new android.media.AudioAttributes.Builder()
++                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA).build();
++            LegacyHvsRelay relay=new LegacyHvsRelay(new LegacyHvsRelay.Radio(){
++                @Override public ExecutorService serialExecutor(){return sharedCommands;}
++                @Override public String currentBoundRoute() {
++                    try{
++                        String target=existingTargetMac.get();
++                        if(target==null||!target.matches("(?i)([0-9A-F]{2}:){5}[0-9A-F]{2}")||
++                                audio.getMode()!=android.media.AudioManager.MODE_NORMAL)return null;
++                        Object list=mediaRoutes.invoke(audio,media);
++                        if(!(list instanceof java.util.List)||((java.util.List<?>)list).size()!=1)return null;
++                        Object first=((java.util.List<?>)list).get(0);
++                        if(((Integer)routeType.invoke(first))!=android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP||
++                                !target.equalsIgnoreCase((String)routeAddress.invoke(first)))return null;
++                        android.bluetooth.BluetoothAdapter bt=android.bluetooth.BluetoothAdapter.getDefaultAdapter();
++                        if(bt==null||!bt.isEnabled())return null;
++                        android.bluetooth.BluetoothDevice device=bt.getRemoteDevice(target);
++                        String name=device.getName();
++                        boolean pro3="000149".equals(profile(target).modelId)||
++                                (name!=null&&name.toUpperCase(java.util.Locale.ROOT).matches(
++                                        "(?:HUAWEI )?FREEBUDS PRO 3(?:$|[ _-].*)"));
++                        return pro3&&device.getBondState()==android.bluetooth.BluetoothDevice.BOND_BONDED?
++                                target:null;
++                    }catch(Exception|LinkageError denied){return null;}
++                }
++                @Override public Object heldSession(String route) {
++                    Object session=existingSession(route);
++                    if(session==null||!sessionType.isInstance(session))return null;
++                    try {
++                        Object socket=socketField.get(session);
++                        return socket instanceof android.bluetooth.BluetoothSocket&&
++                                ((android.bluetooth.BluetoothSocket)socket).isConnected()?session:null;
++                    } catch(Exception denied){return null;}
++                }
++                @Override public void posture(Object session,boolean enabled) throws Exception {
++                    try {
++                        writeFrame(session,enabled?"HVS_RELAY_START":"HVS_RELAY_STOP",
++                                HuaweiBackend.wrap(new byte[]{0x2b,0x58,1,1,(byte)(enabled?1:0)}));
++                    }catch(Throwable e){throw new java.io.IOException("HVS relay command did not complete",e);}
++                }
++            });
++            poseRelay=relay;
++            relay.start();
++        }catch(Exception|LinkageError unavailable){
++            // Optional headphone-pose bridge must not fail legacy initialization.
++        }
++    }
++
+     static synchronized boolean installParserHook() {
+         if (parserHookInstalled) {
+             return true;
+@@ -240,6 +309,8 @@
+                         return;
+                     }
+                     String mac = stringField(param.thisObject, "mac");
++                    LegacyHvsRelay relay=poseRelay;
++                    if(relay!=null) relay.onVerifiedPayload(param.thisObject,mac,(byte[])param.args[0]);
+                     parsePayload(param.thisObject, mac, (byte[]) param.args[0]);
+                 }
+             });

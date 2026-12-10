@@ -57,7 +57,8 @@ public final class WebBackend {
     boolean selection=a.length==2&&a[0].equals("selection");
     boolean reconnect=a.length==2&&a[0].equals("reconnect");
     boolean capture=a.length==3&&a[0].equals("capture");
-    boolean managedPresence=a.length==10&&a[0].equals("start")&&a[9].equals("--managed-presence");
+    boolean melodyRelay=a.length==10&&a[0].equals("start")&&a[9].equals("--melody-relay");
+    boolean managedPresence=melodyRelay||(a.length==10&&a[0].equals("start")&&a[9].equals("--managed-presence"));
     boolean start=(a.length==8||a.length==9||managedPresence)&&a[0].equals("start");
     if((!probe&&!identify&&!selection&&!accessory&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
     int durationSeconds=a.length>=9?Integer.parseInt(a[8]):30;
@@ -96,6 +97,12 @@ public final class WebBackend {
       return;
     }
     File stateDir=new File(AccessoryTransport.STATE);
+    java.nio.file.Path relayOpt=stateDir.toPath().resolve("melody-relay");
+    boolean relayConfigured=java.nio.file.Files.isRegularFile(relayOpt,java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    if(relayConfigured!=melodyRelay) {
+      System.out.println("hvs_error="+(relayConfigured?"wireless_earphones_owns_connection":"relay_not_enabled"));
+      return;
+    }
     try(AccessoryTransport.RadioLease radio=new AccessoryTransport.RadioLease(stateDir)) {
     if(!radio.acquired()) {
       System.out.println("transport_owner=busy");
@@ -142,6 +149,11 @@ public final class WebBackend {
       System.out.println("identity_matches_route="+a[1].equalsIgnoreCase(identityAddress));
     }
     ModeGate gate=start||capture||probe ? new ModeGate(new AndroidSelection(a[1],selectionContext)) : null;
+    if(melodyRelay) {
+      if(!a[1].equalsIgnoreCase(identityAddress))throw new IllegalStateException("Unverified relay route");
+      runMelodyRelayOnly(selectionContext,a[1],a[6],new File(a[7]),converter,gate);
+      return; // no direct RFCOMM or accessory mailbox in relay mode
+    }
     if(gate!=null&&!managedPresence&&!gate.confirmActivation(null)) {
       reportTransport(gate.mode.label);
       throw new SelectionRequired();
@@ -263,6 +275,67 @@ public final class WebBackend {
         bridge.destroy();
       }
     }
+    }
+  }
+
+  private static void runMelodyRelayOnly(Context context,String route,String bridgePath,File stopFile,
+      NativePoseReport converter,ModeGate gate) throws Exception {
+    if(stopRequested(stopFile))return;
+    Process bridge=new ProcessBuilder(bridgePath,route,"--managed-presence").redirectErrorStream(true).start();
+    copyBridgeDiagnostics(bridge);
+    OutputStream nativeInput=bridge.getOutputStream();
+    String state="";
+    long count=0,written=0,lastPose=0,nextLog=0;
+    try {
+      while(bridge.isAlive()&&!stopRequested(stopFile)) {
+        if(!gate.confirmActivation(stopFile)) {
+          if(!state.equals(gate.mode.label)) {
+            state=gate.mode.label;reportTransport(state);
+          }
+          if(stopRequested(stopFile))break;
+          Thread.sleep(250);
+          continue;
+        }
+        state="standby_relay_waiting";
+        reportTransport(state);
+        converter.resetAfterTransportGap();
+        try(PoseRelayClient relay=PoseRelayClient.hello(context,route)){
+          if(!relay.begin(!stopRequested(stopFile)&&gate.refresh(true)))
+            throw new java.io.IOException("Verified relay did not accept HVS");
+          long lastFresh=android.os.SystemClock.elapsedRealtimeNanos();
+          while(bridge.isAlive()&&!stopRequested(stopFile)&&relay.tick(gate.refresh(false),true)) {
+            long now=android.os.SystemClock.elapsedRealtimeNanos();
+            PoseRelayProtocol.Frame frame=relay.takeLatest();
+            if(frame!=null) {
+              lastFresh=now;lastPose=frame.elapsedNanos;count++;
+              byte[] report=converter.update(frame.quaternion(),frame.sequence,frame.elapsedNanos);
+              if(report!=null) {
+                nativeInput.write(report);nativeInput.flush();written++;
+                if(!"receiving_real_poses".equals(state)){
+                  state="receiving_real_poses";reportTransport(state);
+                }
+              }
+            }
+            if(now>=nextLog&&lastPose>0) {
+              System.out.println("hvs_relay_real="+count+" reports_to_bridge="+written+
+                  " last_raw_age_ms="+TimeUnit.NANOSECONDS.toMillis(Math.max(0,now-lastPose)));
+              nextLog=now+TimeUnit.SECONDS.toNanos(10);
+            }
+            if(now-lastFresh>TimeUnit.SECONDS.toNanos(3))break;
+            Thread.sleep(10);
+          }
+        } catch(java.io.IOException unavailable) {
+          // Legacy remains owner even when IPC authentication or policy rejects.
+          // Do not reset Bluetooth or fall through to direct RFCOMM.
+        }
+        if(!gate.refresh(false))continue;
+        long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(3);
+        while(System.nanoTime()<until&&!stopRequested(stopFile)&&bridge.isAlive()&&gate.refresh(false))
+          Thread.sleep(150);
+      }
+    } finally {
+      try{nativeInput.close();}catch(java.io.IOException ignored){}
+      if(!bridge.waitFor(350,TimeUnit.MILLISECONDS))bridge.destroy();
     }
   }
 

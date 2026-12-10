@@ -18,8 +18,6 @@
 #define REPORT_ID_INPUT 1
 #define REPORT_ID_FEATURE 2
 #define POSE_SIZE 13
-#define RATE_WINDOW 101
-#define MIN_SOURCE_HZ 50.0
 
 /* Android AOSP Head Tracker HID 1.0 example, with a 20 ms minimum interval.
  * Report ID 2: description (23 bytes) + standalone persistent UUID (16 zeros).
@@ -125,22 +123,6 @@ static uint64_t now_boottime_ns(void) {
     struct timespec ts;
     if (clock_gettime(CLOCK_BOOTTIME, &ts) < 0) return 0;
     return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
-}
-
-static double source_rate_hz(const uint64_t *times, size_t count) {
-    if (count < 2) return 0.0;
-    uint64_t first = times[0], last = times[count - 1];
-    if (last <= first) return 0.0;
-    return (double)(count - 1) * 1000000000.0 / (double)(last - first);
-}
-
-static bool source_rate_ok(const uint64_t *times, size_t count) {
-    if (count < RATE_WINDOW) return false;
-    for (size_t i = 1; i < count; ++i) {
-        if (times[i] <= times[i - 1] || times[i] - times[i - 1] > 40000000ULL)
-            return false;
-    }
-    return source_rate_hz(times, count) >= MIN_SOURCE_HZ;
 }
 
 static bool valid_pose_payload(const uint8_t p[POSE_SIZE]) {
@@ -281,11 +263,7 @@ static int run_client(int client, uid_t expected_uid) {
         .host_open = false,
         .last_report_ns = 0
     };
-    uint64_t times[RATE_WINDOW] = {0};
-    size_t count = 0, next = 0;
-    bool rate_ready = false;
     uint64_t last_sample_ns = 0;
-    uint64_t last_rate_log_ns = 0;
 
     for (;;) {
         struct pollfd fds[2];
@@ -333,36 +311,17 @@ static int run_client(int client, uid_t expected_uid) {
             uint64_t now = now_boottime_ns();
             if (now == 0 || (last_sample_ns != 0 && now <= last_sample_ns)) continue;
             last_sample_ns = now;
-            times[next] = now;
-            next = (next + 1) % RATE_WINDOW;
-            if (count < RATE_WINDOW) ++count;
-
-            uint64_t ordered[RATE_WINDOW];
-            if (count == RATE_WINDOW) {
-                for (size_t i = 0; i < RATE_WINDOW; ++i)
-                    ordered[i] = times[(next + i) % RATE_WINDOW];
-            }
-            rate_ready = count == RATE_WINDOW && source_rate_ok(ordered, count);
-            if (count == RATE_WINDOW && (last_rate_log_ns == 0 || now - last_rate_log_ns >= 2000000000ULL)) {
-                fprintf(stderr, "measured HVS arrival rate %.1f Hz; minimum for HID exposure is 50 Hz\\n",
-                        source_rate_hz(ordered, count));
-                last_rate_log_ns = now;
-            }
-
-            if (rate_ready && uhid < 0) {
+            /* Expose the virtual tracker on the first valid real pose sample.
+             * Source cadence is unrestricted: HID reports follow fresh HVS
+             * packets without interpolation, duplication, or fabricated timing.
+             */
+            if (uhid < 0) {
                 uhid = open_uhid();
                 if (uhid < 0) {
                     perror("create UHID device");
                     break;
                 }
-                fprintf(stderr, "UHID head tracker exposed after measured source rate >= 50 Hz\n");
-            } else if (!rate_ready && uhid >= 0) {
-                destroy_uhid(uhid);
-                close(uhid);
-                uhid = -1;
-                state.reporting_state = 0;
-                state.last_report_ns = 0;
-                fprintf(stderr, "UHID device removed: source rate below 50 Hz\n");
+                fprintf(stderr, "UHID head tracker exposed after first valid HVS sample; source rate is unrestricted\\n");
             }
 
             if (uhid >= 0 && state.host_open && state.reporting_state == 1 && state.power_state == 1) {

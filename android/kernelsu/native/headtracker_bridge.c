@@ -126,12 +126,20 @@ static uint64_t now_boottime_ns(void) {
     return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
 }
 
+static double source_rate_hz(const uint64_t *times, size_t count) {
+    if (count < 2) return 0.0;
+    uint64_t first = times[0], last = times[count - 1];
+    if (last <= first) return 0.0;
+    return (double)(count - 1) * 1000000000.0 / (double)(last - first);
+}
+
 static bool source_rate_ok(const uint64_t *times, size_t count) {
     if (count < RATE_WINDOW) return false;
-    uint64_t first = times[0], last = times[count - 1];
-    if (last <= first) return false;
-    double hz = (double)(count - 1) * 1000000000.0 / (double)(last - first);
-    return hz >= MIN_SOURCE_HZ;
+    for (size_t i = 1; i < count; ++i) {
+        if (times[i] <= times[i - 1] || times[i] - times[i - 1] > 40000000ULL)
+            return false;
+    }
+    return source_rate_hz(times, count) >= MIN_SOURCE_HZ;
 }
 
 static bool valid_pose_payload(const uint8_t p[POSE_SIZE]) {
@@ -268,6 +276,8 @@ static int run_client(int client, uid_t expected_uid) {
     uint64_t times[RATE_WINDOW] = {0};
     size_t count = 0, next = 0;
     bool rate_ready = false;
+    uint64_t last_sample_ns = 0;
+    uint64_t last_rate_log_ns = 0;
 
     for (;;) {
         struct pollfd fds[2];
@@ -277,10 +287,23 @@ static int run_client(int client, uid_t expected_uid) {
         fds[1].fd = uhid;
         fds[1].events = uhid >= 0 ? POLLIN | POLLHUP | POLLERR : 0;
         fds[1].revents = 0;
-        int pr = poll(fds, 2, -1);
+        int pr = poll(fds, 2, 250);
         if (pr < 0) {
             if (errno == EINTR) continue;
             break;
+        }
+        if (pr == 0) {
+            uint64_t check_now = now_boottime_ns();
+            if (uhid >= 0 && last_sample_ns != 0 && check_now > last_sample_ns
+                    && check_now - last_sample_ns > 500000000ULL) {
+                destroy_uhid(uhid);
+                close(uhid);
+                uhid = -1;
+                state.reporting_state = 0;
+                state.last_report_ns = 0;
+                fprintf(stderr, "UHID device removed: no fresh HVS samples for 500 ms\\n");
+            }
+            continue;
         }
         if (fds[1].fd >= 0 && (fds[1].revents & POLLIN)) handle_uhid_event(uhid, &state);
         if (fds[1].fd >= 0 && (fds[1].revents & (POLLHUP | POLLERR))) {
@@ -300,7 +323,8 @@ static int run_client(int client, uid_t expected_uid) {
             if (n != POSE_SIZE || !valid_pose_payload(payload)) continue;
 
             uint64_t now = now_boottime_ns();
-            if (now == 0) continue;
+            if (now == 0 || (last_sample_ns != 0 && now <= last_sample_ns)) continue;
+            last_sample_ns = now;
             times[next] = now;
             next = (next + 1) % RATE_WINDOW;
             if (count < RATE_WINDOW) ++count;
@@ -311,6 +335,11 @@ static int run_client(int client, uid_t expected_uid) {
                     ordered[i] = times[(next + i) % RATE_WINDOW];
             }
             rate_ready = count == RATE_WINDOW && source_rate_ok(ordered, count);
+            if (count == RATE_WINDOW && (last_rate_log_ns == 0 || now - last_rate_log_ns >= 2000000000ULL)) {
+                fprintf(stderr, "measured HVS arrival rate %.1f Hz; minimum for HID exposure is 50 Hz\\n",
+                        source_rate_hz(ordered, count));
+                last_rate_log_ns = now;
+            }
 
             if (rate_ready && uhid < 0) {
                 uhid = open_uhid();

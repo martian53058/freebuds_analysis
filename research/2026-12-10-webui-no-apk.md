@@ -76,3 +76,25 @@ that selection path. The tested FreeBuds route's device record showed
 spatial audio enabled but no recognized head tracker. No system service,
 configuration, UI, or permission gate was modified. The diagnostic build
 was tested temporarily and was not installed over WebUI 0.2.
+
+## Native spatializer acceptance with the live pose fix
+
+On the same PJZ110, read-only Bluetooth identity diagnostics confirmed the
+identity matched the paired address. A targeted normal disconnect/reconnect
+restored the same A2DP route. During the matched 5.1 diagnostic the public
+platform Spatializer reported that the route now had a head tracker, but its
+per-device preference was disabled. The authorized fix called only Android's
+`Spatializer.setHeadTrackerEnabled` on that exact already-recognized route.
+The setting persisted; no device inventory files or UI state were patched.
+
+The remaining fault was an unflushed ART process pipe: 14-byte pose writes
+accumulated without reaching the native child. After per-frame flushing
+(52cb5d1), SensorService enumerated the local type-37 device, Spatializer
+reported it available and selected `HEAD_TRACKING_MODE_RELATIVE_WORLD` as
+the **actual** mode, and the native child logged its first live pose delivered.
+The backend received 821 real poses (27.9 Hz), submitted 808 valid reports
+to the bridge, and observed an acknowledged start and stop candidate. The
+test used a muted real 48 kHz 5.1 track on the verified FreeBuds A2DP route
+and a provisional axis mapping. It verifies native integration, not physical
+axis calibration, subjective listening quality, or protocol rate compliance.
+The module is manually initiated, with a bounded 30-second session.

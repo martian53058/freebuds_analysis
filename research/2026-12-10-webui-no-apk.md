@@ -170,3 +170,16 @@ syntax, checks the ARM64 ABI, and packages the KernelSU ZIP. This v0.3.1
 build has not yet had a separate real-device acceptance run. The previous
 v0.3 build's real-device results remain the baseline evidence; axis calibration
 and subjective listening quality are still unverified.
+
+## Installed v0.4 after reboot
+
+A changed boot ID and completed boot were confirmed. The active v0.4 WebUI,
+script, DEX, and ARM64 bridge matched the tested CI payload byte for byte.
+The exact FreeBuds A2DP route was present. In the first no-argument attempt
+SPP connected and start was acknowledged but there were no live poses. A
+second attempt received 51 frames (30.2 Hz) and then timed out. A targeted
+normal Bluetooth reconnect restored the same route; the next attempt
+received 111 frames (29.5 Hz), forwarded 101 reports, and then timed out as
+well. No sustained Android tracking mode was verified in these attempts.
+The initial live acceptance above remains valid; it does not establish
+reliable startup after reboot. No screen automation was used.

@@ -1,0 +1,38 @@
+{
+  "assessment": "owner-reported real-device application capture, no independent headset access",
+  "app_version": "0.3-hvs-trial",
+  "hardware": "FreeBuds Pro 3, non-Huawei Android (owner's OnePlus 13 / ColorOS 17)",
+  "control": {
+    "start_ack": 0,
+    "start_ack_latency_ms": 40,
+    "first_pose_latency_from_start_ms": 57,
+    "stop_ack_candidate": 0,
+    "stop_ack_latency_ms": 41,
+    "post_stop_pose_count": 1,
+    "last_post_stop_pose_latency_ms": 17
+  },
+  "pose": {
+    "total_frames": 887,
+    "pre_start_frames": 0,
+    "active_valid_norm_frames": 886,
+    "active_advancing_sequence": 885,
+    "first_sequence": 1,
+    "last_sequence": 887,
+    "log_first_pose_ms": 4142,
+    "log_last_active_pose_ms": 34080,
+    "active_interval_ms": 29938,
+    "observed_hz": 29.6,
+    "duplicate": 0,
+    "reordered": 0,
+    "active_sequence_gap": 0,
+    "invalid_norm_count": 0,
+    "max_relative_angle_degrees": 102.5
+  },
+  "android": {
+    "spatializer_available": true,
+    "spatializer_enabled": false,
+    "head_tracker_available_reported": false
+  },
+  "scope": "native HVS enable, real pose stream and observed stop supported; actual earbud spatial renderer, axis mapping, prediction horizon, repeatability, and system integration not established",
+  "raw_capture_published": false
+}

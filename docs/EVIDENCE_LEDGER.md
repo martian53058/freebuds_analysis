@@ -426,3 +426,6 @@ Actual OEM sensor HAL and audio-renderer support UNKNOWN.
 CONFIRMED_RUNTIME (CI, not headset): run 48473367592 passed Android Gradle
 debug APK assembly and Android/independent JVM protocol tests. Artifact
 16367710321. True hardware activation/pose/audio remains UNKNOWN.
+
+### HVS-ANDROID-028 — real-device native HVS start/pose/observed stop
+CONFIRMED_RUNTIME (owner-reported paired-device v0.3 log): ACK 0 at +40 ms, first pose at +57 ms, 887 frames including one after stop request, 29.6 Hz during active interval, no active sequence gap/duplicate/reorder; max relative angle 102.5°. Stop ACK candidate 0 at +41 ms and no later frames in the supplied log. Earbud spatial audio rendering and calibrated axes UNKNOWN. research/2026-12-10-hvs-v03-real-device-result.md (aggregate only; no private raw data).

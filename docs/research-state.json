@@ -1549,12 +1549,13 @@
     "gate3_event_consumer": "0x1015627C"
   },
   "hvs_android_trial_v03": {
-    "status": "CI passed; owner hardware pending",
+    "status": "owner-reported real paired-device HVS activation/pose/observed stop confirmed; rendering pending",
     "path": "android/README.md",
     "scope": "explicit user-approved fixed 2B58 start/stop; 2B59 direct stream; Android Spatializer read-only",
-    "hardware_verified": false,
+    "hardware_verified": true,
     "ci_run": 48473367592,
-    "artifact": 16367710321
+    "artifact": 16367710321,
+    "hardware_verified_scope": "HVS control and real quaternion stream in one trial only; no end-to-end audio rendering verification"
   },
   "hvs_gate_and_android_bridge": {
     "report": "research/2026-12-10-hvs-gate-and-android-headtracker-bridge.md",
@@ -1565,5 +1566,14 @@
       "cases_passed": 99
     },
     "hardware_verified": false
+  },
+  "hvs_real_device_trial_20261210": {
+    "report": "research/2026-12-10-hvs-v03-real-device-result.md",
+    "summary": "analysis/component05/hvs-v03-real-device-summary.json",
+    "native_activation_verified": true,
+    "pose_stream_verified": true,
+    "observed_stop_supported": true,
+    "audio_rendering_verified": false,
+    "owner_reported": true
   }
 }

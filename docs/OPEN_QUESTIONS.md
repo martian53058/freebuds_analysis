@@ -321,3 +321,9 @@ The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/
 - [ ] Confirm actual ColorOS 17 OEM dynamic head-tracker HAL support,
   real calibrated axes, source timing, and audio render location before a
   system integration implementation. The AOSP fallback is a candidate only.
+
+## Superseding runtime result — 2026-12-10
+- [x] Verify real-device paired native HVS start and continuous quaternion stream on non-Huawei Android.
+- [x] Observe a stop response and stream cessation in the supplied trial (post-ACK duration unknown).
+- [ ] Establish actual earbud spatial audio rendering (route A), using owner-reported sound and controlled comparison with normal product audio settings.
+- [ ] Verify calibrated axes, timing domain, recenter, repeatability and disconnect/reconnect behavior.

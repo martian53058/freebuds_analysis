@@ -275,3 +275,6 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
   with explicit axis/direction and source timestamps; no privileged sensor
   injection or hardware I/O.
 - Full Python regression: 31 modules / 99 cases passed.
+
+## 2026-12-10 — first successful real native HVS trial
+- Owner log confirms native HVS activation and continuous ~30 Hz real quaternion output from a paired FreeBuds Pro 3 on non-Huawei Android, plus observed stop response. 887 pose frames, no active sequence gaps. Audio rendering still unknown. Aggregate-only research record; no raw owner log committed.

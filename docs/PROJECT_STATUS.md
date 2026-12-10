@@ -433,3 +433,6 @@ Offline Android standard head-tracker conversion now implemented with
 explicit direction/axis calibration and source timing; not a sensor driver.
 See research/2026-12-10-hvs-gate-and-android-headtracker-bridge.md.
 Full Python regression: 31 modules, 99 cases passed.
+
+## 2026-12-10 — first native HVS real-device success (superseding pending HVS status)
+The owner's v0.3 paired-device log confirms native start ACK 0, 887 real quaternion frames (886 active, 1 post-stop request), 29.6 Hz observed, no active sequence gaps, duplicates or reordering, max relative rotation 102.5°, followed by stop ACK candidate 0. Android Spatializer was disabled at query. Real control and pose are supported; audible earbud rendering and system-level integration are not yet verified. See research/2026-12-10-hvs-v03-real-device-result.md.

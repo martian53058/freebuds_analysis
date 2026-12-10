@@ -60,3 +60,19 @@ SensorService can enumerate them; this client result is not a reliable UUID
 comparison for the system-server consumer. AOSP HID feature layout and UUID
 endianness were independently reviewed. No permissions or audio settings were
 changed, and no screen automation was used.
+
+In the follow-up test (488ab38), a bounded silent 48 kHz 5.1 AudioTrack was
+confirmed on the exact FreeBuds A2DP route while spatialization was enabled.
+The no-APK backend received 241 genuine HVS frames (29.6 Hz) and submitted
+235 formatted reports to the UHID bridge. SensorService enumerated type 37,
+but Spatializer still reported the tracker unavailable and actual mode
+disabled. The native bridge did not log host enablement or delivery of a pose
+to a system subscriber. It removed the virtual sensor on timeout.
+
+The actual OEM system code was independently checked read-only: it matches
+dynamic head trackers to the current route by identity-derived UUID, then
+checks the stored per-device tracking preference; there is no 50 Hz check in
+that selection path. The tested FreeBuds route's device record showed
+spatial audio enabled but no recognized head tracker. No system service,
+configuration, UI, or permission gate was modified. The diagnostic build
+was tested temporarily and was not installed over WebUI 0.2.

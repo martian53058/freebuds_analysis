@@ -36,3 +36,5 @@ KernelSU verified installation of WebUI module 0.2 to its pending update
 slot. No reboot yet; the manager WebUI was not verified after activation.
 No companion APK is required by the new build; the separate older APK was
 left untouched.
+
+After the separately approved reboot, the new boot completed, the installed 0.2 module was enabled, and KernelSU Manager rendered the FreeBuds WebUI. The page displayed `spp_connected=true` from its connection check. System spatial audio was enabled; actual head tracking remained disabled. No companion APK was used for the connection check.

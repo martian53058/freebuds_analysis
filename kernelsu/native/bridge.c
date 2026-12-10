@@ -6,6 +6,7 @@
  */
 #include <errno.h>
 #include <fcntl.h>
+#include <inttypes.h>
 #include <linux/input.h>
 #include <linux/uhid.h>
 #include <poll.h>
@@ -101,13 +102,23 @@ static int handle_host(int fd, const uint8_t uuid[16], uint8_t *state) {
             uint8_t old = *state;
             *state = in.u.set_report.data[1];
             if ((old & 3) != (*state & 3)) {
-                fprintf(stderr, "native reporting %s\n", (*state & 3) == 3 ? "on" : "off");
+                fprintf(stderr, "native reporting %s mono_ms=%" PRIu64
+                        " reporting_requested=%u power_enabled=%u\n",
+                        (*state & 3) == 3 ? "on" : "off", now_ms(),
+                        (unsigned)(*state & 1), (unsigned)((*state >> 1) & 1));
             }
         } else {
             out.u.set_report_reply.err = EINVAL;
         }
         return send_event(fd, &out);
+    case UHID_OPEN:
+        fprintf(stderr, "native host_open mono_ms=%" PRIu64 "\n", now_ms());
+        return 0;
+    case UHID_CLOSE:
+        fprintf(stderr, "native host_close mono_ms=%" PRIu64 "\n", now_ms());
+        return 0;
     case UHID_STOP:
+        fprintf(stderr, "native host_stop mono_ms=%" PRIu64 "\n", now_ms());
         return -1;
     default:
         return 0;
@@ -151,10 +162,13 @@ int main(int argc, char **argv) {
     uint64_t last = managed_presence ? 0 : now_ms();
     const uint64_t limit = 8000;
     bool first_sent = false;
+    uint64_t accepted = 0, suppressed = 0, written = 0, last_write = 0, next_delivery_log = 0;
+    const char *end = "signal";
     while (!stop_requested) {
         if (!managed_presence) {
             uint64_t now = now_ms();
             if (now == 0 || now - last > limit) {
+                end = "manual_pose_timeout";
                 fprintf(stderr, "head pose timed out\n");
                 result = 5;
                 break;
@@ -163,37 +177,64 @@ int main(int argc, char **argv) {
         int ready = poll(fds, 2, managed_presence ? -1 : 50);
         if (ready < 0 && errno == EINTR) continue;
         if (ready < 0 || (fds[0].revents & (POLLERR|POLLHUP|POLLNVAL))) {
+            end = "uhid_poll_failed";
             result = 6;
             break;
         }
         if ((fds[0].revents & POLLIN) && handle_host(fd, uuid, &state) != 0) {
+            end = "uhid_host_closed_or_error";
             result = 6;
             break;
         }
-        if (fds[1].revents & (POLLERR|POLLNVAL|POLLHUP)) break;
+        if (fds[1].revents & (POLLERR|POLLNVAL|POLLHUP)) { end = "parent_pipe_closed"; break; }
         if (!(fds[1].revents & POLLIN)) continue;
         ssize_t n = read(STDIN_FILENO, packet+used, sizeof packet-used);
         if (n < 0 && errno == EINTR) continue;
-        if (n <= 0) break;
+        if (n <= 0) { end = "parent_pipe_eof_or_error"; break; }
         used += (size_t)n;
         if (used != sizeof packet) continue;
         used = 0;
         if (!valid_pose(packet)) {
+            end = "invalid_pose";
             fprintf(stderr, "invalid pose report\n"); result = 7; break;
         }
-        if (!managed_presence) last = now_ms();
-        if ((state & 3) != 3) continue;
+        accepted++;
+        uint64_t receipt = now_ms();
+        if (!managed_presence) last = receipt;
+        if ((state & 3) != 3) {
+            suppressed++;
+            if (receipt >= next_delivery_log) {
+                fprintf(stderr, "native delivery mono_ms=%" PRIu64
+                        " accepted=%" PRIu64 " suppressed=%" PRIu64
+                        " written=%" PRIu64 " last_write_ms=%" PRIu64 "\n",
+                        receipt, accepted, suppressed, written, last_write);
+                next_delivery_log = receipt + 10000;
+            }
+            continue;
+        }
         memset(&evt, 0, sizeof evt);
         evt.type = UHID_INPUT2;
         evt.u.input2.size = sizeof packet;
         memcpy(evt.u.input2.data, packet, sizeof packet);
-        if (send_event(fd, &evt) != 0) { result = 8; break; }
+        if (send_event(fd, &evt) != 0) { end = "uhid_input_failed"; result = 8; break; }
+        written++;
+        last_write = now_ms();
+        if (last_write >= next_delivery_log) {
+            fprintf(stderr, "native delivery mono_ms=%" PRIu64
+                    " accepted=%" PRIu64 " suppressed=%" PRIu64
+                    " written=%" PRIu64 " last_write_ms=%" PRIu64 "\n",
+                    last_write, accepted, suppressed, written, last_write);
+            next_delivery_log = last_write + 10000;
+        }
         if (!first_sent) {
             fprintf(stderr, "first live pose delivered\n");
             first_sent = true;
         }
     }
     memset(&evt, 0, sizeof evt);
+    fprintf(stderr, "native end reason=%s mono_ms=%" PRIu64
+            " accepted=%" PRIu64 " suppressed=%" PRIu64 " written=%" PRIu64
+            " last_write_ms=%" PRIu64 "\n", end, now_ms(), accepted, suppressed, written, last_write);
     evt.type = UHID_DESTROY;
     (void)send_event(fd, &evt);
     close(fd);

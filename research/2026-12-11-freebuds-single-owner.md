@@ -29,3 +29,7 @@ A single authorized reboot activated rc1. The original WebUI advisory lock initi
 After the shell fix, one real handset refresh returned verified L/R/case battery and charge state, ANC state and strength, wearing detection, multipoint enable, game latency, quality-first mode and EQ inventory. No setting was written. Both earbuds were reporting charging and no fresh poses were observed in that window, so simultaneous HVS frame delivery was not yet verified. The system Melody host appearing in the process list does not establish LSPosed injection; the owner reported the old module disabled before the reboot.
 
 Replacement rc2 archive SHA-256 `bb88d28e63b8709f7074237df9ff5e953ca90e896b27bf41e74b9e45c3bed749`, 180977 bytes, reproducible; stage without a second reboot. The change is limited to shell descriptor inheritance and release metadata.
+
+### Concurrent hardware acceptance
+
+01:19 local: Android was in world-relative Head Tracking on the agreed FreeBuds media route. A full accessory GET refresh succeeded in the existing managed transport while genuine pose delivery continued. The local owner and bridge were unchanged; the SPP open counter was unchanged. Native delivered reports increased from 1 to 294 between telemetry samples 10.012 s apart, with no host suppression. The adjacent HVS raw snapshot showed 292 frames and 25 ms most-recent-frame age. This verifies concurrent readback, not writes or a complete legacy feature replacement. No user setting was changed.

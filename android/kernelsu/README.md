@@ -1,36 +1,72 @@
-# FreeBuds Android Head Tracker — KernelSU bridge
+# FreeBuds Pro 3 — experimental KernelSU UHID bridge
 
-This module is an experimental bridge, not a claim of ColorOS compatibility.
-It exposes a Linux UHID head-tracker device only when explicitly started by the
-companion app/service. It does not impersonate a Sony/Apple/Huawei device and
-does not synthesize samples.
+This is a diagnostic system-integration prototype, not a verified ColorOS
+system-wide head-tracking solution. It does not change headset firmware,
+impersonate a Sony/Apple/Huawei device, spoof the paired Bluetooth identity, or
+synthesize/replay pose samples.
 
-## Current implementation boundary
+## What is implemented
 
-- Android HID Head Tracker 1.0 descriptor and UHID transport are implemented
-  in the native bridge.
-- The daemon accepts 13-byte AOSP report payloads over a permission-restricted
-  abstract Unix SOCK_SEQPACKET endpoint. The app-side producer is a separate
-  integration task; no APK-to-daemon link is claimed yet.
-- The daemon rejects malformed reports and does not repeat samples.
-- The Pro 3 pose source is currently about 29.6 Hz in the owner's report.
-  Android's HID protocol requires support for at least 50 Hz. This module does
-  not upsample or claim compliance with that minimum. ColorOS may reject the
-  device or refuse to associate it with the FreeBuds audio route.
-- UHID support, Sensor HAL dynamic HID discovery, SELinux permissions, UUID
-  association, and actual Spatializer activation must be verified on the
-  target ROM before system-wide head tracking can be claimed.
+- An AOSP Android Head Tracker 1.0 HID descriptor, including Feature Report 1
+  (reporting state, power state, interval) and Feature Report 2 (protocol
+  description and optional persistent UUID).
+- A native arm64 UHID daemon with GET_REPORT / SET_REPORT handling and
+  host-open/report-state/power-state gating.
+- A root-only daemon launched on explicit user action from the Android app.
+  The app requests KernelSU `su` authorization; the daemon checks the
+  connecting process UID using `SO_PEERCRED`.
+- An abstract Unix `SOCK_SEQPACKET` endpoint named
+  `freebuds_headtracker_v1`. Each pose packet is exactly 13 bytes:
+  three little-endian signed int16 rotation-vector components (±pi), three
+  signed int16 angular-velocity components (±32 rad/s), and an 8-bit reference
+  reset counter. The HID report ID is added by the daemon.
+- Explicit three-axis signed-permutation and quaternion-direction calibration
+  in the APK. The first sample establishes the reference and emits no report.
+  Duplicate/non-increasing arrival times and stale gaps are not turned into
+  synthetic motion.
+- The daemon exposes the virtual HID device only after 101 consecutive real
+  pose packets establish a measured arrival rate of at least 50 Hz, with no
+  inter-packet gap above 40 ms. If the rate falls below this requirement or
+  samples stop for 500 ms, the HID device is removed.
 
-## Build
+## Hard blockers and limitations
 
-GitHub Actions cross-compiles arm64-v8a and packages the KernelSU module.
-Install the ZIP in KernelSU only on a test device with a recoverable boot path.
-The daemon is not auto-started; start it manually with root for diagnostics.
-Uninstall the module to remove its files. No system partitions are modified.
+The owner's latest real-device report measured about **29.6 Hz** for the
+FreeBuds Pro 3 HVS stream. AOSP's head-tracker HID protocol requires support
+for at least 50 Hz. Therefore, with the currently measured stream, this daemon
+will intentionally **not expose a HID device**. It does not upsample, repeat,
+or interpolate samples to pretend to meet 50 Hz.
 
-## Protocol
+The HVS frame provides a sequence counter and quaternion, but no independent
+sensor timestamp. Angular velocity is estimated from monotonic Android packet
+arrival times, not from a firmware timestamp. Buffered/coalesced frames with
+non-increasing or too-close arrival times are skipped rather than assigned
+invented timing.
 
-The abstract socket name is `freebuds_headtracker_v1`. Each SOCK_SEQPACKET
-message is exactly 13 bytes: six little-endian signed 16-bit values (rotation
-vector scaled to ±pi, angular velocity scaled to ±32 rad/s) and an 8-bit
-reference reset counter. No HID report ID is included in the socket payload.
+The virtual tracker advertises an all-zero persistent UUID, which means
+standalone. It is not associated with the FreeBuds Bluetooth identity. ColorOS
+may not support dynamic HID sensor discovery, may require OEM Sensor HAL
+configuration or SELinux policy, and may not associate this standalone tracker
+with the active FreeBuds audio route. The app's Spatializer query is diagnostic;
+it cannot prove or force system-wide rendering.
+
+## Build and install
+
+GitHub Actions cross-compiles the native daemon for arm64-v8a and packages
+`FreeBuds-HeadTracker-KernelSU.zip`. Install only on a test device with a
+recoverable boot path. Reboot after installing the module. The module's
+`service.sh` only records the binary path; it does not auto-start the daemon.
+Open the companion APK, connect the already-paired FreeBuds Pro 3, manually
+start HVS, wait for a successful ACK, complete the three-axis calibration, and
+then explicitly start the KernelSU bridge. Approve the Root prompt only if you
+intend to run this experiment.
+
+The bridge closes on user stop, HVS stop, or connection teardown. The module
+does not modify system partitions and can be removed from KernelSU. No broad
+SELinux allow rules are installed.
+
+## IPC
+
+The configured Android application UID is passed to the daemon as
+`--uid APP_UID`. Other UIDs are rejected at connection time. A single
+one-byte `0xFF` packet from that authorized app requests daemon shutdown.

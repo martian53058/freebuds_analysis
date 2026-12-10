@@ -34,6 +34,7 @@ public final class MainActivity extends Activity {
     private SessionLog log=new SessionLog(180_000);
     private boolean destroyed;
     private boolean handoffToAudio;
+    private volatile boolean handoffToRoot;
 
     private static final class Connection {
         volatile BluetoothSocket socket;
@@ -261,6 +262,7 @@ public final class MainActivity extends Activity {
             int generation=++bridgeGeneration;
             dialog.dismiss();
             status.setText("正在请求 KernelSU Root 授权；请在系统弹窗中明确允许");
+            handoffToRoot=true;
             bridgeWorker.execute(()->{
                 KernelSuBridge bridge=new KernelSuBridge();
                 try{
@@ -272,6 +274,7 @@ public final class MainActivity extends Activity {
                     }
                     hidBridge=bridge;hidForwarding=true;
                     ui.post(()->{
+                        handoffToRoot=false;
                         if(!destroyed&&current==c){
                             status.setText("Root 桥接已连接；等待守护进程实测姿态速率达到 50 Hz 后才会暴露 HID 设备。当前已知真机数据约 29.6 Hz。");
                             buttons();
@@ -279,7 +282,7 @@ public final class MainActivity extends Activity {
                     });
                 }catch(IOException e){
                     bridge.close();
-                    ui.post(()->{if(!destroyed){status.setText("KernelSU 桥接启动失败："+e.getMessage());buttons();}});
+                    ui.post(()->{handoffToRoot=false;if(!destroyed){status.setText("KernelSU 桥接启动失败："+e.getMessage());buttons();}});
                 }
             });
         }));
@@ -305,7 +308,7 @@ public final class MainActivity extends Activity {
         }catch(RuntimeException e){audio.setText("系统空间音频查询失败："+e.getClass().getSimpleName());}
     }
     private void post(Connection c,Runnable r){ui.post(()->{if(!destroyed&&current==c)r.run();});}
-    @Override protected void onResume(){super.onResume();handoffToAudio=false;}
-    @Override protected void onStop(){super.onStop();Connection c=current;if(c!=null&&!handoffToAudio)stopTrial(c,true);}
+    @Override protected void onResume(){super.onResume();handoffToAudio=false;handoffToRoot=false;}
+    @Override protected void onStop(){super.onStop();Connection c=current;if(c!=null&&!handoffToAudio&&!handoffToRoot)stopTrial(c,true);}
     @Override protected void onDestroy(){super.onDestroy();destroyed=true;Connection c=current;if(c!=null){stopTrial(c,true);ui.postDelayed(c::close,3500);}stopHidBridge();bridgeWorker.shutdown();writer.shutdown();readers.shutdown();}
 }

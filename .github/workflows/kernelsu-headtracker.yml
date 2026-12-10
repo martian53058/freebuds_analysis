@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'android/kernelsu/**'
+      - 'tools/test_kernelsu_hid_descriptor.py'
       - '.github/workflows/kernelsu-headtracker.yml'
   workflow_dispatch:
 permissions:
@@ -18,6 +19,8 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
           test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+      - name: Validate AOSP HID descriptor layout
+        run: python3 tools/test_kernelsu_hid_descriptor.py
       - name: Compile arm64 daemon
         run: |
           NDK="$ANDROID_NDK_HOME"

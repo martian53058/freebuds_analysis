@@ -2,13 +2,13 @@
 const $=id=>document.getElementById(id);
 const backend='/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl';
 let nonce=0,inFlight=false,changing=false,snapshot={},route={},poseProfile={},compat={};
-const shortCommands=new Set(['formats','audio-status','apps-list','apps-system','apps-labels','apps-installed','apps-clear','compat-reset','audio-rate on','audio-rate off','audio-offload on','audio-offload off','status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
+const shortCommands=new Set(['accessory-status','accessory-refresh','formats','audio-status','apps-list','apps-system','apps-labels','apps-installed','apps-clear','compat-reset','audio-rate on','audio-rate off','audio-offload on','audio-offload off','status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
 const standbyLabels={standby_spatial_off:'空间音频已关闭',standby_fixed:'未选择头部追踪',standby_unverified:'等待确认系统模式'};
 const phases={...standbyLabels,waiting_for_unlock:'等待首次解锁',waiting_for_bound_media:'等待已绑定耳机',waiting_for_existing_session:'已有会话',paused_by_user:'已暂停',retrying_real_poses:'重试姿态',waiting_before_retry:'退避重试',sensor_ready_waiting_host:'已注册，等待系统',forwarding_real_poses:'已送入系统',starting:'启动中',off:'未开启',pose_unavailable:'姿态暂不可用'};
 const transportLabels={...standbyLabels,connecting:'正在连接',waiting_for_real_pose:'等待真实姿态',receiving_real_poses:'收到真实姿态',waiting_in_backoff:'暂未收到，正在重试',socket_closed_or_stopping:'连接中断 / 正在恢复',ended:'会话已结束'};
 function validProfile(p){const axes=p[0].split(',');return axes.length===3&&axes.every(n=>/^-?[123]$/.test(n))&&new Set(axes.map(n=>Math.abs(Number(n)))).size===3&&/^(direct|inverse)$/.test(p[1]);}
 function validApp(s){return s.length<=190&&/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(s);}
-function checked(s){if(shortCommands.has(s))return s;const pkg=/^(?:apps-add|apps-remove) ([^ ]+)$/.exec(s);if(pkg&&validApp(pkg[1]))return s;const m=/^(profile-save|start) (-?[123]) (-?[123]) (-?[123]) (direct|inverse)$/.exec(s);if(m&&validProfile([m.slice(2,5).join(','),m[5]]))return s;throw new Error('未授权的模块指令');}
+function checked(s){if(shortCommands.has(s))return s;if(/^accessory-(?:anc (?:off|anc|transparency)|level [0-3]|(?:wear|dual|game|quality) [01]|eq [1239])$/.test(s))return s;const pkg=/^(?:apps-add|apps-remove) ([^ ]+)$/.exec(s);if(pkg&&validApp(pkg[1]))return s;const m=/^(profile-save|start) (-?[123]) (-?[123]) (-?[123]) (direct|inverse)$/.exec(s);if(m&&validProfile([m.slice(2,5).join(','),m[5]]))return s;throw new Error('未授权的模块指令');}
 function exec(s,ms=22000){return new Promise((resolve,reject)=>{
   if(typeof window.ksu?.exec!=='function'){reject(new Error('请在 KernelSU 管理器中打开此模块的 WebUI。'));return;}
   const id='__freebuds_'+Date.now()+'_'+(++nonce);
@@ -22,6 +22,70 @@ function yes(x){return x==='true';}
 function redact(s){return s.replace(/(?:[a-f0-9]{2}:){5}[a-f0-9]{2}/gi,'[蓝牙地址]').replace(/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/gi,'[设备标识]');}
 function note(s,error=false){const n=$('message');n.hidden=false;n.dataset.error=String(error);n.textContent=s;}
 function put(id,text){$(id).textContent=text;}
+const accessorySwitches={wear:'wear_detection',dual:'dual_connect',game:'game_low_latency',quality:'high_quality'};
+const accessoryDataKeys=['anc_mode','anc_level','battery_left','battery_right','battery_case','charging_left','charging_right','charging_case',...Object.values(accessorySwitches),'eq_preset','eq_supported'];
+const accessoryModeNames=['off','anc','transparency'];
+const accessoryEqLabels={1:'均衡',2:'低音增强',3:'高音增强',9:'清晰人声'};
+function parseAccessory(data){
+  const rows=parse(data), out={};
+  for(const k of accessoryDataKeys){
+    if(k==='eq_supported')out[k]=typeof rows[k]==='string'?rows[k].split(',').filter(v=>/^[1239]$/.test(v)).slice(0,64):[];
+    else if(/^[0-9]{1,3}$/.test(rows[k]||''))out[k]=Number(rows[k]);
+  }
+  return out;
+}
+let accReading=false, accSnapshot={}, accMatch=false;
+function hasAccessoryRoute(){return yes(route.settings_media_route_matches_freebuds)&&yes(route.identity_matches_route);}
+function paintAccessory(matched){
+  const a=accSnapshot,ready=matched&&!accReading&&!changing;
+  $('accessory-refresh').disabled=!ready;
+  const u=accMatch&&matched?a:{};
+  for(const side of ['left','right','case']){
+    const v=u['battery_'+side],charging=u['charging_'+side];
+    put('accessory-'+side,Number.isInteger(v)&&v<=100?v+'%'+(charging===1?' · 充电中':''):'—');
+  }
+  const m=accessoryModeNames[u.anc_mode]||'';
+  $('accessory-anc').value=m;
+  $('accessory-anc').disabled=!ready||!m;
+  $('accessory-level').value=Number.isInteger(u.anc_level)&&u.anc_level<=3?String(u.anc_level):'';
+  $('accessory-level').disabled=!ready||m!=='anc'||$('accessory-level').value==='';
+  for(const [op,k] of Object.entries(accessorySwitches)){
+    const el=$('accessory-'+op),v=u[k];
+    el.disabled=!ready||(v!==0&&v!==1);el.checked=v===1;
+    put('accessory-'+op+'-label',v===1?'已开启':v===0?'已关闭':'待耳机确认');
+  }
+  const eq=$('accessory-eq'), presetList=[...new Set(u.eq_supported||[])];
+  const option=document.createElement('option');option.value='';option.textContent=presetList.length?'选择耳机预设':'耳机未返回可用预设';
+  eq.replaceChildren(option);
+  for(const id of presetList){
+    const o=document.createElement('option');o.value=id;o.textContent=accessoryEqLabels[id]||('耳机预设 '+id);eq.append(o);
+  }
+  eq.value=presetList.includes(String(u.eq_preset))?String(u.eq_preset):'';
+  eq.disabled=!ready||!presetList.length;
+}
+async function runAccessory(cmd,quiet=false){
+  if(accReading||!hasAccessoryRoute())return;
+  accReading=true;paintAccessory(true);
+  if(!quiet)put('accessory-status','正在等耳机回读…');
+  try{
+    const result=await exec(cmd,36000);const vals=parse(result.text);
+    if(!hasAccessoryRoute())return;
+    accSnapshot=parseAccessory(result.text);
+    if(quiet)return;
+    const errors={busy:'另一个耳机操作正在运行，请稍后重试。',timeout:'耳机没有及时回读，状态未确认。',transport_unavailable:'耳机控制通道不可用，请确认没有其他耳机控制模块正在连接。',module_disabled:'本模块未启用。',readback_mismatch:'回读与所选设置不一致，没有显示为已应用。',unsupported:'耳机未确认支持这项操作。'};
+    if(result.code)put('accessory-status',errors[vals.accessory_error]||'没有确认这项设置，请刷新耳机状态。');
+    else put('accessory-status',vals.accessory_result==='partial'?'已读取部分状态，未返回的项目保持不可用。':'已由耳机回读确认。');
+  }catch(e){if(!quiet)put('accessory-status',e.message);}
+  finally{accReading=false;paintAccessory(hasAccessoryRoute());}
+}
+$('accessory-refresh').onclick=()=>runAccessory('accessory-refresh');
+$('accessory-anc').onchange=()=>{const v=$('accessory-anc').value;if(accessoryModeNames.includes(v))runAccessory('accessory-anc '+v);};
+$('accessory-level').onchange=()=>{const v=$('accessory-level').value;if(/^[0-3]$/.test(v))runAccessory('accessory-level '+v);};
+$('accessory-eq').onchange=()=>{const v=$('accessory-eq').value;if((accSnapshot.eq_supported||[]).includes(v))runAccessory('accessory-eq '+v);};
+for(const op of Object.keys(accessorySwitches)){
+  $('accessory-'+op).onchange=()=>runAccessory('accessory-'+op+' '+($('accessory-'+op).checked?'1':'0'));
+}
+
 function paint(){
   const s=snapshot,r=route,matched=yes(r.settings_media_route_matches_freebuds)&&yes(r.identity_matches_route),session=yes(s.session_active),enrolled=yes(s.auto_device_enabled);
   const supported=matched&&yes(r.settings_media_route_head_tracker_supported),enabled=matched&&yes(r.route_head_tracker_enabled);
@@ -56,6 +120,8 @@ function paint(){
   $('reconnect').disabled||=!enrolled||!selected||!yes(s.service_ready);
   $('probe').disabled||=!selected;$('capture').disabled||=!selected||session;
   $('profile-save').disabled||=!matched;$('start').disabled||=session||!selected;
+  paintAccessory(matched);
+  if(matched!==accMatch){accMatch=matched;accSnapshot={};if(matched)void runAccessory('accessory-status',true);}
 }
 async function refresh(){
   if(document.hidden||inFlight||changing)return;

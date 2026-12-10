@@ -101,6 +101,19 @@ case "${1:-}" in
     auto_route=$2
     set -- listen ;;
 
+  accessory-status|accessory-refresh) test "$#" -eq 1 ;;
+  accessory-anc)
+    [ "$#" -eq 2 ] || exit 2
+    case "$2" in off|anc|transparency) ;; *) exit 2;; esac ;;
+  accessory-level)
+    [ "$#" -eq 2 ] || exit 2
+    case "$2" in 0|1|2|3) ;; *) exit 2;; esac ;;
+  accessory-wear|accessory-dual|accessory-game|accessory-quality)
+    [ "$#" -eq 2 ] || exit 2
+    case "$2" in 0|1) ;; *) exit 2;; esac ;;
+  accessory-eq)
+    [ "$#" -eq 2 ] || exit 2
+    case "$2" in 1|2|3|9) ;; *) exit 2;; esac ;;
   probe|identify|route|formats|enable|disable-tracking|recenter|selection|capture|listen|profile|request-reconnect) test "$#" -eq 1 ;;
   profile-save)
     [ "$#" -eq 5 ] && valid_profile "$2" "$3" "$4" "$5" || exit 2 ;;
@@ -131,6 +144,99 @@ if [ -n "${auto_route:-}" ] && [ "$route" != "$auto_route" ]; then
   echo 'automatic_route_changed'; exit 4
 fi
 export CLASSPATH="$MODDIR/lib/web-backend.jar"
+
+# Accessory commands share the module's single owner/route lock. Cache reads never open Bluetooth.
+accessory_now_ms() { awk '{printf "%.0f\n",$1*1000}' /proc/uptime; }
+accessory_cache() {
+  [ -s "$STATE/accessory.state" ] || return 0
+  read -r cache_key <"$STATE/accessory.state" || return 0
+  [ "$cache_key" = "accessory_route=$route" ] || return 0
+  sed -nE '/^(accessory_(updated_ms|timestamp_ms|age_ms)|anc_(mode|level)|(battery|anc|controls)_sample_elapsed_ms|battery_(left|right|case)|charging_(left|right|case)|wear_detection|dual_connect|game_low_latency|high_quality|eq_preset|eq_supported)=[0-9,-]+$/p' "$STATE/accessory.state"
+}
+accessory_submit() {
+  op=$1; arg=$2
+  if [ -L "$STATE/accessory-submit.flock" ]; then echo accessory_error=request_failed; return 4; fi
+  exec 9>>"$STATE/accessory-submit.flock"
+  if ! flock -n 9; then echo accessory_error=busy; return 3; fi
+  token=
+  request_tmp=
+  worker=
+  oneshot=false
+  cleanup_accessory() {
+    if [ -n "$token" ] && [ -s "$STATE/accessory.request" ] &&
+        read -r pending_token pending_rest <"$STATE/accessory.request" &&
+        [ "$pending_token" = "$token" ]; then
+      rm -f "$STATE/accessory.request"
+    fi
+    [ -z "$request_tmp" ] || rm -f "$request_tmp"
+    if [ -n "$worker" ]; then
+      wait "$worker" || true
+    fi
+    if [ "$oneshot" = true ]; then
+      rmdir "$STATE/lock" 2>/dev/null || true
+    fi
+  }
+  trap cleanup_accessory EXIT
+  trap 'exit 130' HUP INT TERM
+  if [ -e "$MODDIR/disable" ] || [ -e "$MODDIR/remove" ]; then
+    echo accessory_error=module_disabled; return 4
+  fi
+  if [ ! -p "$STATE/service.fifo" ] || [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" != "$(cat /proc/sys/kernel/random/boot_id)" ]; then
+    echo accessory_error=service_not_ready; return 4
+  fi
+  # A managed session may be creating the marker; do not race it with a socket.
+  remaining=3
+  while [ ! -f "$STATE/accessory.owner" ]; do
+    if mkdir "$STATE/lock" 2>/dev/null; then oneshot=true; break; fi
+    if [ "$remaining" -le 0 ]; then echo accessory_error=busy; return 3; fi
+    remaining=$((remaining - 1))
+    sleep 1
+  done
+  if [ -f "$STATE/accessory.request" ]; then
+    # The submit lock excludes a live web submitter. Never overwrite a valid
+    # queued request left by an interrupted client before its bounded lease.
+    read -r stale_tok stale_deadline stale_rest <"$STATE/accessory.request" || stale_deadline=0
+    case "$stale_deadline" in *[!0-9]*|'') stale_deadline=0;; esac
+    if [ "$stale_deadline" -gt "$(accessory_now_ms)" ]; then echo accessory_error=busy; return 3; fi
+    rm -f "$STATE/accessory.request"
+  fi
+  token=$(tr -d '-' </proc/sys/kernel/random/uuid)
+  case "$token" in *[!0-9a-f]*|'') echo accessory_error=request_failed; return 4;; esac
+  deadline=$(($(accessory_now_ms) + 24000))
+  request_tmp=$(mktemp "$STATE/accessory-request.XXXXXXXX") || { echo accessory_error=request_failed; return 4; }
+  printf '%s %s %s %s %s\n' "$token" "$deadline" "$route" "$op" "$arg" >"$request_tmp"
+  mv -f "$request_tmp" "$STATE/accessory.request"
+  request_tmp=
+  if [ "$oneshot" = true ]; then
+    timeout 25 app_process /system/bin --nice-name=freebuds_accessory org.freebuds.research.WebBackend accessory-serve "$route" >/dev/null 2>&1 &
+    worker=$!
+  fi
+  while [ "$(accessory_now_ms)" -lt "$deadline" ]; do
+    if [ -s "$STATE/accessory.result" ] &&
+       grep -qFx "accessory_token=$token" "$STATE/accessory.result"; then
+      sed -nE '/^accessory_(result|error)=[a-z0-9_]+$/p' "$STATE/accessory.result"
+      accessory_cache
+      grep -qE '^accessory_result=(verified|partial)$' "$STATE/accessory.result" && return 0
+      return 4
+    fi
+    if [ -n "$worker" ] && ! kill -0 "$worker" 2>/dev/null; then
+      # Recheck the atomic result next time if the worker exited after writing.
+      if ! grep -qFx "accessory_token=$token" "$STATE/accessory.result" 2>/dev/null; then
+        echo accessory_error=transport_unavailable; return 4
+      fi
+    fi
+    sleep 0.25
+  done
+  echo accessory_error=timeout
+  return 4
+}
+
+case "$1" in
+  accessory-status) accessory_cache; exit 0 ;;
+  accessory-refresh) accessory_submit refresh -; exit $? ;;
+  accessory-anc|accessory-level|accessory-wear|accessory-dual|accessory-game|accessory-quality|accessory-eq)
+    accessory_submit "${1#accessory-}" "$2"; exit $? ;;
+esac
 
 # Read-only route/identity checks and the explicit per-device enable operation
 # must remain callable while the HVS -> UHID session is running.
@@ -181,7 +287,7 @@ esac
 
 if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
 finish_session() {
-  rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active" "$STATE/transport-reset"
+  rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active" "$STATE/transport-reset" "$STATE/accessory.owner"
   if [ -f "$STATE/report-enabled" ] && [ -f "$STATE/last.log" ]; then
     tmp=$(mktemp "$STATE/report.XXXXXXXX")
     "$MODDIR/bin/web-ctl" report >"$tmp" || true

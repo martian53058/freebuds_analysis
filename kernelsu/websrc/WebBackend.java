@@ -31,7 +31,7 @@ public final class WebBackend {
     // ActivityThread creates a Handler, so create its Context on this prepared
     // main Looper before any worker attempts to query AudioManager.
     Context candidate=null;
-    if(args.length>0&&("start".equals(args[0])||"capture".equals(args[0])||"probe".equals(args[0])||"selection".equals(args[0]))) {
+    if(args.length>0&&("start".equals(args[0])||"capture".equals(args[0])||"probe".equals(args[0])||"selection".equals(args[0])||"accessory-serve".equals(args[0]))) {
       try { candidate=RouteDiagnostic.systemContext(); }
       catch(Exception | LinkageError e) {
         System.out.println("hvs_selection_init_error="+e.getClass().getSimpleName());
@@ -53,12 +53,13 @@ public final class WebBackend {
   private static void run(String[] a,Context selectionContext) throws Exception {
     boolean probe=a.length==2&&a[0].equals("probe");
     boolean identify=a.length==2&&a[0].equals("identify");
+    boolean accessory=a.length==2&&a[0].equals("accessory-serve");
     boolean selection=a.length==2&&a[0].equals("selection");
     boolean reconnect=a.length==2&&a[0].equals("reconnect");
     boolean capture=a.length==3&&a[0].equals("capture");
     boolean managedPresence=a.length==10&&a[0].equals("start")&&a[9].equals("--managed-presence");
     boolean start=(a.length==8||a.length==9||managedPresence)&&a[0].equals("start");
-    if((!probe&&!identify&&!selection&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
+    if((!probe&&!identify&&!selection&&!accessory&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
     int durationSeconds=a.length>=9?Integer.parseInt(a[8]):30;
     if(managedPresence&&durationSeconds!=0) throw new IllegalArgumentException();
     if(durationSeconds!=30&&durationSeconds!=300&&durationSeconds!=0) throw new IllegalArgumentException();
@@ -92,6 +93,23 @@ public final class WebBackend {
       System.out.println("identity_address="+(identityAddress==null?"unavailable":identityAddress));
       System.out.println("identity_matches_route="+(identityAddress!=null&&a[1].equalsIgnoreCase(identityAddress)));
       if(identityAddress==null) throw new IllegalStateException("Bluetooth identity address unavailable; refusing to guess the HID UUID");
+      return;
+    }
+    File stateDir=new File(AccessoryTransport.STATE);
+    try(AccessoryTransport.RadioLease radio=new AccessoryTransport.RadioLease(stateDir)) {
+    if(!radio.acquired()) {
+      System.out.println("transport_owner=busy");
+      return;
+    }
+    if(accessory) {
+      AccessoryTransport.Mailbox mailbox=new AccessoryTransport.Mailbox(stateDir,a[1]);
+      AccessoryRoute route=new AccessoryRoute(selectionContext,a[1]);
+      if(!a[1].equalsIgnoreCase(identityAddress)){
+        AccessoryTransport.Request req=mailbox.claim(android.os.SystemClock.elapsedRealtime());
+        mailbox.result(req,"error","route_unverified");
+      } else {
+        runAccessoryOnce(dev,mailbox,route,null);
+      }
       return;
     }
     if(reconnect) {
@@ -132,6 +150,8 @@ public final class WebBackend {
         System.nanoTime()+TimeUnit.SECONDS.toNanos(durationSeconds);
     File stopFile=probe?null:new File(a[capture?2:7]);
     File reconnectFile=managedPresence?new File(stopFile.getParentFile(),"transport-reset"):null;
+    AccessoryTransport.Mailbox mailbox=managedPresence?new AccessoryTransport.Mailbox(stateDir,a[1]):null;
+    AccessoryRoute accessoryRoute=managedPresence?new AccessoryRoute(selectionContext,a[1]):null;
     AtomicReference<Process> bridgeRef=new AtomicReference<>();
     AtomicBoolean healthy=new AtomicBoolean(), ownerReset=new AtomicBoolean();
     int retries=0, cooldowns=0;
@@ -148,6 +168,7 @@ public final class WebBackend {
             .redirectErrorStream(true).start();
         bridgeRef.set(bridge);
         copyBridgeDiagnostics(bridge,hostReportRequests);
+        try {mailbox.announce();} catch(java.io.IOException ignored) {}
       }
       if(converter!=null) System.out.println("neutral_initialization=waiting_for_still_pose");
       while(System.nanoTime()<deadline&&!stopRequested(stopFile)){
@@ -167,6 +188,8 @@ public final class WebBackend {
               lastStandby=gate.mode;
               reportTransport(lastStandby.label);
             }
+            if(mailbox.pending(android.os.SystemClock.elapsedRealtime()))
+              runAccessoryOnce(dev,mailbox,accessoryRoute,stopFile);
             Thread.sleep(250);
           }
           if(stopRequested(stopFile)||!existing.isAlive()) break;
@@ -179,7 +202,7 @@ public final class WebBackend {
         if(managedPresence)reportTransport("connecting");
         try {
           recover=runTransport(dev,a,identityAddress,stopFile,converter,bridgeRef,
-              healthy,probe,capture,retries>0,deadline,reconnectFile,ownerReset,gate);
+              healthy,probe,capture,retries>0,deadline,reconnectFile,ownerReset,gate,mailbox,accessoryRoute);
         } catch(java.io.IOException|TimeoutException e) {
           if(probe||capture) throw e;
           System.out.println("hvs_transport_error="+e.getClass().getSimpleName());
@@ -212,6 +235,8 @@ public final class WebBackend {
           while(System.nanoTime()<resumeAt && !stopRequested(stopFile) && bridge.isAlive()){
             if(gate!=null&&!gate.refresh(false))break;
             if(consumeReconnect(reconnectFile))break;
+            if(mailbox.pending(android.os.SystemClock.elapsedRealtime()))
+              runAccessoryOnce(dev,mailbox,accessoryRoute,stopFile);
             long t=System.nanoTime();
             if(hostReportRequests.get()!=requestsAtAttempt &&
                 (lastHostWake==0 || t-lastHostWake>=TimeUnit.SECONDS.toNanos(12))) {
@@ -228,12 +253,16 @@ public final class WebBackend {
         }
       }
     } finally {
-      if(managedPresence)System.out.println("hvs_transport=ended");
+      if(managedPresence) {
+        mailbox.withdraw();
+        System.out.println("hvs_transport=ended");
+      }
       Process bridge=bridgeRef.get();
       if(bridge!=null){
         try{bridge.getOutputStream().close();}catch(Exception ignored){}
         bridge.destroy();
       }
+    }
     }
   }
 
@@ -348,28 +377,132 @@ public final class WebBackend {
   }
   private static boolean stopRequested(File stopFile) {return stopFile!=null&&stopFile.isFile();}
 
+  private interface CancelConnect { boolean cancelled() throws Exception; }
+
+  // All RFCOMM sockets use this bounded opener under the process-wide radio
+  // lease, regardless of whether the wire is carrying real HVS or a one-shot.
+  private static boolean connectTransport(BluetoothSocket socket,ExecutorService worker,
+      long timeoutMs,CancelConnect cancel) throws Exception {
+    if(cancel.cancelled())return false;
+    Future<?> open=worker.submit(()->{socket.connect(); return null;});
+    long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(timeoutMs);
+    try {
+      while(!open.isDone()) {
+        if(cancel.cancelled())return false;
+        if(System.nanoTime()>=deadline)throw new TimeoutException("SPP connect");
+        Thread.sleep(75);
+      }
+      open.get();
+      return !cancel.cancelled();
+    } catch(ExecutionException e) {
+      if(e.getCause() instanceof SecurityException)throw (SecurityException)e.getCause();
+      if(e.getCause() instanceof java.io.IOException)throw (java.io.IOException)e.getCause();
+      throw e;
+    }
+  }
+
+  private static final class AccessoryRoute {
+    final Context context;
+    final String route;
+    AudioManager audio;
+    Class<?> attr;
+    long nextRead;
+    boolean match;
+    AccessoryRoute(Context context,String route){this.context=context;this.route=route;}
+    boolean current(boolean force) {
+      long now=android.os.SystemClock.elapsedRealtime();
+      if(!force&&now<nextRead)return match;
+      nextRead=now+750;
+      try {
+        if(context==null)return false;
+        if(attr==null)attr=Class.forName("android.media.AudioDeviceAttributes");
+        if(audio==null)audio=context.getSystemService(AudioManager.class);
+        match=audio!=null&&audio.getMode()==AudioManager.MODE_NORMAL&&
+            RouteDiagnostic.matchesCurrentMedia(audio,attr,route);
+      } catch(Exception | LinkageError e) { match=false; }
+      return match;
+    }
+  }
+
+  /** Runs only for a live explicit request, never sends HVS start/stop, and
+      closes its one SPP connection before head tracking can reacquire it. */
+  private static void runAccessoryOnce(BluetoothDevice dev,AccessoryTransport.Mailbox mailbox,
+      AccessoryRoute route,File stopFile) {
+    if(stopRequested(stopFile))return;
+    long now=android.os.SystemClock.elapsedRealtime();
+    if(!mailbox.pending(now))return;
+    AccessoryTransport.Request job=null;
+    AccessoryTransport.Wire wire=null;
+    ExecutorService worker=null;
+    try {
+      job=mailbox.claim(now);
+      if(job==null)return;
+      if(!route.current(true)) { mailbox.result(job,"error","route_unverified"); return; }
+      final AccessoryTransport.Request req=job;
+      worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"freebuds-accessory-rx");t.setDaemon(true);return t;});
+      try(BluetoothSocket socket=dev.createRfcommSocketToServiceRecord(SPP)) {
+        long budget=Math.min(AccessoryTransport.CONNECT_MS,req.deadline-android.os.SystemClock.elapsedRealtime());
+        if(budget<=0 || !connectTransport(socket,worker,budget,()->stopRequested(stopFile)||
+            android.os.SystemClock.elapsedRealtime()>=req.deadline||!route.current(false))||
+            stopRequested(stopFile)||!route.current(true)) {
+          mailbox.result(job,"error","route_or_request_expired");
+          return;
+        }
+        wire=new AccessoryTransport.Wire(mailbox,job);
+        final AccessoryTransport.Wire receiver=wire;
+        Future<?> rx=worker.submit(()->{
+          try {
+            InputStream in=socket.getInputStream();
+            byte[] buf=new byte[4096];
+            Protocol.Parser parser=new Protocol.Parser(false);
+            for(int n;(n=in.read(buf))>=0;) {
+              parser.feed(buf,n);
+              for(Protocol.AccessoryState state:parser.accessoryEvents)receiver.accept(state);
+            }
+          } catch(java.io.IOException ignored) {}
+        });
+        OutputStream out=socket.getOutputStream();
+        do {
+          if(stopRequested(stopFile)||!route.current(false)) {
+            wire.close("route_changed");
+            return;
+          }
+          boolean active=wire.tick(out,android.os.SystemClock.elapsedRealtime(),false,
+              ()->!stopRequested(stopFile)&&route.current(true));
+          if(!active)return;
+          if(rx.isDone()) {wire.close("transport_ended");return;}
+          Thread.sleep(65);
+        } while(wire.inFlight());
+      }
+    } catch(Exception error) {
+      try {
+        if(wire!=null)wire.close("transport_failed");
+        else mailbox.result(job,"error",error instanceof TimeoutException?"connect_timeout":"transport_failed");
+      } catch(java.io.IOException ignored) {}
+    } finally {
+      if(worker!=null){
+        worker.shutdownNow();
+        try {worker.awaitTermination(750,TimeUnit.MILLISECONDS);}
+        catch(InterruptedException stopped){Thread.currentThread().interrupt();}
+      }
+      if(job!=null)mailbox.nextAccessoryWindow=android.os.SystemClock.elapsedRealtime()+AccessoryTransport.WINDOW_GAP_MS;
+    }
+  }
+
   private static boolean runTransport(BluetoothDevice dev,String[] a,String identityAddress,
       File stopFile,NativePoseReport converter,AtomicReference<Process> bridgeRef,
-      AtomicBoolean healthy,boolean probe,boolean capture,boolean quickRetry,long deadline,File reconnectFile,AtomicBoolean ownerReset,ModeGate gate) throws Exception {
+      AtomicBoolean healthy,boolean probe,boolean capture,boolean quickRetry,long deadline,File reconnectFile,AtomicBoolean ownerReset,ModeGate gate,AccessoryTransport.Mailbox mailbox,AccessoryRoute accessoryRoute) throws Exception {
     if(gate!=null&&!gate.refresh(true))return false;
     ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r);t.setDaemon(true);return t;});
     try(BluetoothSocket sock=dev.createRfcommSocketToServiceRecord(SPP)) {
-      Future<?> open=worker.submit(()->{sock.connect();return null;});
-      long connectDeadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(quickRetry?4:12);
       try {
-        while(!open.isDone()){
+        if(!connectTransport(sock,worker,quickRetry?4000:12000,()->{
           if(System.nanoTime()>=deadline||stopRequested(stopFile)||
-              (gate!=null&&!gate.refresh(false))) return false;
+              (gate!=null&&!gate.refresh(false))) return true;
           if(consumeReconnect(reconnectFile)){ownerReset.set(true);return true;}
-          if(System.nanoTime()>=connectDeadline) throw new TimeoutException("SPP connect");
-          Thread.sleep(75);
-        }
-        open.get();
-      } catch(ExecutionException e) {
-        if(e.getCause() instanceof SecurityException) throw (SecurityException)e.getCause();
-        if(e.getCause() instanceof java.io.IOException) throw (java.io.IOException)e.getCause();
-        throw e;
-      }
+          return false;
+        })) return ownerReset.get();
+      } catch(TimeoutException e) { throw e; }
       if(stopRequested(stopFile)||(gate!=null&&!gate.refresh(true))) return false;
       System.out.println("spp_connected=true");
       if(probe) return false;
@@ -377,6 +510,7 @@ public final class WebBackend {
         HvsSession trial=new HvsSession();
         if(!capture) System.out.println("neutral_initialization=waiting_for_still_pose");
         OutputStream out=sock.getOutputStream();
+        AccessoryTransport.Wire wire=mailbox==null?null:new AccessoryTransport.Wire(mailbox,null);
         trial.begin();
         long begin=System.nanoTime();
         long initialPoseDeadline=begin+TimeUnit.SECONDS.toNanos(quickRetry?5:12);
@@ -392,6 +526,7 @@ public final class WebBackend {
             Protocol.Parser p=new Protocol.Parser();
             for(int n;(n=in.read(buf))>=0;) {
               long now=System.nanoTime(); p.feed(buf,n);
+              if(wire!=null)for(Protocol.AccessoryState state:p.accessoryEvents)wire.accept(state);
               for(Protocol.HvsEvent e:p.hvsEvents){
                 synchronized(trial) {
                   if(e.ack!=null) { trial.ack(e.ack); }
@@ -440,6 +575,8 @@ public final class WebBackend {
           while(System.nanoTime()<deadline&&!stopRequested(stopFile)&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
             if(gate!=null&&!gate.refresh(false))break;
             if(consumeReconnect(reconnectFile)){ownerReset.set(true);recover=true;break;}
+            if(wire!=null)wire.tick(out,android.os.SystemClock.elapsedRealtime(),true,
+                ()->!stopRequested(stopFile)&&accessoryRoute.current(true));
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
             long now=System.nanoTime(), raw=lastRaw.get();
             if(!capture&&now>=nextLiveness){
@@ -463,6 +600,7 @@ public final class WebBackend {
         }finally{
           final long stoppedAt=System.nanoTime();
           stopping.set(true);
+          if(wire!=null)wire.close("transport_ended");
           System.out.println("hvs_transport=socket_closed_or_stopping");
           if(attempted) {
             synchronized(trial){trial.stop();}
@@ -521,3 +659,334 @@ public final class WebBackend {
     diagnostics.setDaemon(true); diagnostics.start();
   }
 }
+
+/** Root-private, single-slot bridge between WebUI callers and the enrolled radio owner. */
+final class AccessoryTransport {
+  static final String STATE="/data/adb/freebuds_hvs_webui";
+  static final class RadioLease implements AutoCloseable {
+    final java.io.RandomAccessFile file;
+    final java.nio.channels.FileLock lock;
+    RadioLease(File state) throws java.io.IOException {
+      file=new java.io.RandomAccessFile(new File(state,"accessory.rfcomm.lock"),"rw");
+      java.nio.channels.FileLock acquired=null;
+      try { acquired=file.getChannel().tryLock(); }
+      catch(java.nio.channels.OverlappingFileLockException busy) {}
+      catch(java.io.IOException failure){file.close();throw failure;}
+      lock=acquired;
+    }
+    boolean acquired(){return lock!=null;}
+    @Override public void close() throws java.io.IOException {
+      try { if(lock!=null)lock.release(); }
+      finally {file.close();}
+    }
+  }
+  static final int CONNECT_MS=4200, REPLY_MS=2200, AFTER_SET_MS=150, WINDOW_GAP_MS=1200;
+  private static final int MAX_REQUEST=192, MAX_STATE=1024, CONTROL_REFRESH_REPLY_MS=900;
+  private static final String[] CONTROLS={"wear","dual","game","quality","eq"};
+  private static final String[] CONTROL_KEYS={"wear_detection","dual_connect","game_low_latency","high_quality","eq_preset"};
+  private static int controlIndex(String key) {
+    for(int i=0;i<CONTROLS.length;i++)if(CONTROLS[i].equals(key))return i;
+    return -1;
+  }
+
+  static final class Request {
+    final String token, op;
+    final int requested;
+    final long deadline;
+    Request(String token, String op, int requested, long deadline) {
+      this.token=token; this.op=op; this.requested=requested; this.deadline=deadline;
+    }
+    static Request parse(String line, String route, long now) {
+      String[] w=line.trim().split(" ");
+      if(w.length!=5||!w[0].matches("[A-Za-z0-9]{8,64}")||
+          !w[1].matches("[0-9]{1,15}")||!route.equalsIgnoreCase(w[2]))return null;
+      long deadline=Long.parseLong(w[1]);
+      if(deadline<=now||deadline-now>25000L)return null;
+      int value;
+      switch(w[3]) {
+        case "refresh": if(!"-".equals(w[4]))return null; value=-1; break;
+        case "anc": if("off".equals(w[4]))value=0;
+                    else if("anc".equals(w[4]))value=1;
+                    else if("transparency".equals(w[4]))value=2;
+                    else return null; break;
+        case "level": if(!w[4].matches("[0-3]"))return null; value=w[4].charAt(0)-'0'; break;
+        case "wear": case "dual": case "game": case "quality":
+          if("on".equals(w[4])||"1".equals(w[4]))value=1;
+          else if("off".equals(w[4])||"0".equals(w[4]))value=0;
+          else return null; break;
+        case "eq": if(!w[4].matches("[1239]"))return null; value=w[4].charAt(0)-'0'; break;
+        default: return null;
+      }
+      return new Request(w[0],w[3],value,deadline);
+    }
+  }
+
+  static final class Mailbox {
+    final java.nio.file.Path dir;
+    final String route;
+    final Cache cache;
+    long nextAccessoryWindow;
+    Mailbox(File state, String route) {
+      this.dir=state.toPath(); this.route=route;
+      this.cache=new Cache(this);
+    }
+    private java.nio.file.Path path(String s) { return dir.resolve(s); }
+    boolean pending(long now) {
+      return now>=nextAccessoryWindow&&java.nio.file.Files.isRegularFile(path("accessory.request"),
+          java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    }
+    void announce() throws java.io.IOException { put("accessory.owner","ready\n"); }
+    void withdraw() {
+      try { java.nio.file.Files.deleteIfExists(path("accessory.owner")); }
+      catch(java.io.IOException ignored) {}
+    }
+    String get(String file, int limit) throws java.io.IOException {
+      java.nio.file.Path p=path(file);
+      if(!java.nio.file.Files.isRegularFile(p,java.nio.file.LinkOption.NOFOLLOW_LINKS)||
+          java.nio.file.Files.size(p)>limit)return "";
+      return new String(java.nio.file.Files.readAllBytes(p),java.nio.charset.StandardCharsets.US_ASCII);
+    }
+    void put(String file, String value) throws java.io.IOException {
+      java.nio.file.Path tmp=java.nio.file.Files.createTempFile(dir,".accessory-",".tmp");
+      try {
+        java.nio.file.Files.write(tmp,value.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        java.nio.file.Files.move(tmp,path(file),java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      } finally { java.nio.file.Files.deleteIfExists(tmp); }
+    }
+    Request claim(long now) throws java.io.IOException {
+      java.nio.file.Path original=path("accessory.request"), claimed=path("accessory.claim");
+      try {
+        java.nio.file.Files.move(original,claimed,java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      } catch(java.nio.file.NoSuchFileException skipped) { return null; }
+      try { return Request.parse(get("accessory.claim",MAX_REQUEST),route,now); }
+      finally { java.nio.file.Files.deleteIfExists(claimed); }
+    }
+    void result(Request req,String result,String reason) throws java.io.IOException {
+      if(req==null)return;
+      put("accessory.result","accessory_token="+req.token+"\naccessory_result="+result+
+          "\naccessory_error="+reason+"\n");
+    }
+  }
+
+  /** Keep cached state typed and route bound. In particular absent case/charge fields
+      are not synthesized by polling Android or represented as zero. */
+  static final class Cache {
+    final Mailbox m;
+    int mode=-1, level=-1;
+    final int[] battery={-1,-1,-1}, charging={-1,-1,-1};
+    final int[] controls={-1,-1,-1,-1,-1};
+    int[] eqPresets=null;
+    long batteryTime, ancTime, controlsTime;
+    boolean dirty;
+    Cache(Mailbox m) {
+      this.m=m;
+      try {
+        String[] rows=m.get("accessory.state",MAX_STATE).split("\n");
+        if(rows.length==0||!rows[0].equals("accessory_route="+m.route))return;
+        for(int i=1;i<rows.length;i++){
+          String[] kv=rows[i].split("=",2);
+          if(kv.length!=2)continue;
+          if("eq_supported".equals(kv[0])&&kv[1].matches("[0-9]{1,3}(,[0-9]{1,3}){0,31}")) {
+            String[] presets=kv[1].split(",");
+            eqPresets=new int[presets.length];
+            for(int j=0;j<presets.length;j++)eqPresets[j]=Integer.parseInt(presets[j]);
+            continue;
+          }
+          if(!kv[1].matches("[0-9]{1,15}"))continue;
+          long v=Long.parseLong(kv[1]);
+          switch(kv[0]) {
+            case "anc_mode": if(v<=2)mode=(int)v; break;
+            case "anc_level": if(v<=3)level=(int)v; break;
+            case "anc_sample_elapsed_ms": ancTime=v; break;
+            case "controls_sample_elapsed_ms": controlsTime=v; break;
+            case "wear_detection": if(v<=1)controls[0]=(int)v; break;
+            case "dual_connect": if(v<=1)controls[1]=(int)v; break;
+            case "game_low_latency": if(v<=1)controls[2]=(int)v; break;
+            case "high_quality": if(v<=1)controls[3]=(int)v; break;
+            case "eq_preset": if(v<=255)controls[4]=(int)v; break;
+            case "battery_sample_elapsed_ms": batteryTime=v; break;
+            case "battery_left": if(v<=100)battery[0]=(int)v; break;
+            case "battery_right": if(v<=100)battery[1]=(int)v; break;
+            case "battery_case": if(v<=100)battery[2]=(int)v; break;
+            case "charging_left": if(v<=1)charging[0]=(int)v; break;
+            case "charging_right": if(v<=1)charging[1]=(int)v; break;
+            case "charging_case": if(v<=1)charging[2]=(int)v; break;
+          }
+        }
+      } catch(java.io.IOException ignored) {}
+    }
+    private boolean assign(int[] values,int[] input,int cap) {
+      boolean have=false;
+      if(input!=null)for(int i=0;i<Math.min(3,input.length);i++){
+        values[i]=input[i]>=0&&input[i]<=cap?input[i]:-1;have=true;
+      }
+      return have;
+    }
+    void observe(Protocol.AccessoryState event,long now) {
+      if(event.service==1) {
+        boolean have=assign(battery,event.battery,100)|assign(charging,event.charging,1);
+        if(have){batteryTime=now;dirty=true;}
+      } else if(event.service==0x2b&&event.command==0x2a&&event.ancMode>=0) {
+        mode=event.ancMode;
+        if(event.ancLevel>=0)level=event.ancLevel;
+        ancTime=now;dirty=true;
+      } else if(event.service==0x2b) {
+        for(int i=0;i<CONTROLS.length;i++){
+          if(event.command!=Protocol.accessoryControlReplyCommand(CONTROLS[i]))continue;
+          if(event.controlValue>=0)controls[i]=event.controlValue;
+          if(i==4&&event.supportedPresets!=null)eqPresets=event.supportedPresets.clone();
+          if(event.controlValue>=0||event.supportedPresets!=null){controlsTime=now;dirty=true;}
+          break;
+        }
+      }
+    }
+    private void line(StringBuilder b, String k, long v) {
+      if(v>=0)b.append(k).append('=').append(v).append('\n');
+    }
+    void refreshFile() throws java.io.IOException {
+      if(!dirty)return;
+      StringBuilder b=new StringBuilder("accessory_route=").append(m.route).append('\n');
+      if(batteryTime>0)line(b,"battery_sample_elapsed_ms",batteryTime);
+      if(ancTime>0)line(b,"anc_sample_elapsed_ms",ancTime);
+      if(controlsTime>0)line(b,"controls_sample_elapsed_ms",controlsTime);
+      line(b,"anc_mode",mode); line(b,"anc_level",level);
+      for(int i=0;i<CONTROLS.length;i++)line(b,CONTROL_KEYS[i],controls[i]);
+      if(eqPresets!=null&&eqPresets.length>0){
+        b.append("eq_supported=");
+        for(int i=0;i<eqPresets.length;i++){if(i>0)b.append(',');b.append(eqPresets[i]);}
+        b.append('\n');
+      }
+      String[] labels={"left","right","case"};
+      for(int i=0;i<3;i++){line(b,"battery_"+labels[i],battery[i]);line(b,"charging_"+labels[i],charging[i]);}
+      m.put("accessory.state",b.toString());
+      dirty=false;
+    }
+  }
+
+  /** One instance per open socket. The only transmitter is its Java owner thread.
+      The existing HVS reader dispatches CRC-checked accessory events into this state. */
+  static final class Wire {
+    private static final int BATTERY=1, ANC_READ=2, LEVEL_PRECHECK=3, SET=4, SET_READBACK=5,
+        CONTROL_REFRESH=6, CONTROL_PREFLIGHT=7;
+    final Mailbox m;
+    final java.util.ArrayDeque<Protocol.AccessoryState> inbox=new java.util.ArrayDeque<>();
+    private Request job;
+    private int phase, refreshIndex, controlsOK;
+    private long tickAt;
+    private boolean waiting, batteryOK, ancOK;
+    Wire(Mailbox m,Request job) {
+      this.m=m; this.job=job;
+      if(job!=null)start(job);
+    }
+    synchronized void accept(Protocol.AccessoryState state) {
+      if(inbox.size()==32)inbox.removeFirst();
+      inbox.addLast(state);
+    }
+    private synchronized Protocol.AccessoryState pop() { return inbox.pollFirst(); }
+    private void start(Request req) {
+      job=req; waiting=false; batteryOK=false; ancOK=false; tickAt=0; refreshIndex=0; controlsOK=0;
+      phase="refresh".equals(job.op)?BATTERY:controlIndex(job.op)>=0?CONTROL_PREFLIGHT:LEVEL_PRECHECK;
+    }
+    boolean inFlight() { return job!=null; }
+    private boolean matchesControl(Protocol.AccessoryState event,String key) {
+      return event.service==0x2b&&event.command==Protocol.accessoryControlReplyCommand(key);
+    }
+    private static boolean supports(int[] ids,int value) {
+      if(ids!=null)for(int id:ids)if(id==value)return true;
+      return false;
+    }
+    private void nextControl() {
+      if(++refreshIndex>=CONTROLS.length) {
+        boolean full=batteryOK&&ancOK&&controlsOK==CONTROLS.length;
+        boolean any=batteryOK||ancOK||controlsOK>0;
+        finish(full?"verified":any?"partial":"error",full?"none":"some_states_unavailable");
+      } else {waiting=false;tickAt=0;}
+    }
+    boolean tick(OutputStream out,long now,boolean acceptQueue,java.util.function.BooleanSupplier ownRoute)
+        throws java.io.IOException {
+      if(job==null&&acceptQueue&&m.pending(now)){
+        try {Request req=m.claim(now);if(req!=null)start(req);}
+        catch(java.io.IOException ignored) {}
+      }
+      Protocol.AccessoryState ev;
+      while((ev=pop())!=null) {
+        m.cache.observe(ev,now);
+        if(job==null||!waiting||now>=job.deadline)continue;
+        if(phase==BATTERY&&ev.service==1&&ev.command==8&&ev.battery!=null&&
+            java.util.Arrays.stream(ev.battery).anyMatch(v->v>=0)) {
+          batteryOK=true; phase=ANC_READ; waiting=false; tickAt=0;
+        } else if(phase==CONTROL_REFRESH&&matchesControl(ev,CONTROLS[refreshIndex])&&ev.controlValue>=0) {
+          controlsOK++;
+          nextControl();
+        } else if(phase==CONTROL_PREFLIGHT&&matchesControl(ev,job.op)) {
+          if("eq".equals(job.op)&&!supports(ev.supportedPresets,job.requested))
+            finish("error","eq_preset_unavailable");
+          else if(ev.controlValue<0)continue; // no positive feature state yet
+          else if(ev.controlValue==job.requested)finish("verified","none");
+          else {phase=SET;waiting=false;tickAt=0;}
+        } else if(phase==SET_READBACK&&controlIndex(job.op)>=0&&matchesControl(ev,job.op)) {
+          if(ev.controlValue==job.requested)finish("verified","none");
+        } else if(ev.service==0x2b&&ev.command==0x2a) {
+          if(phase==ANC_READ){ancOK=true;phase=CONTROL_REFRESH;waiting=false;tickAt=0;}
+          else if(phase==LEVEL_PRECHECK) {
+            if("level".equals(job.op)&&ev.ancMode!=1)finish("error","anc_not_enabled");
+            else if("level".equals(job.op)&&ev.ancLevel<0)continue;
+            else if(("anc".equals(job.op)?ev.ancMode:ev.ancLevel)==job.requested)
+              finish("verified","none");
+            else {phase=SET;waiting=false;tickAt=0;}
+          } else if(phase==SET_READBACK&&controlIndex(job.op)<0) {
+            boolean equal="anc".equals(job.op)?ev.ancMode==job.requested:
+                ev.ancMode==1&&ev.ancLevel==job.requested;
+            if(equal)finish("verified","none");
+          }
+        }
+      }
+      persistCache();
+      if(job==null)return false;
+      if(now>=job.deadline){finish("error","request_expired");return false;}
+      if(waiting&&now>=tickAt) {
+        if(phase==BATTERY){phase=ANC_READ;waiting=false;}
+        else if(phase==ANC_READ){phase=CONTROL_REFRESH;waiting=false;}
+        else if(phase==CONTROL_REFRESH){nextControl();if(job==null)return false;}
+        else {finish("error",phase==SET_READBACK?"readback_unconfirmed":"reply_timeout"); return false;}
+      }
+      if(waiting||now<tickAt)return true;
+      // Check the bound route again just before a real command, not only at
+      // socket-open time or on an older cached route observation.
+      if(!ownRoute.getAsBoolean()){close("route_changed");return false;}
+      byte[] command;
+      switch(phase) {
+        case BATTERY: command=Protocol.accessoryQuery(true); break;
+        case ANC_READ: case LEVEL_PRECHECK: command=Protocol.accessoryQuery(false); break;
+        case CONTROL_REFRESH: command=Protocol.accessoryControlQuery(CONTROLS[refreshIndex]); break;
+        case CONTROL_PREFLIGHT: command=Protocol.accessoryControlQuery(job.op); break;
+        case SET_READBACK:
+          command=controlIndex(job.op)>=0?Protocol.accessoryControlQuery(job.op):Protocol.accessoryQuery(false); break;
+        case SET:
+          command="anc".equals(job.op)?Protocol.ancSetMode(job.requested):
+              "level".equals(job.op)?Protocol.ancSetLevel(job.requested):Protocol.accessoryControlSet(job.op,job.requested);
+          break;
+        default: throw new IllegalStateException();
+      }
+      out.write(command); out.flush();
+      if(phase==SET){phase=SET_READBACK;tickAt=now+AFTER_SET_MS;}
+      else {waiting=true;tickAt=now+(phase==CONTROL_REFRESH?CONTROL_REFRESH_REPLY_MS:REPLY_MS);}
+      return true;
+    }
+    void close(String reason) {
+      if(job!=null)finish(batteryOK||ancOK||controlsOK>0?"partial":"error",reason);
+    }
+    private void persistCache() {
+      try {m.cache.refreshFile();} catch(java.io.IOException ignored) {}
+    }
+    private void finish(String result,String reason) {
+      Request complete=job;
+      job=null;waiting=false;
+      persistCache();
+      try {m.result(complete,result,reason);} catch(java.io.IOException ignored) {}
+    }
+  }
+}
+

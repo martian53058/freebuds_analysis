@@ -40,6 +40,23 @@
     <p class="small">关闭空间音频或选择固定时，仅保留系统可识别的追踪器，不接收姿态。选回头部跟踪后自动恢复，不断开蓝牙音频。</p>
   </article>
   <article class="card">
+    <div class="row"><div><p class="eyebrow">FREEBUDS PRO 3</p><h2>耳机控制</h2></div><button type="button" id="accessory-refresh" disabled>读取耳机</button></div>
+    <p id="accessory-status" class="small" role="status" aria-live="polite">未读取耳机。只在你操作时查询，不定时占用连接。</p>
+    <dl class="matrix"><div><dt>左耳</dt><dd id="accessory-left">—</dd></div><div><dt>右耳</dt><dd id="accessory-right">—</dd></div><div><dt>充电盒</dt><dd id="accessory-case">—</dd></div></dl>
+    <div class="fields">
+      <label>降噪模式<select id="accessory-anc" disabled><option value="">未读取</option><option value="off">关闭</option><option value="anc">降噪</option><option value="transparency">通透</option></select></label>
+      <label>降噪强度<select id="accessory-level" disabled><option value="">未读取</option><option value="0">均衡</option><option value="1">轻度</option><option value="2">深度</option><option value="3">智能</option></select></label>
+    </div>
+    <details class="compact"><summary>更多耳机设置</summary>
+      <div class="setting"><div><strong>佩戴检测</strong><small id="accessory-wear-label">待耳机确认</small></div><label class="switch"><input type="checkbox" id="accessory-wear" role="switch" aria-label="佩戴检测" disabled><span aria-hidden="true"></span></label></div>
+      <div class="setting"><div><strong>双设备连接</strong><small id="accessory-dual-label">待耳机确认</small></div><label class="switch"><input type="checkbox" id="accessory-dual" role="switch" aria-label="双设备连接" disabled><span aria-hidden="true"></span></label></div>
+      <div class="setting"><div><strong>游戏低延迟</strong><small id="accessory-game-label">待耳机确认</small></div><label class="switch"><input type="checkbox" id="accessory-game" role="switch" aria-label="游戏低延迟" disabled><span aria-hidden="true"></span></label></div>
+      <div class="setting"><div><strong>音质优先</strong><small id="accessory-quality-label">待耳机确认</small></div><label class="switch"><input type="checkbox" id="accessory-quality" role="switch" aria-label="音质优先" disabled><span aria-hidden="true"></span></label></div>
+      <div class="fields"><label>均衡器预设<select id="accessory-eq" disabled><option value="">未读取</option></select></label></div>
+    </details>
+    <p class="small">头追与耳机设置共用连接。使用前请退出其他正在控制耳机的应用，并停用会主动连接耳机的旧 LSPosed 兼容模块；本模块不会替你停用或卸载它。</p>
+  </article>
+  <article class="card">
     <h2>系统设置</h2><p id="compat">等待系统报告。</p>
     <div class="setting"><div><strong>耳机追踪许可</strong><small id="tracking-setting">等待系统状态</small></div><label class="switch"><input type="checkbox" aria-label="耳机追踪许可" id="tracking-toggle" role="switch" aria-describedby="tracking-setting" disabled><span aria-hidden="true"></span></label></div><button type="button" id="status">刷新状态</button>
   </article>

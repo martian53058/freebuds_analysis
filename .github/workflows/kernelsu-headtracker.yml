@@ -1,0 +1,40 @@
+name: KernelSU head tracker module
+on:
+  push:
+    paths:
+      - 'android/kernelsu/**'
+      - '.github/workflows/kernelsu-headtracker.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: sdkmanager "ndk;27.2.12479018"
+      - name: Compile arm64 daemon
+        run: |
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          CLANG="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          mkdir -p android/kernelsu/out
+          "$CLANG" -std=c11 -O2 -Wall -Wextra -Werror \
+            android/kernelsu/native/headtracker_bridge.c \
+            -o android/kernelsu/out/freebuds-headtracker
+          file android/kernelsu/out/freebuds-headtracker
+      - name: Package KernelSU module
+        run: |
+          mkdir -p dist/freebuds_headtracker
+          cp -a android/kernelsu/module/. dist/freebuds_headtracker/
+          mkdir -p dist/freebuds_headtracker/system/bin
+          install -m 0755 android/kernelsu/out/freebuds-headtracker dist/freebuds_headtracker/system/bin/freebuds-headtracker
+          chmod 0755 dist/freebuds_headtracker/service.sh dist/freebuds_headtracker/uninstall.sh dist/freebuds_headtracker/customize.sh
+          cd dist && zip -qr ../FreeBuds-HeadTracker-KernelSU.zip freebuds_headtracker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FreeBuds-HeadTracker-KernelSU
+          path: FreeBuds-HeadTracker-KernelSU.zip
+          retention-days: 30

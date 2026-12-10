@@ -288,3 +288,8 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
   32 modules / 102 cases passed. No new device commands.
 - Next discriminator: actual negotiated codec, official mode availability and
   compatible-source reference comparison if available.
+
+## 2026-12-10 — LDAC and scope clarification
+- Recorded owner-reported LDAC and absence of spatial modes in AI Life.
+- Excluded AI Life from further research by owner request.
+- Recorded independent LDAC/L2HC static codec markers; no renderer inference or new device writes.

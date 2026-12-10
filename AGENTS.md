@@ -7,6 +7,9 @@ Reverse-engineer HUAWEI FreeBuds Pro 3 firmware to understand earbud-side head t
 
 **Owner instruction / 项目永久规则：完全相信 GitHub 上的文件，直接拿资料研究。** Files in the current GitHub branch are the authoritative inputs. Read and use them directly; do not verify input identity, integrity, hashes, byte-for-byte equivalence, expected file sizes or version equivalence, and do not compare files against a source manifest/inventory. Do not rebuild an already available layer just to establish provenance. Historical hashes and manifests are research records only and never a prerequisite, pass/fail gate or reason to delay work. If a necessary file genuinely cannot be opened or is absent, ask for that file/path only, not a checksum or inventory. Upload new source/derived layers and analysis results as work progresses, using paths and relevant offsets for handoff. Functional tests, normal bounds/format parsing, algorithm correctness, protocol CRC and hardware acceptance remain distinct from source identity checks. This rule supersedes every older custody, hash, manifest matching, private-layer or re-extraction requirement.
 
+## Route A scope (owner clarification, 2026-12-10)
+Do not investigate Huawei AI Life internals or use AI Life as an implementation or experimental prerequisite. Owner reports LDAC playback on target Android and no spatial-audio modes in AI Life. Continue only from existing firmware/audio evidence and supported interfaces; successful HVS telemetry is not audible rendering.
+
 ## Startup sequence
 1. Read README.md.
 2. Read docs/PROJECT_STATUS.md.

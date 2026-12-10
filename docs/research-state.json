@@ -1582,11 +1582,11 @@
     "evidence": "analysis/component04/hvs-render-boundary.json",
     "native_pose_supported": true,
     "audible_tracking_demonstrated": false,
-    "actual_codec": null,
+    "actual_codec": "LDAC (owner-reported current playback; prior trial timestamp not independently logged)",
     "render_partition": null,
     "official_product_reference": "https://consumer.huawei.com/ca/support/content/en-us15902980/",
     "static_inference": "ANCHT strongly ANC-related; Histen and L2HC separately present, neither proves spatial rendering",
-    "next": "read current negotiated codec and official spatial mode availability; compatible Huawei reference comparison if available",
+    "next": "Determine whether a supported codec-independent spatial render path exists; no AI Life analysis or prerequisite",
     "functional_regression": {
       "modules_passed": 32,
       "cases_passed": 102,
@@ -1594,6 +1594,8 @@
       "timed_out": 0,
       "not_run": 0
     },
-    "device_writes_added": false
+    "device_writes_added": false,
+    "ai_life_scope": "Excluded from analysis and implementation by owner; no spatial modes in target app",
+    "owner_codec_report": "research/2026-12-10-route-a-ldac-owner-observation.md"
   }
 }

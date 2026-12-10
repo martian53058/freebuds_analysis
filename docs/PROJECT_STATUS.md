@@ -448,3 +448,11 @@ codec and audio-effect location remain unknown. See
 research/2026-12-10-route-a-audio-render-boundary.md and
 analysis/component04/hvs-render-boundary.json. Host regression 32 modules /
 102 cases passed. No new headset writes.
+
+## 2026-12-10 — LDAC observation and owner scope correction
+Owner reports LDAC and no spatial-audio modes in AI Life on target Android.
+AI Life analysis/implementation is excluded by owner. Component05 and
+Component04 contain distinct LDAC and L2HC codec markers. The prior negative
+listening test remains; exact codec at the earlier log timestamps and native
+render partition not independently established. See
+research/2026-12-10-route-a-ldac-owner-observation.md.

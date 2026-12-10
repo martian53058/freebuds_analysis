@@ -441,3 +441,10 @@ Official product documentation places Pro 3 in HD spatial audio, not in the
 listed independent stereo-rendering Unlimited mode. Actual render location,
 codec and additional state unknown. Evidence, offsets, limitations, reproducible
 extractor and tests: research/2026-12-10-route-a-audio-render-boundary.md.
+
+### HVS-RENDER-006 — actual codec report and scope
+CONFIRMED_RUNTIME (owner report): current playback codec LDAC; target AI Life
+does not expose spatial audio modes. No timestamped codec record from the
+earlier trial. CONFIRMED_STATIC: distinct LDAC and L2HC name/compiler markers
+in Component04/05. Neither implies a particular codec enables native spatial
+rendering. See research/2026-12-10-route-a-ldac-owner-observation.md.

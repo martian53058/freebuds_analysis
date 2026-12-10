@@ -332,11 +332,17 @@ The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/
 - [x] Record owner report of music playback and no audible HVS off/on change.
 - [x] Distinguish public HD spatial audio and later independent earbud stereo
   rendering; locate separate static Histen, ANCHT/ANC and L2HC evidence.
-- [ ] Record actually negotiated playback codec and official app spatial-audio
-  setting availability without changing unsupported settings.
+- [x] Record owner-reported current LDAC and no spatial modes in target official app.
+  App analysis is excluded; earlier trial codec timestamp is not independently logged.
 - [ ] Establish phone/earbud rendering partition and whether Pro 3 can apply
   tracking to arbitrary stereo sources through supported product modes.
 - [ ] If possible compare compatible Huawei source with normal documented
   off/fixed/head-tracked modes, same audio and both buds worn.
 - [ ] Demonstrate audible native spatial tracking on target non-Huawei device.
   Do not substitute successful pose reception or a simulated renderer for this criterion.
+
+## Owner scope correction
+- [x] Record owner-reported current LDAC codec and absence of official app modes.
+- [x] Remove AI Life from future analysis, implementation and experimental prerequisites.
+- [ ] Determine independently whether the existing earbud audio pipeline supports
+  codec-independent head-tracked rendering; ordinary supported interfaces only.

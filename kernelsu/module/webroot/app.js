@@ -3,8 +3,9 @@ const $=id=>document.getElementById(id);
 const backend='/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl';
 let nonce=0,inFlight=false,changing=false,snapshot={},route={},poseProfile={},compat={};
 const shortCommands=new Set(['formats','audio-status','apps-list','apps-system','apps-labels','apps-installed','apps-clear','compat-reset','audio-rate on','audio-rate off','audio-offload on','audio-offload off','status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
-const phases={waiting_for_unlock:'等待首次解锁',waiting_for_bound_media:'等待已绑定耳机',waiting_for_existing_session:'已有会话',paused_by_user:'已暂停',retrying_real_poses:'重试姿态',waiting_before_retry:'退避重试',sensor_ready_waiting_host:'已注册，等待系统',forwarding_real_poses:'已送入系统',starting:'启动中',off:'未开启',pose_unavailable:'姿态暂不可用'};
-const transportLabels={connecting:'正在连接',waiting_for_real_pose:'等待真实姿态',receiving_real_poses:'收到真实姿态',waiting_in_backoff:'暂未收到，正在重试',socket_closed_or_stopping:'连接中断 / 正在恢复',ended:'会话已结束'};
+const standbyLabels={standby_spatial_off:'空间音频已关闭',standby_fixed:'未选择头部追踪',standby_unverified:'等待确认系统模式'};
+const phases={...standbyLabels,waiting_for_unlock:'等待首次解锁',waiting_for_bound_media:'等待已绑定耳机',waiting_for_existing_session:'已有会话',paused_by_user:'已暂停',retrying_real_poses:'重试姿态',waiting_before_retry:'退避重试',sensor_ready_waiting_host:'已注册，等待系统',forwarding_real_poses:'已送入系统',starting:'启动中',off:'未开启',pose_unavailable:'姿态暂不可用'};
+const transportLabels={...standbyLabels,connecting:'正在连接',waiting_for_real_pose:'等待真实姿态',receiving_real_poses:'收到真实姿态',waiting_in_backoff:'暂未收到，正在重试',socket_closed_or_stopping:'连接中断 / 正在恢复',ended:'会话已结束'};
 function validProfile(p){const axes=p[0].split(',');return axes.length===3&&axes.every(n=>/^-?[123]$/.test(n))&&new Set(axes.map(n=>Math.abs(Number(n)))).size===3&&/^(direct|inverse)$/.test(p[1]);}
 function validApp(s){return s.length<=190&&/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(s);}
 function checked(s){if(shortCommands.has(s))return s;const pkg=/^(?:apps-add|apps-remove) ([^ ]+)$/.exec(s);if(pkg&&validApp(pkg[1]))return s;const m=/^(profile-save|start) (-?[123]) (-?[123]) (-?[123]) (direct|inverse)$/.exec(s);if(m&&validProfile([m.slice(2,5).join(','),m[5]]))return s;throw new Error('未授权的模块指令');}
@@ -24,22 +25,26 @@ function put(id,text){$(id).textContent=text;}
 function paint(){
   const s=snapshot,r=route,matched=yes(r.settings_media_route_matches_freebuds)&&yes(r.identity_matches_route),session=yes(s.session_active),enrolled=yes(s.auto_device_enabled);
   const supported=matched&&yes(r.settings_media_route_head_tracker_supported),enabled=matched&&yes(r.route_head_tracker_enabled);
+  const spatial=matched&&yes(r.spatializer_enabled);
+  const selected=spatial&&enabled&&r.desired_head_tracking_mode==='1';
+  const standby=session&&matched&&supported&&!selected;
   const available=yes(r.head_tracker_available_for_active_spatializer);
   const moving=r.actual_head_tracking_mode==='1'||r.actual_head_tracking_mode==='2';
   const input=session&&s.hvs_transport==='receiving_real_poses';
+  const dynamic=selected&&supported&&available&&moving&&input;
   put('version',s.module_version||'KernelSU');
-  put('headline',matched&&supported&&available&&enabled&&moving&&input?'正在进行原生头追':supported&&available?'耳机已就绪':session?'正在准备耳机':'等待耳机');
-  put('summary',matched&&supported&&available&&enabled&&moving&&input?'使用的是真实耳机姿态和 Android 原生空间音频。':supported&&available?(input?'系统已识别。播放兼容音频时，由 Android 决定是否进行追踪。':'系统已识别，正在等待新姿态。模块不会补发旧姿态。'):'请让 FreeBuds 成为媒体输出；如果已连接，请查看姿态及系统状态。');
-  put('sensor',supported?(available?'已识别 · 可用':'已识别 · 等待关联'):matched?'尚未识别':'未匹配路由');
+  put('headline',dynamic?'正在进行原生头追':standby?'已就绪 · 轻量待命':supported?'耳机已就绪':session?'正在准备耳机':'等待耳机');
+  put('summary',dynamic?'使用的是真实耳机姿态和 Android 原生空间音频。':standby?'请在系统空间音频中选择「头部跟踪」。关闭或固定时，模块不接收耳机姿态。':supported?(input?'系统已识别。播放兼容音频时，由 Android 决定是否进行追踪。':'系统已识别，正在等待新姿态。模块不会补发旧姿态。'):'请让 FreeBuds 成为媒体输出；如果已连接，请查看姿态及系统状态。');
+  put('sensor',supported?(available?'已识别 · 可用':'已识别 · 未在渲染'):matched?'尚未识别':'未匹配路由');
   put('transport',session?(transportLabels[s.hvs_transport]||phases[s.auto_state]||'等候数据'):'未在运行');
-  put('native',matched?(moving?(input&&available&&enabled?'动态追踪':'动态状态待确认'):'未动态处理'):'非目标路由');
+  put('native',matched?(dynamic?'动态追踪':!spatial?'空间音频关闭':!selected?'未选择头部追踪':'已选择 · 未动态处理'):'非目标路由');
   put('service',yes(s.service_ready)?(phases[s.auto_state]||'服务就绪'):'服务未就绪');
   put('target',matched?'当前媒体输出 · FreeBuds Pro 3':'未匹配 FreeBuds 媒体输出');
   put('autobadge',enrolled?'自启已绑定':'自启未绑定');
-  put('compat',matched?'空间音频：'+(yes(r.spatializer_enabled)?'已开启':'未开启')+' · 系统头追：'+(enabled?'已开启':'未开启')+' · 测试格式：'+(yes(r.can_spatialize_pcm_5_1)?'支持 5.1 PCM':'未报告支持 5.1 PCM'):'只读检查 Android 当前路由与空间音频支持，不更改应用名单或音频设置。');
-  for(const id of ['listen','recenter','recenter-cal','stop','reconnect','profile-save','start'])$(id).disabled=changing;
+  put('compat',matched?'空间音频：'+(yes(r.spatializer_enabled)?'已开启':'未开启')+' · 头部追踪模式：'+(selected?'已选择':'未选择')+' · 测试格式：'+(yes(r.can_spatialize_pcm_5_1)?'支持 5.1 PCM':'未报告支持 5.1 PCM'):'只读检查 Android 当前路由与空间音频支持，不更改应用名单或音频设置。');
+  for(const id of ['listen','recenter','recenter-cal','stop','reconnect','profile-save','start','probe','capture'])$(id).disabled=changing;
   $('listen').disabled||=!matched||session||!yes(s.service_ready);
-  $('recenter').disabled||=!matched||!moving||!input||!enabled||!available;
+  $('recenter').disabled||=!dynamic;
   $('recenter-cal').disabled=$('recenter').disabled;
   $('stop').disabled||=!session&&!enrolled;
   $('auto-toggle').checked=enrolled;
@@ -47,9 +52,10 @@ function paint(){
   put('auto-setting',enrolled?'当前耳机已绑定':'关闭 · 可绑定当前耳机');
   $('tracking-toggle').checked=enabled;
   $('tracking-toggle').disabled=changing||!supported;
-  put('tracking-setting',supported?(enabled?'系统已开启':'系统已关闭'):'等待系统识别耳机');
-  $('reconnect').disabled||=!enrolled||!matched||!yes(s.service_ready);
-  $('profile-save').disabled||=!matched;$('start').disabled||=session||!matched;
+  put('tracking-setting',supported?(selected?'系统已选择头部追踪':'实际模式以系统空间音频设置为准'):'等待系统识别耳机');
+  $('reconnect').disabled||=!enrolled||!selected||!yes(s.service_ready);
+  $('probe').disabled||=!selected;$('capture').disabled||=!selected||session;
+  $('profile-save').disabled||=!matched;$('start').disabled||=session||!selected;
 }
 async function refresh(){
   if(document.hidden||inFlight||changing)return;
@@ -86,9 +92,10 @@ async function action(cmd,msg,{show=false,long=false}={}){
   try{
     const results=await exec(cmd,long?55000:22000);
     if(show)put('out',redact(results.text)||'没有报告。');
-    const codes={prepare_temp_failed:'无法准备采样率测试文件，设置未保存。',source_record_failed:'无法校验或保存本机原音频配置，未更改。',option_write_failed:'无法写入模块设置，未保存。',unsupported_or_conflict:'当前系统不支持该覆盖，或有其他启用的模块修改同一项。',unsupported_rate_profile:'当前 ROM 的空间音频端口与预期配置不同，未更改。',unsupported_online_or_conflict:'目前有在线白名单优先、模块冲突，或无法确认设备环境。',restore_stock_first:'本次启动还在使用旧覆盖，请先恢复系统原配置。',app_not_installed:'应用包名在本机未找到。',unsupported_app_list:'当前系统白名单结构无法安全处理。',bad_package:'不是有效的 Android 应用包名。'};
+    const codes={head_tracking_not_selected:'请先在系统空间音频中选择「头部跟踪」。',prepare_temp_failed:'无法准备采样率测试文件，设置未保存。',source_record_failed:'无法校验或保存本机原音频配置，未更改。',option_write_failed:'无法写入模块设置，未保存。',unsupported_or_conflict:'当前系统不支持该覆盖，或有其他启用的模块修改同一项。',unsupported_rate_profile:'当前 ROM 的空间音频端口与预期配置不同，未更改。',unsupported_online_or_conflict:'目前有在线白名单优先、模块冲突，或无法确认设备环境。',restore_stock_first:'本次启动还在使用旧覆盖，请先恢复系统原配置。',app_not_installed:'应用包名在本机未找到。',unsupported_app_list:'当前系统白名单结构无法安全处理。',bad_package:'不是有效的 Android 应用包名。'};
     if(results.code){
-      const code=parse(results.text).compat_error;
+      const resultFields=parse(results.text);
+      const code=resultFields.compat_error||resultFields.hvs_error;
       const isCompat=/^(audio-|apps-|compat-)/.test(cmd);
       note(codes[code]||(isCompat?'音频兼容设置没有保存。可刷新重试；它不依赖耳机是否正在播放。':('操作没有完成。'+(show?' 请查看下方报告。':' 请确认目标耳机、会话状态和系统开关。'))),true);
     }

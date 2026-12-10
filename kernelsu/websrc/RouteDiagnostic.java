@@ -25,7 +25,7 @@ public final class RouteDiagnostic {
     }
   }
 
-  private static Context systemContext() throws Exception {
+  static Context systemContext() throws Exception {
     Class<?> cls=Class.forName("android.app.ActivityThread");
     Constructor<?> ctor=cls.getDeclaredConstructor();
     ctor.setAccessible(true);
@@ -69,7 +69,7 @@ public final class RouteDiagnostic {
     return mode!=-1 ? mode : invokeIntIfPresent(spatializer,"getActualHeadTrackingMode");
   }
 
-  private static boolean matchesCurrentMedia(AudioManager audio,Class<?> deviceClass,String target) throws Exception {
+  static boolean matchesCurrentMedia(AudioManager audio,Class<?> deviceClass,String target) throws Exception {
     AudioAttributes media=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
     Object devices=AudioManager.class.getMethod("getDevicesForAttributes",AudioAttributes.class).invoke(audio,media);
     if(!(devices instanceof List)||((List<?>)devices).isEmpty()) return false;

@@ -101,7 +101,7 @@ case "${1:-}" in
     auto_route=$2
     set -- listen ;;
 
-  probe|identify|route|formats|enable|disable-tracking|recenter|capture|listen|profile|request-reconnect) test "$#" -eq 1 ;;
+  probe|identify|route|formats|enable|disable-tracking|recenter|selection|capture|listen|profile|request-reconnect) test "$#" -eq 1 ;;
   profile-save)
     [ "$#" -eq 5 ] && valid_profile "$2" "$3" "$4" "$5" || exit 2 ;;
   start)
@@ -168,13 +168,15 @@ case "$1" in
     exec timeout 20 app_process /system/bin --nice-name=freebuds_format_check org.freebuds.research.RouteDiagnostic formats "$route" ;;
   route)
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_check org.freebuds.research.RouteDiagnostic check "$route" ;;
+  selection)
+    exec timeout 20 app_process /system/bin --nice-name=freebuds_route_check org.freebuds.research.WebBackend selection "$route" ;;
   recenter)
     if [ ! -d "$STATE/lock" ] || [ -f "$STATE/stop" ] || [ -f "$STATE/attempt-stop" ]; then
       echo 'recenter_skipped=no_active_tracking_session'; exit 4
     fi
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_recenter org.freebuds.research.RouteDiagnostic recenter "$route" ;;
   enable|disable-tracking)
-    exec timeout 20 app_process /system/bin --nice-name=freebuds_route_enable org.freebuds.research.RouteDiagnostic enable "$route" ;;
+    exec timeout 20 app_process /system/bin --nice-name=freebuds_route_enable org.freebuds.research.RouteDiagnostic "$1" "$route" ;;
 esac
 
 if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
@@ -206,9 +208,13 @@ elif [ "$1" = listen ]; then
       *) return 1 ;;
     esac
   }
+  is_current_enrollment() {
+    [ -s "$STATE/auto-target" ] && read -r current_enrollment <"$STATE/auto-target" &&
+      [ "$current_enrollment" = "$auto_route" ]
+  }
   cancelled() {
     [ -e "$MODDIR/disable" ] || [ -e "$MODDIR/remove" ] || [ -f "$STATE/stop" ] ||
-      { [ -n "${auto_route:-}" ] && { [ -f "$STATE/auto-snooze" ] || [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ]; }; }
+      { [ -n "${auto_route:-}" ] && { [ -f "$STATE/auto-snooze" ] || ! is_current_enrollment; }; }
   }
   load_profile
   wall_limit=300
@@ -250,37 +256,69 @@ elif [ "$1" = listen ]; then
     rm -f "$STATE/attempt-stop"
     recent_real_poses=false
     attempt_line=$(($(wc -l <"$STATE/last.log") + 1))
+    printf 'hvs_transport=preparing\n' >>"$STATE/last.log"
     timeout "$((wall_limit + 15))" app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$x" "$y" "$z" "$direction" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" "$transport_duration" "$@" >>"$STATE/last.log" 2>&1 &
     child=$!
     paused=false
+    next_route_check=0
+    next_status_check=0
     while kill -0 "$child" 2>/dev/null; do
-      if cancelled || [ "$(monotonic_seconds)" -ge "$deadline" ]; then
+      now=$(monotonic_seconds)
+      if cancelled || [ "$now" -ge "$deadline" ]; then
         touch "$STATE/attempt-stop"
         break
       fi
-      selected=$(media_route)
-      if ! is_original_media "$selected"; then
-        touch "$STATE/attempt-stop"
-        paused=true
-        case "$selected" in
-          *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) log_phase paused_communication ;;
-          *) log_phase waiting_original_media ;;
-        esac
-        break
-      fi
-      if [ "$phase" = starting ] || [ "$phase" = sensor_ready_waiting_host ]; then
-        if tail -n "+$attempt_line" "$STATE/last.log" | grep -qF "first live pose delivered"; then
-          log_phase forwarding_real_poses
-        elif [ "$phase" = starting ] && tail -n "+$attempt_line" "$STATE/last.log" | grep -qF "virtual head tracker created"; then
-          log_phase sensor_ready_waiting_host
+      if [ "$now" -ge "$next_route_check" ]; then
+        selected=$(media_route)
+        if ! is_original_media "$selected"; then
+          touch "$STATE/attempt-stop"
+          paused=true
+          case "$selected" in
+            *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) log_phase paused_communication ;;
+            *) log_phase waiting_original_media ;;
+          esac
+          break
         fi
+        case "$phase" in standby_*) next_route_check=$((now + 8)) ;; *) next_route_check=$((now + 2)) ;; esac
       fi
-      sleep 2
+      if [ "$now" -lt "$next_status_check" ]; then sleep 1; continue; fi
+      # Surface the latest mode instead of latching the first live frame for the
+      # lifetime of the registered sensor. A recent, bounded tail is enough to
+      # observe changes; when no transition is present retain the prior phase.
+      # Do not infer Android is consuming reports simply because HVS sends them.
+      transport=$(tail -n 40 "$STATE/last.log" | grep '^hvs_transport=' | tail -n 1)
+      case "$transport" in
+        hvs_transport=standby_spatial_off|hvs_transport=standby_fixed|hvs_transport=standby_unverified)
+          log_phase "${transport#hvs_transport=}" ;;
+        hvs_transport=receiving_real_poses)
+          host=$(tail -n 40 "$STATE/last.log" | grep '^bridge: native reporting ' | tail -n 1)
+          case "$host" in
+            'bridge: native reporting on '*) log_phase forwarding_real_poses ;;
+            'bridge: native reporting off '*) log_phase sensor_ready_waiting_host ;;
+            *) case "$phase" in forwarding_real_poses) ;; *) log_phase sensor_ready_waiting_host;; esac ;;
+          esac ;;
+        hvs_transport=waiting_in_backoff|hvs_transport=socket_closed_or_stopping)
+          log_phase retrying_real_poses ;;
+        hvs_transport=connecting|hvs_transport=waiting_for_real_pose)
+          log_phase sensor_ready_waiting_host ;;
+        '') if [ "$phase" = starting ] && tail -n 40 "$STATE/last.log" | grep -qF "virtual head tracker created"; then
+              log_phase sensor_ready_waiting_host
+            fi ;;
+      esac
+      # Java's live exact-route guard already prevents HVS traffic on an
+      # unconfirmed route; avoid frequent shell dumpsys while parked.
+      case "$phase" in standby_*) next_status_check=$((now + 4)) ;; *) next_status_check=$((now + 2)) ;; esac
+      sleep 1
     done
     rc=0
     wait "$child" || rc=$?
     rm -f "$STATE/attempt-stop"
     if cancelled || [ "$(monotonic_seconds)" -ge "$deadline" ]; then break; fi
+    if [ -z "${auto_route:-}" ] && [ "$rc" -eq 4 ] &&
+       tail -n 30 "$STATE/last.log" | grep -qE '^hvs_transport=standby_(fixed|spatial_off|unverified)$'; then
+      tail -n 14 "$STATE/last.log"
+      exit 4
+    fi
     if [ "$paused" = true ]; then
       if [ -n "${auto_route:-}" ]; then break; fi
       failures=0; continue

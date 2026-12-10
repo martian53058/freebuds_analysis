@@ -2,6 +2,11 @@ package org.freebuds.research;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
+import android.content.Context;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.media.Spatializer;
+import java.lang.reflect.Method;
 import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -23,8 +28,21 @@ public final class WebBackend {
       System.out.println("bluetooth_process_initialization="+e.getClass().getSimpleName());
       System.exit(2);
     }
+    // ActivityThread creates a Handler, so create its Context on this prepared
+    // main Looper before any worker attempts to query AudioManager.
+    Context candidate=null;
+    if(args.length>0&&("start".equals(args[0])||"capture".equals(args[0])||"probe".equals(args[0])||"selection".equals(args[0]))) {
+      try { candidate=RouteDiagnostic.systemContext(); }
+      catch(Exception | LinkageError e) {
+        System.out.println("hvs_selection_init_error="+e.getClass().getSimpleName());
+      }
+    }
+    final Context selectionContext=candidate;
     new Thread(()->{
-      try { run(args); System.exit(0); } catch (Throwable e) {
+      try { run(args,selectionContext); System.exit(0); } catch (SelectionRequired expected) {
+        System.out.println("hvs_error=head_tracking_not_selected");
+        System.exit(4);
+      } catch (Throwable e) {
         System.out.println("backend_error="+e.getClass().getSimpleName());
         if(e instanceof SecurityException) System.out.println("Bluetooth permission/attribution rejected; no permissions were changed");
         System.exit(2);
@@ -32,18 +50,21 @@ public final class WebBackend {
     },"freebuds-web-session").start();
     android.os.Looper.loop();
   }
-  private static void run(String[] a) throws Exception {
+  private static void run(String[] a,Context selectionContext) throws Exception {
     boolean probe=a.length==2&&a[0].equals("probe");
     boolean identify=a.length==2&&a[0].equals("identify");
+    boolean selection=a.length==2&&a[0].equals("selection");
     boolean reconnect=a.length==2&&a[0].equals("reconnect");
     boolean capture=a.length==3&&a[0].equals("capture");
     boolean managedPresence=a.length==10&&a[0].equals("start")&&a[9].equals("--managed-presence");
     boolean start=(a.length==8||a.length==9||managedPresence)&&a[0].equals("start");
-    if((!probe&&!identify&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
+    if((!probe&&!identify&&!selection&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
     int durationSeconds=a.length>=9?Integer.parseInt(a[8]):30;
     if(managedPresence&&durationSeconds!=0) throw new IllegalArgumentException();
     if(durationSeconds!=30&&durationSeconds!=300&&durationSeconds!=0) throw new IllegalArgumentException();
-    NativePoseReport converter=(probe||capture||identify||reconnect)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"),true);
+    NativePoseReport converter=start ?
+        new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},
+            a[5].equals("inverse"),true) : null;
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     if(adapter==null){System.out.println("Bluetooth service unavailable in no-APK process");System.exit(3);}
     if(!adapter.isEnabled()){System.out.println("Bluetooth disabled or not visible to no-APK process");System.exit(3);}
@@ -61,6 +82,11 @@ public final class WebBackend {
       System.out.println("identity_lookup_error="+identityError.getClass().getSimpleName());
     }
     final String identityAddress = identityCandidate;
+    if(selection) {
+      System.out.println("hvs_selection="+(a[1].equalsIgnoreCase(identityAddress)?
+          inspectSelection(a[1],selectionContext) : NativeSelection.UNKNOWN.label));
+      return;
+    }
     if(identify) {
       System.out.println("audio_route_address="+a[1]);
       System.out.println("identity_address="+(identityAddress==null?"unavailable":identityAddress));
@@ -97,6 +123,11 @@ public final class WebBackend {
       System.out.println("head_tracker_identity_address="+identityAddress);
       System.out.println("identity_matches_route="+a[1].equalsIgnoreCase(identityAddress));
     }
+    ModeGate gate=start||capture||probe ? new ModeGate(new AndroidSelection(a[1],selectionContext)) : null;
+    if(gate!=null&&!managedPresence&&!gate.confirmActivation(null)) {
+      reportTransport(gate.mode.label);
+      throw new SelectionRequired();
+    }
     long deadline=durationSeconds==0 ? Long.MAX_VALUE :
         System.nanoTime()+TimeUnit.SECONDS.toNanos(durationSeconds);
     File stopFile=probe?null:new File(a[capture?2:7]);
@@ -122,14 +153,33 @@ public final class WebBackend {
       while(System.nanoTime()<deadline&&!stopRequested(stopFile)){
         Process existing=bridgeRef.get();
         if(existing!=null&&!existing.isAlive()) break;
+        if(gate!=null&&!gate.confirmActivation(stopFile)) {
+          if(!managedPresence) break;
+          // Park in this process without any RFCOMM socket, reader, or retry.
+          // UHID remains registered so the system Settings option stays selectable.
+          retries=0; cooldowns=0; lastHostWake=0;
+          NativeSelection lastStandby=null;
+          while(!stopRequested(stopFile)&&existing.isAlive()) {
+            if(reconnectFile!=null)reconnectFile.delete();
+            if(gate.refresh(false)&&gate.confirmActivation(stopFile)) break;
+            if(stopRequested(stopFile)) break;
+            if(lastStandby!=gate.mode) {
+              lastStandby=gate.mode;
+              reportTransport(lastStandby.label);
+            }
+            Thread.sleep(250);
+          }
+          if(stopRequested(stopFile)||!existing.isAlive()) break;
+          if(reconnectFile!=null)reconnectFile.delete();
+        }
         if(converter!=null) converter.resetAfterTransportGap();
         healthy.set(false);
         boolean recover;
         long requestsAtAttempt=hostReportRequests.get();
-        if(managedPresence)System.out.println("hvs_transport=connecting");
+        if(managedPresence)reportTransport("connecting");
         try {
           recover=runTransport(dev,a,identityAddress,stopFile,converter,bridgeRef,
-              healthy,probe,capture,retries>0,deadline,reconnectFile,ownerReset);
+              healthy,probe,capture,retries>0,deadline,reconnectFile,ownerReset,gate);
         } catch(java.io.IOException|TimeoutException e) {
           if(probe||capture) throw e;
           System.out.println("hvs_transport_error="+e.getClass().getSimpleName());
@@ -138,6 +188,13 @@ public final class WebBackend {
         if(capture||probe||stopRequested(stopFile)||System.nanoTime()>=deadline) break;
         Process bridge=bridgeRef.get();
         if(bridge!=null && !bridge.isAlive()) break;
+        if(gate!=null&&!gate.refresh(false)) {
+          if(!managedPresence) {
+            reportTransport(gate.mode.label);
+            throw new SelectionRequired();
+          }
+          continue;
+        }
         if(!recover&&!managedPresence) break;
         if(ownerReset.getAndSet(false)) { retries=0; cooldowns=0; continue; }
         if(healthy.get()) { retries=0; cooldowns=0; }
@@ -153,6 +210,7 @@ public final class WebBackend {
           System.out.println("hvs_recovery=holding_registered_sensor retry_in_seconds="+delay);
           long resumeAt=System.nanoTime()+TimeUnit.SECONDS.toNanos(delay);
           while(System.nanoTime()<resumeAt && !stopRequested(stopFile) && bridge.isAlive()){
+            if(gate!=null&&!gate.refresh(false))break;
             if(consumeReconnect(reconnectFile))break;
             long t=System.nanoTime();
             if(hostReportRequests.get()!=requestsAtAttempt &&
@@ -179,6 +237,109 @@ public final class WebBackend {
     }
   }
 
+  private static void reportTransport(String phase) {
+    System.out.println("hvs_transport="+phase);
+  }
+
+  private static final class SelectionRequired extends Exception {}
+
+  enum NativeSelection {
+    TRACKING("tracking_selected"), OFF("standby_spatial_off"), FIXED("standby_fixed"),
+    UNKNOWN("standby_unverified");
+    final String label;
+    NativeSelection(String label) { this.label=label; }
+  }
+
+  // Keep routing/capability, user preference and actual rendering separate.
+  // In ColorOS OFF can leave desired mode and even the saved per-device toggle stale.
+  static NativeSelection classifySelection(boolean currentRoute, boolean spatialEnabled,
+      boolean deviceEnabled, int desired, int world, int deviceRelative) {
+    if(!currentRoute)return NativeSelection.UNKNOWN;
+    if(!spatialEnabled)return NativeSelection.OFF;
+    if(!deviceEnabled)return NativeSelection.FIXED;
+    // ColorOS's three-mode Settings calls this Head tracking only for WORLD.
+    // DEVICE is dynamic in generic AOSP, but is not the selected ColorOS mode.
+    return desired==world ? NativeSelection.TRACKING :
+        desired==-1||desired==deviceRelative ? NativeSelection.FIXED : NativeSelection.UNKNOWN;
+  }
+
+  interface SelectionSource { NativeSelection read() throws Exception; }
+
+  static final class ModeGate {
+    private static final long ACTIVE_INTERVAL=TimeUnit.MILLISECONDS.toNanos(750);
+    private static final long STANDBY_INTERVAL=TimeUnit.MILLISECONDS.toNanos(1500);
+    private final SelectionSource reader;
+    volatile NativeSelection mode=NativeSelection.UNKNOWN;
+    private static final long CONFIRM_MS=500;
+    private long nextRead;
+    private boolean activationConfirmed;
+    ModeGate(SelectionSource reader) { this.reader=reader; }
+    boolean refresh(boolean force) { return refreshAt(System.nanoTime(),force); }
+    boolean refreshAt(long now,boolean force) {
+      if(!force&&nextRead!=0L&&now-nextRead<0)return active();
+      try { mode=reader.read(); }
+      catch(Exception | LinkageError ignored) { mode=NativeSelection.UNKNOWN; }
+      if(!active())activationConfirmed=false;
+      nextRead=now+(active()?ACTIVE_INTERVAL:STANDBY_INTERVAL);
+      return active();
+    }
+    boolean confirmActivation(File stop) throws InterruptedException {
+      if(stopRequested(stop)||!refresh(true))return false;
+      if(!activationConfirmed) {
+        // The Settings page writes global enable, route preference, then
+        // desired mode separately. Do not wake HVS on the intermediate state.
+        Thread.sleep(CONFIRM_MS);
+        if(stopRequested(stop)||!refresh(true))return false;
+        activationConfirmed=true;
+      }
+      return !stopRequested(stop);
+    }
+    boolean active() { return mode==NativeSelection.TRACKING; }
+  }
+
+  private static String inspectSelection(String route,Context context) {
+    ModeGate gate=new ModeGate(new AndroidSelection(route,context));
+    gate.refresh(true);
+    return gate.mode.label;
+  }
+
+  private static final class AndroidSelection implements SelectionSource {
+    private final String route;
+    private final Context context;
+    private AudioManager audio;
+    private Spatializer spatial;
+    private Class<?> attr;
+    private Object target;
+    private Method isDeviceEnabled, desiredMode;
+    private int world, deviceRelative;
+    AndroidSelection(String route,Context context) { this.route=route; this.context=context; }
+    private void init() throws Exception {
+      if(context==null)throw new IllegalStateException("Android Context unavailable");
+      AudioManager a=context.getSystemService(AudioManager.class);
+      if(a==null)throw new IllegalStateException("AudioManager unavailable");
+      Spatializer s=a.getSpatializer();
+      if(s==null)throw new IllegalStateException("Spatializer unavailable");
+      Class<?> c=Class.forName("android.media.AudioDeviceAttributes");
+      Object t=c.getConstructor(int.class,int.class,String.class)
+          .newInstance(2,AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,route);
+      Method enabled=Spatializer.class.getMethod("isHeadTrackerEnabled",c);
+      Method desired=Spatializer.class.getMethod("getDesiredHeadTrackingMode");
+      int w=Spatializer.class.getField("HEAD_TRACKING_MODE_RELATIVE_WORLD").getInt(null);
+      int d=Spatializer.class.getField("HEAD_TRACKING_MODE_RELATIVE_DEVICE").getInt(null);
+      audio=a; spatial=s; attr=c; target=t; isDeviceEnabled=enabled;
+      desiredMode=desired; world=w; deviceRelative=d;
+    }
+    @Override public NativeSelection read() throws Exception {
+      if(audio==null)init();
+      if(!RouteDiagnostic.matchesCurrentMedia(audio,attr,route))return NativeSelection.UNKNOWN;
+      if(!spatial.isEnabled())return NativeSelection.OFF;
+      if(!Boolean.TRUE.equals(isDeviceEnabled.invoke(spatial,target)))return NativeSelection.FIXED;
+      // Deliberately no isHeadTrackerAvailable/getActualHeadTrackingMode here:
+      // those are rendering/demand signals, not the user's saved selection.
+      return classifySelection(true,true,true,(Integer)desiredMode.invoke(spatial),world,deviceRelative);
+    }
+  }
+
   private static final long RAW_GAP_NANOS=TimeUnit.MILLISECONDS.toNanos(2000);
   private static boolean consumeReconnect(File f) {
     if(f==null||!f.delete())return false;
@@ -189,14 +350,16 @@ public final class WebBackend {
 
   private static boolean runTransport(BluetoothDevice dev,String[] a,String identityAddress,
       File stopFile,NativePoseReport converter,AtomicReference<Process> bridgeRef,
-      AtomicBoolean healthy,boolean probe,boolean capture,boolean quickRetry,long deadline,File reconnectFile,AtomicBoolean ownerReset) throws Exception {
+      AtomicBoolean healthy,boolean probe,boolean capture,boolean quickRetry,long deadline,File reconnectFile,AtomicBoolean ownerReset,ModeGate gate) throws Exception {
+    if(gate!=null&&!gate.refresh(true))return false;
     ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r);t.setDaemon(true);return t;});
     try(BluetoothSocket sock=dev.createRfcommSocketToServiceRecord(SPP)) {
       Future<?> open=worker.submit(()->{sock.connect();return null;});
       long connectDeadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(quickRetry?4:12);
       try {
         while(!open.isDone()){
-          if(System.nanoTime()>=deadline||stopRequested(stopFile)) return false;
+          if(System.nanoTime()>=deadline||stopRequested(stopFile)||
+              (gate!=null&&!gate.refresh(false))) return false;
           if(consumeReconnect(reconnectFile)){ownerReset.set(true);return true;}
           if(System.nanoTime()>=connectDeadline) throw new TimeoutException("SPP connect");
           Thread.sleep(75);
@@ -207,6 +370,7 @@ public final class WebBackend {
         if(e.getCause() instanceof java.io.IOException) throw (java.io.IOException)e.getCause();
         throw e;
       }
+      if(stopRequested(stopFile)||(gate!=null&&!gate.refresh(true))) return false;
       System.out.println("spp_connected=true");
       if(probe) return false;
       {
@@ -231,7 +395,7 @@ public final class WebBackend {
               for(Protocol.HvsEvent e:p.hvsEvents){
                 synchronized(trial) {
                   if(e.ack!=null) { trial.ack(e.ack); }
-                  else if(!stopping.get()) {
+                  else if(!stopping.get()&&(gate==null||gate.active())) {
                     if("direct 5A / 2B59".equals(e.pose.route)) {
                       rawPose.incrementAndGet();
                       recordGap(now,lastRaw,maxRawGap);
@@ -270,10 +434,11 @@ public final class WebBackend {
         boolean attempted=false;
         long nextLiveness=begin+TimeUnit.SECONDS.toNanos(10);
         try {
-          if(stopRequested(stopFile))return false;
-          System.out.println("hvs_transport=waiting_for_real_pose");
+          if(stopRequested(stopFile)||(gate!=null&&!gate.refresh(true))||stopRequested(stopFile))return false;
+          reportTransport("waiting_for_real_pose");
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
           while(System.nanoTime()<deadline&&!stopRequested(stopFile)&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
+            if(gate!=null&&!gate.refresh(false))break;
             if(consumeReconnect(reconnectFile)){ownerReset.set(true);recover=true;break;}
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
             long now=System.nanoTime(), raw=lastRaw.get();
@@ -292,7 +457,7 @@ public final class WebBackend {
             }
             Thread.sleep(75);
           }
-          if(!capture && reader.isDone()){
+          if(!capture && reader.isDone()&&(gate==null||gate.active())){
             synchronized(trial){recover=trial.phase!=HvsSession.Phase.REJECTED;}
           }
         }finally{

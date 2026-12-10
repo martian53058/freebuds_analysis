@@ -37,11 +37,11 @@
     <p>只为当前媒体输出的已配对 FreeBuds Pro 3 开启。需要换耳机时，先在系统中切换媒体输出。</p>
     <div class="setting"><div><strong>开机自动连接</strong><small id="auto-setting">等待系统状态</small></div><label class="switch"><input type="checkbox" aria-label="开机自动连接" id="auto-toggle" role="switch" aria-describedby="auto-setting" disabled><span aria-hidden="true"></span></label></div>
     <button type="button" id="reconnect">重试姿态连接</button>
-    <p class="small">重试只重连姿态数据，不断开蓝牙音频。追踪可在无播放时待命，只有系统实际处理音频时才有听感。</p>
+    <p class="small">关闭空间音频或选择固定时，仅保留系统可识别的追踪器，不接收姿态。选回头部跟踪后自动恢复，不断开蓝牙音频。</p>
   </article>
   <article class="card">
     <h2>系统设置</h2><p id="compat">等待系统报告。</p>
-    <div class="setting"><div><strong>头部追踪</strong><small id="tracking-setting">等待系统状态</small></div><label class="switch"><input type="checkbox" aria-label="系统头部追踪" id="tracking-toggle" role="switch" aria-describedby="tracking-setting" disabled><span aria-hidden="true"></span></label></div><button type="button" id="status">刷新状态</button>
+    <div class="setting"><div><strong>耳机追踪许可</strong><small id="tracking-setting">等待系统状态</small></div><label class="switch"><input type="checkbox" aria-label="耳机追踪许可" id="tracking-toggle" role="switch" aria-describedby="tracking-setting" disabled><span aria-hidden="true"></span></label></div><button type="button" id="status">刷新状态</button>
   </article>
 </section>
 <section id="calibration" class="panel" hidden>
@@ -96,7 +96,7 @@
 <section id="diagnostic" class="panel" hidden>
   <article class="card">
     <p class="eyebrow">LOCAL DIAGNOSTICS</p><h1>诊断</h1>
-    <p>区分姿态连接、传感器登记与实际处理。不会复制配对地址，也不会抓取整机日志。</p>
+    <p>区分姿态连接、传感器登记与实际处理。姿态探测和采集仅在系统选中头部跟踪时可用。</p>
     <div class="actions"><button type="button" id="route">检查空间音频能力</button><button type="button" id="probe">探测姿态连接</button><button type="button" id="capture">30 秒仅采集</button></div>
   </article>
   <article class="card">

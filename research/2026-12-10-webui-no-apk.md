@@ -293,3 +293,38 @@ packaging tests passed; the deterministic ZIP SHA-256 is
 6ab3f2f46bc01a14437ac3dd0a80714b5ca2d34302e864c71fe739bcd62ab0de.
 Real axis mapping and long-duration onboard stability have not yet been
 verified. The v0.4.5-rc1 update was staged without a second restart.
+
+After the approved second reboot, the active v0.4.5-rc1 hashes matched and
+the watcher waited for first unlock. With no KernelSU Manager process
+running, an automatic attempt reached native RELATIVE_WORLD on the verified
+FreeBuds media route. An actual recenter request returned successfully; at
+21:55:29 the native controller logged both Head and Screen recenter from
+recenter, separately from its first-onPose reference. This is system-level
+verification, not a physical directional or listening test.
+
+Upstream loss remains: one attempt showed 107 raw poses, then no new raw
+pose for 8,136 ms at shutdown. A later live attempt forwarded 465 of 482
+raw poses, and both raw and bridge input had stopped for 8,078 ms at the
+bridge timeout. This was not the old five-minute limit or WebUI freeze.
+The longer session behavior could not be validated through five minutes
+of uninterrupted real pose delivery in this test.
+
+### v0.4.6-rc1: fast recovery before native device expiry
+
+The backend now watches the raw pose gap and reopens the verified paired
+RFCOMM session after roughly two seconds without raw poses. It reuses a
+still-live HID child and converter reference; the new stream resets only
+velocity/sequence history. It does not change A2DP routing, system
+preferences, or substitute stale samples. At most two rapid recoveries are
+allowed per short failed stream. The Java/D8 build, deterministic archive,
+and local neutral/derivative regression check passed.
+
+A temporary-device trial on the exact muted FreeBuds route received 698 raw
+poses, detected the stall at 2,053 ms, and reopened its data socket while
+retaining the native tracker. No new poses arrived before that short trial
+ended. A separate longer trial observed RELATIVE_WORLD over the roughly
+one-minute sample window, ending on command with 2,012 real poses, 1,951
+reports and a maximum bridge interval of 78 ms. This demonstrates live
+operation and early retry, not recovery on every stall or a firmware fix.
+The verified candidate was staged without rebooting. SHA-256:
+df77d14406f678f2bbf6de9e52981f8f3df479425ef999fe03b99b1ce5b3db90.

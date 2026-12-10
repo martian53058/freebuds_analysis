@@ -95,25 +95,76 @@ public final class WebBackend {
       System.out.println("head_tracker_identity_address="+identityAddress);
       System.out.println("identity_matches_route="+a[1].equalsIgnoreCase(identityAddress));
     }
+    long deadline=durationSeconds==0 ? Long.MAX_VALUE :
+        System.nanoTime()+TimeUnit.SECONDS.toNanos(durationSeconds);
+    File stopFile=probe?null:new File(a[capture?2:7]);
+    AtomicReference<Process> bridgeRef=new AtomicReference<>();
+    AtomicBoolean healthy=new AtomicBoolean();
+    int retries=0;
+    try {
+      if(converter!=null) System.out.println("neutral_initialization=waiting_for_still_pose");
+      while(System.nanoTime()<deadline&&!stopRequested(stopFile)){
+        if(converter!=null) converter.resetAfterTransportGap();
+        healthy.set(false);
+        boolean recover;
+        try {
+          recover=runTransport(dev,a,identityAddress,stopFile,converter,bridgeRef,
+              healthy,probe,capture,retries>0,deadline);
+        } catch(java.io.IOException|TimeoutException e) {
+          if(probe||capture) throw e;
+          System.out.println("hvs_transport_error="+e.getClass().getSimpleName());
+          recover=true;
+        }
+        if(!recover||capture||probe||stopRequested(stopFile)||System.nanoTime()>=deadline) break;
+        Process bridge=bridgeRef.get();
+        if(bridge!=null && !bridge.isAlive()) break;
+        if(healthy.get()) retries=0;
+        if(++retries>2){System.out.println("hvs_recovery=budget_exhausted");break;}
+        System.out.println("hvs_recovery=reopening socket_retry="+retries+
+            " keeping_sensor="+(bridge!=null));
+        Thread.sleep(250);
+      }
+    } finally {
+      Process bridge=bridgeRef.get();
+      if(bridge!=null){
+        try{bridge.getOutputStream().close();}catch(Exception ignored){}
+        bridge.destroy();
+      }
+    }
+  }
+
+  private static final long RAW_GAP_NANOS=TimeUnit.MILLISECONDS.toNanos(2000);
+  private static boolean stopRequested(File stopFile) {return stopFile!=null&&stopFile.isFile();}
+
+  private static boolean runTransport(BluetoothDevice dev,String[] a,String identityAddress,
+      File stopFile,NativePoseReport converter,AtomicReference<Process> bridgeRef,
+      AtomicBoolean healthy,boolean probe,boolean capture,boolean quickRetry,long deadline) throws Exception {
     ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r);t.setDaemon(true);return t;});
     try(BluetoothSocket sock=dev.createRfcommSocketToServiceRecord(SPP)) {
       Future<?> open=worker.submit(()->{sock.connect();return null;});
-      try {open.get(12,TimeUnit.SECONDS);} catch(ExecutionException e) {
-        if(e.getCause() instanceof SecurityException) throw (SecurityException)e.getCause(); throw e;
+      long connectDeadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(quickRetry?4:12);
+      try {
+        while(!open.isDone()){
+          if(System.nanoTime()>=deadline||stopRequested(stopFile)) return false;
+          if(System.nanoTime()>=connectDeadline) throw new TimeoutException("SPP connect");
+          Thread.sleep(75);
+        }
+        open.get();
+      } catch(ExecutionException e) {
+        if(e.getCause() instanceof SecurityException) throw (SecurityException)e.getCause();
+        if(e.getCause() instanceof java.io.IOException) throw (java.io.IOException)e.getCause();
+        throw e;
       }
       System.out.println("spp_connected=true");
-      if(probe) return;
-      File stopFile=new File(a[capture?2:7]);
-      AtomicReference<Process> bridgeRef=new AtomicReference<>();
-      try {
+      if(probe) return false;
+      {
         HvsSession trial=new HvsSession();
         if(!capture) System.out.println("neutral_initialization=waiting_for_still_pose");
         OutputStream out=sock.getOutputStream();
         trial.begin();
         long begin=System.nanoTime();
-        // A route-owned automatic session is stopped by the supervisor or a real input failure.
-        long deadline=durationSeconds==0 ? Long.MAX_VALUE : begin+TimeUnit.SECONDS.toNanos(durationSeconds);
-        long initialPoseDeadline=begin+TimeUnit.SECONDS.toNanos(12);
+        long initialPoseDeadline=begin+TimeUnit.SECONDS.toNanos(quickRetry?5:12);
+        boolean recover=false;
         AtomicBoolean stopping=new AtomicBoolean(false);
         AtomicReference<Throwable> readerProblem=new AtomicReference<>();
         AtomicLong forwarded=new AtomicLong(), rawPose=new AtomicLong(), dropped=new AtomicLong();
@@ -165,15 +216,23 @@ public final class WebBackend {
         });
         boolean attempted=false;
         try {
-          if(stopFile.isFile())return;
+          if(stopRequested(stopFile))return false;
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
-          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
-            if(!capture&&System.nanoTime()>=initialPoseDeadline&&bridgeRef.get()==null) {
-              System.out.println("No valid live pose received; stopping");
-              break;
-            }
+          while(System.nanoTime()<deadline&&!stopRequested(stopFile)&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
-            Thread.sleep(100);
+            long now=System.nanoTime(), raw=lastRaw.get();
+            if(!capture && raw!=0 && now-raw>=RAW_GAP_NANOS){
+              System.out.println("hvs_recovery=raw_stream_stalled");
+              recover=true; break;
+            }
+            if(!capture && forwarded.get()==0 && now>=initialPoseDeadline) {
+              System.out.println("hvs_recovery=no_initial_live_pose");
+              recover=true; break;
+            }
+            Thread.sleep(75);
+          }
+          if(!capture && reader.isDone()){
+            synchronized(trial){recover=trial.phase!=HvsSession.Phase.REJECTED;}
           }
         }finally{
           final long stoppedAt=System.nanoTime();
@@ -196,15 +255,19 @@ public final class WebBackend {
           }
           if(readerProblem.get()!=null)System.out.println("reader_error="+readerProblem.get().getClass().getSimpleName());
         }
-      }finally{
-        Process bridge=bridgeRef.get();
-        if(bridge!=null){
-        try{bridge.getOutputStream().close();}catch(Exception ignored){}
-        bridge.destroy();
-        }
+        // A long healthy run earns a fresh retry budget; rapid drops do not.
+        if(forwarded.get()>=250 && System.nanoTime()-begin>=10_000_000_000L) healthy.set(true);
+        return recover;
       }
-    }finally{worker.shutdownNow();}
+    } finally {
+      // Closing the socket by try-with-resources releases the blocked reader.
+      // Wait before letting a new reader touch the shared pose converter.
+      worker.shutdownNow();
+      if(!worker.awaitTermination(750,TimeUnit.MILLISECONDS))
+        throw new IllegalStateException("Old Bluetooth worker failed to stop");
+    }
   }
+
   private static void recordGap(long now, AtomicLong previous, AtomicLong maximum) {
     long then=previous.getAndSet(now);
     if(then!=0L) maximum.accumulateAndGet(now-then,Math::max);

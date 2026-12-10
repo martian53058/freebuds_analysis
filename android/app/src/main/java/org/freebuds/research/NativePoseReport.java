@@ -78,6 +78,11 @@ final class NativePoseReport {
         return now-anchorTime>=300_000_000L && anchorSamples>=7;
     }
     boolean hasNeutral() { return reference!=null; }
+    /** A new radio stream can reset sequence/time. Keep only the known neutral. */
+    void resetAfterTransportGap() {
+        previous=null; previousTime=0; previousSeq=0;
+        anchor=null; anchorSamples=0; anchorTime=0; anchorLast=0; anchorSeq=0;
+    }
 
     private double[] transform(double[] v) {
         double[] out=new double[3];

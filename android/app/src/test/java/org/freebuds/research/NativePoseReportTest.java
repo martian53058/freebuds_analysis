@@ -57,4 +57,19 @@ public class NativePoseReportTest {
         assertNull(r.update(z(0),7,3_000_000_000L));
         assertFalse(r.hasNeutral());
     }
+    @Test public void keepsNeutralButResetsDerivativeAcrossRadioRestart(){
+        NativePoseReport r=new NativePoseReport(new int[]{1,2,3},false,true);
+        long t=1_000_000_000L;
+        for(int i=0;i<11;i++){r.update(z(.4),i,t);t+=34_000_000L;}
+        assertTrue(r.hasNeutral());
+        r.resetAfterTransportGap();
+        assertTrue(r.hasNeutral());
+        t+=2_000_000_000L;
+        assertNull(r.update(z(.6),1,t));
+        byte[] report=r.update(z(.6),2,t+34_000_000L);
+        assertNotNull(report);
+        ByteBuffer b=ByteBuffer.wrap(report).order(ByteOrder.LITTLE_ENDIAN);
+        assertEquals(2086,b.getShort(5),1);
+        assertEquals(0,b.getShort(11));
+    }
 }

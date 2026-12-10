@@ -1,6 +1,6 @@
 id=freebuds_hvs_headtracker
 name=FreeBuds Pro 3 HVS Head Tracker
-version=0.4.5-rc1
-versionCode=10
+version=0.4.6-rc1
+versionCode=11
 author=FreeBuds Analysis contributors
 description=No-APK FreeBuds HVS to native head tracking (PJZ110). One-click 5-minute sessions with a provisional pose profile; dormant KernelSU service; no vendor overlays.

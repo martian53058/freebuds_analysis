@@ -37,9 +37,11 @@ public final class WebBackend {
     boolean identify=a.length==2&&a[0].equals("identify");
     boolean reconnect=a.length==2&&a[0].equals("reconnect");
     boolean capture=a.length==3&&a[0].equals("capture");
-    boolean start=(a.length==8||a.length==9)&&a[0].equals("start");
+    boolean managedPresence=a.length==10&&a[0].equals("start")&&a[9].equals("--managed-presence");
+    boolean start=(a.length==8||a.length==9||managedPresence)&&a[0].equals("start");
     if((!probe&&!identify&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
-    int durationSeconds=a.length==9?Integer.parseInt(a[8]):30;
+    int durationSeconds=a.length>=9?Integer.parseInt(a[8]):30;
+    if(managedPresence&&durationSeconds!=0) throw new IllegalArgumentException();
     if(durationSeconds!=30&&durationSeconds!=300&&durationSeconds!=0) throw new IllegalArgumentException();
     NativePoseReport converter=(probe||capture||identify||reconnect)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"),true);
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
@@ -100,13 +102,27 @@ public final class WebBackend {
     File stopFile=probe?null:new File(a[capture?2:7]);
     AtomicReference<Process> bridgeRef=new AtomicReference<>();
     AtomicBoolean healthy=new AtomicBoolean();
-    int retries=0;
+    int retries=0, cooldowns=0;
     try {
+      if(managedPresence) {
+        if(stopRequested(stopFile)) return;
+        if(!a[1].equalsIgnoreCase(identityAddress))
+          throw new IllegalStateException("Enrolled media route does not match the bonded identity");
+        // Presence describes the explicitly enrolled bonded sensor, not motion
+        // freshness. Keep the native UHID device through transport recovery.
+        Process bridge=new ProcessBuilder(a[6],identityAddress,"--managed-presence")
+            .redirectErrorStream(true).start();
+        bridgeRef.set(bridge);
+        copyBridgeDiagnostics(bridge);
+      }
       if(converter!=null) System.out.println("neutral_initialization=waiting_for_still_pose");
       while(System.nanoTime()<deadline&&!stopRequested(stopFile)){
+        Process existing=bridgeRef.get();
+        if(existing!=null&&!existing.isAlive()) break;
         if(converter!=null) converter.resetAfterTransportGap();
         healthy.set(false);
         boolean recover;
+        if(managedPresence)System.out.println("hvs_transport=connecting");
         try {
           recover=runTransport(dev,a,identityAddress,stopFile,converter,bridgeRef,
               healthy,probe,capture,retries>0,deadline);
@@ -115,16 +131,33 @@ public final class WebBackend {
           System.out.println("hvs_transport_error="+e.getClass().getSimpleName());
           recover=true;
         }
-        if(!recover||capture||probe||stopRequested(stopFile)||System.nanoTime()>=deadline) break;
+        if(capture||probe||stopRequested(stopFile)||System.nanoTime()>=deadline) break;
         Process bridge=bridgeRef.get();
         if(bridge!=null && !bridge.isAlive()) break;
-        if(healthy.get()) retries=0;
-        if(++retries>2){System.out.println("hvs_recovery=budget_exhausted");break;}
-        System.out.println("hvs_recovery=reopening socket_retry="+retries+
-            " keeping_sensor="+(bridge!=null));
-        Thread.sleep(250);
+        if(!recover&&!managedPresence) break;
+        if(healthy.get()) { retries=0; cooldowns=0; }
+        boolean coolDown=++retries>2 || !recover;
+        if(coolDown&&!managedPresence){
+          System.out.println("hvs_recovery=budget_exhausted"); break;
+        }
+        if(coolDown){
+          retries=0;
+          cooldowns=Math.min(cooldowns+1,3);
+          int delay=5+10*cooldowns;
+          System.out.println("hvs_transport=waiting_in_backoff");
+          System.out.println("hvs_recovery=holding_registered_sensor retry_in_seconds="+delay);
+          long resumeAt=System.nanoTime()+TimeUnit.SECONDS.toNanos(delay);
+          while(System.nanoTime()<resumeAt && !stopRequested(stopFile) && bridge.isAlive()){
+            Thread.sleep(150);
+          }
+        }else{
+          System.out.println("hvs_recovery=reopening socket_retry="+retries+
+              " keeping_sensor="+(bridge!=null));
+          Thread.sleep(250);
+        }
       }
     } finally {
+      if(managedPresence)System.out.println("hvs_transport=ended");
       Process bridge=bridgeRef.get();
       if(bridge!=null){
         try{bridge.getOutputStream().close();}catch(Exception ignored){}
@@ -202,7 +235,8 @@ public final class WebBackend {
                         // Process pipes are buffered in ART; a 14-byte frame
                         // must be flushed or it never reaches UHID in time.
                         nativeInput.flush();
-                        forwarded.incrementAndGet();
+                        if(forwarded.incrementAndGet()==1)
+                          System.out.println("hvs_transport=receiving_real_poses");
                         recordGap(now,lastReport,maxReportGap);
                       }
                     } else if(converter!=null) {
@@ -218,6 +252,7 @@ public final class WebBackend {
         long nextLiveness=begin+TimeUnit.SECONDS.toNanos(10);
         try {
           if(stopRequested(stopFile))return false;
+          System.out.println("hvs_transport=waiting_for_real_pose");
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
           while(System.nanoTime()<deadline&&!stopRequested(stopFile)&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
@@ -243,6 +278,7 @@ public final class WebBackend {
         }finally{
           final long stoppedAt=System.nanoTime();
           stopping.set(true);
+          System.out.println("hvs_transport=socket_closed_or_stopping");
           if(attempted) {
             synchronized(trial){trial.stop();}
             try{out.write(Protocol.hvsControl(false));out.flush();Thread.sleep(450);}

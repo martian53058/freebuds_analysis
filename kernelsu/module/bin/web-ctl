@@ -11,7 +11,10 @@ case "${1:-}" in
     if [ -f "$STATE/auto-status" ]; then printf 'auto_state='; cat "$STATE/auto-status"; fi
     dumpsys audio | grep -E 'mSpatLevel:|mActualHeadTrackingMode:|headtracker available:' || true
     dumpsys sensorservice | grep -F 'FreeBuds HVS Bridge' || true
-    test ! -f "$STATE/last.log" || tail -n 18 "$STATE/last.log"
+    if [ -f "$STATE/last.log" ]; then
+      grep '^hvs_transport=' "$STATE/last.log" | tail -n 1
+      tail -n 18 "$STATE/last.log"
+    fi
     exit 0 ;;
   auto-off) exec "$MODDIR/bin/auto-ctl" unpin ;;
   auto-on|request-listen)
@@ -106,11 +109,13 @@ elif [ "$1" = listen ]; then
   }
   wall_limit=300
   transport_duration=300
+  set --
   if [ -n "${auto_route:-}" ]; then
     # Keep one native sensor/reference during the same connection instead of
     # rebuilding it every five minutes. Route, disable and stop still win.
     wall_limit=21600
     transport_duration=0
+    set -- --managed-presence
   fi
   deadline=$(($(monotonic_seconds) + wall_limit))
   phase=
@@ -141,7 +146,7 @@ elif [ "$1" = listen ]; then
     rm -f "$STATE/attempt-stop"
     recent_real_poses=false
     attempt_line=$(($(wc -l <"$STATE/last.log") + 1))
-    timeout "$((wall_limit + 15))" app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" 1 2 3 direct "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" "$transport_duration" >>"$STATE/last.log" 2>&1 &
+    timeout "$((wall_limit + 15))" app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" 1 2 3 direct "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" "$transport_duration" "$@" >>"$STATE/last.log" 2>&1 &
     child=$!
     paused=false
     while kill -0 "$child" 2>/dev/null; do

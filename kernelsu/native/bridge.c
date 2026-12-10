@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 /* Local UHID bridge for the owner's paired FreeBuds. Linux UHID / AOSP HID v1.
  * Input: fixed 14-byte input reports on stdin, with report ID 1.
+ * --managed-presence keeps the sensor registered while its stdin pipe is open.
  * This process owns only its virtual sensor. No radio I/O or policy changes.
  */
 #include <errno.h>
@@ -116,8 +117,9 @@ int main(int argc, char **argv) {
     uint8_t uuid[16] = {0};
     uuid[8] = 'B';
     uuid[9] = 'T';
-    if (argc != 2 || !parse_address(argv[1], uuid+10)) {
-        fprintf(stderr, "Expected the selected paired audio device address.\n");
+    const bool managed_presence = argc == 3 && strcmp(argv[2], "--managed-presence") == 0;
+    if ((argc != 2 && !managed_presence) || !parse_address(argv[1], uuid+10)) {
+        fprintf(stderr, "Expected the selected paired audio device address [--managed-presence].\n");
         return 2;
     }
     struct sigaction sa = {0};
@@ -146,17 +148,19 @@ int main(int argc, char **argv) {
     /* Give the SensorService/Spatializer discovery callbacks time to settle.
        The device stays enumerated during a short gap but emits no repeated or
        synthetic pose. Fresh input remains gated by the producer. */
-    uint64_t last = now_ms();
+    uint64_t last = managed_presence ? 0 : now_ms();
     const uint64_t limit = 8000;
     bool first_sent = false;
     while (!stop_requested) {
-        uint64_t now = now_ms();
-        if (now == 0 || now - last > limit) {
-            fprintf(stderr, "head pose timed out\n");
-            result = 5;
-            break;
+        if (!managed_presence) {
+            uint64_t now = now_ms();
+            if (now == 0 || now - last > limit) {
+                fprintf(stderr, "head pose timed out\n");
+                result = 5;
+                break;
+            }
         }
-        int ready = poll(fds, 2, 50);
+        int ready = poll(fds, 2, managed_presence ? -1 : 50);
         if (ready < 0 && errno == EINTR) continue;
         if (ready < 0 || (fds[0].revents & (POLLERR|POLLHUP|POLLNVAL))) {
             result = 6;
@@ -177,7 +181,7 @@ int main(int argc, char **argv) {
         if (!valid_pose(packet)) {
             fprintf(stderr, "invalid pose report\n"); result = 7; break;
         }
-        last = now_ms();
+        if (!managed_presence) last = now_ms();
         if ((state & 3) != 3) continue;
         memset(&evt, 0, sizeof evt);
         evt.type = UHID_INPUT2;

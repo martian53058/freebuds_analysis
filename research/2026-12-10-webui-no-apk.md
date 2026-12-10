@@ -360,3 +360,40 @@ The no-APK candidate compiled against Android SDK 35 and passed the
 same-route mocked retry and Java liveness tests; KernelSU staged it on the
 OnePlus 13. Hardware cold-boot acceptance without playback remains open.
 Package SHA-256: 3cde4e9d1337b8c735c07bf11eb5da66ec9ccda8aaa11c514a7543fa71f9c078.
+
+#### v0.4.7 on the owner's OnePlus 13 after reboot
+
+The boot service waited for normal unlock and matched the original enrolled
+media route. It automatically retried instead of waiting forever for a
+Bluetooth disconnect. During an idle snapshot shortly after intermittent
+playback Android reported the route tracker supported, preference enabled,
+sensor available, and actual mode disabled. A short 112-frame radio burst
+(95 writes to the native bridge, not proof of Android consuming reports)
+preceded an HVS stall. This distinguishes idle capability from active rendering
+but does not establish reproducible continuous cold-start HVS without playback.
+
+During normal playback, the automatic worker delivered genuine samples in
+`RELATIVE_WORLD`. One attempt advanced to 2,267 raw samples and 2,232 bridge
+writes, then stalled upstream. It reopened the SPP socket and delivered at
+least 888 more raw samples and 874 bridge writes with that virtual sensor retained.
+This is an observed recovery, not a guarantee of gap-free motion.
+
+### v0.4.8-rc1: retain genuine sensor identity independently of HVS liveness
+
+Automatic opted-in sessions verify the exact enrolled media route and the
+already bonded FreeBuds identity before registering one sensor. They keep its
+UHID descriptor available while Bluetooth is temporarily not supplying fresh
+poses. This does not generate a pose, change the user's per-device setting,
+force Android actual mode or start playback. The regular native feature
+switch still controls delivery. Stop, profile removal, disable or route
+change closes the parent pipe and removes the sensor. Manual sessions retain
+the old watchdog and time limit. HVS retries use stop-aware capped backoff
+and live transport state is displayed separately from Android mode.
+
+Official Android SDK 35 / NDK r27d produced the no-APK package. Seven package
+and shell checks passed on Windows with a POSIX shell. The ARM64 fake-UHID,
+fake-clock harness ran on the OnePlus 13 and passed all eight scenarios
+(including no fake input during idle). The candidate has been staged; native
+idle selection and long-run playback on this build still require reboot
+acceptance. SHA-256:
+5ed112da4384e3d9e0e7d73a437a8ad57164695cd193619945acfddf7f4a627c.

@@ -50,10 +50,10 @@ public final class HeadTrackedStereoRenderer {
         float maxDelay=(float)(sampleRate*ITD_SECONDS);
         for(int i=0;i<frames;i++){
             float inL=input[i*2]/32768.0f,inR=input[i*2+1]/32768.0f;
-            float l0=delays[0][0].process(inL,Math.max(0,-pan0)*maxDelay);
-            float r0=delays[0][1].process(inL,Math.max(0,pan0)*maxDelay);
-            float l1=delays[1][0].process(inR,Math.max(0,-pan1)*maxDelay);
-            float r1=delays[1][1].process(inR,Math.max(0,pan1)*maxDelay);
+            float l0=delays[0][0].process(inL,Math.max(0,pan0)*maxDelay);
+            float r0=delays[0][1].process(inL,Math.max(0,-pan0)*maxDelay);
+            float l1=delays[1][0].process(inR,Math.max(0,pan1)*maxDelay);
+            float r1=delays[1][1].process(inR,Math.max(0,-pan1)*maxDelay);
             output[i*2]=toPcm(0.5f*(l0*gL0+l1*gL1));
             output[i*2+1]=toPcm(0.5f*(r0*gR0+r1*gR1));
         }

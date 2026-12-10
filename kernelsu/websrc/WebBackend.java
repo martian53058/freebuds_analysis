@@ -114,7 +114,9 @@ public final class WebBackend {
         long initialPoseDeadline=begin+TimeUnit.SECONDS.toNanos(12);
         AtomicBoolean stopping=new AtomicBoolean(false);
         AtomicReference<Throwable> readerProblem=new AtomicReference<>();
-        AtomicLong forwarded=new AtomicLong();
+        AtomicLong forwarded=new AtomicLong(), rawPose=new AtomicLong(), dropped=new AtomicLong();
+        AtomicLong lastRaw=new AtomicLong(), lastReport=new AtomicLong();
+        AtomicLong maxRawGap=new AtomicLong(), maxReportGap=new AtomicLong();
         Future<?> reader=worker.submit(()->{
           try {
             InputStream in=sock.getInputStream(); byte[] buf=new byte[4096];
@@ -124,7 +126,12 @@ public final class WebBackend {
               for(Protocol.HvsEvent e:p.hvsEvents){
                 synchronized(trial) {
                   if(e.ack!=null) { trial.ack(e.ack); }
-                  else if(!stopping.get()&&trial.pose(e.pose,now/1000000L)&&System.nanoTime()-now<=500000000L) {
+                  else if(!stopping.get()) {
+                    if("direct 5A / 2B59".equals(e.pose.route)) {
+                      rawPose.incrementAndGet();
+                      recordGap(now,lastRaw,maxRawGap);
+                    }
+                    if(!trial.pose(e.pose,now/1000000L)||System.nanoTime()-now>500000000L) continue;
                     byte[] report=converter==null?null:converter.update(e.pose.values,e.pose.seq(),now);
                     if(report!=null) {
                       Process bridge=bridgeRef.get();
@@ -140,7 +147,10 @@ public final class WebBackend {
                         // must be flushed or it never reaches UHID in time.
                         nativeInput.flush();
                         forwarded.incrementAndGet();
+                        recordGap(now,lastReport,maxReportGap);
                       }
+                    } else if(converter!=null) {
+                      dropped.incrementAndGet();
                     }
                   }
                 }
@@ -161,6 +171,7 @@ public final class WebBackend {
             Thread.sleep(100);
           }
         }finally{
+          final long stoppedAt=System.nanoTime();
           stopping.set(true);
           if(attempted) {
             synchronized(trial){trial.stop();}
@@ -171,6 +182,12 @@ public final class WebBackend {
             System.out.println("hvs_frames="+trial.frames+" observed_hz="+String.format(java.util.Locale.ROOT,"%.1f",trial.rate())+
                 " start_ack="+trial.startAck+" stop_ack_candidate="+trial.stopAck+
                 " reports_to_bridge="+forwarded.get());
+            System.out.println("hvs_raw_poses="+rawPose.get()+" report_filter_drops="+dropped.get()+
+                " duplicate="+trial.duplicate+" reordered="+trial.reordered+" invalid_norm="+trial.invalidNorm+
+                " raw_max_gap_ms="+TimeUnit.NANOSECONDS.toMillis(maxRawGap.get())+
+                " bridge_max_gap_ms="+TimeUnit.NANOSECONDS.toMillis(maxReportGap.get())+
+                " last_raw_age_ms="+ageMillis(stoppedAt,lastRaw.get())+
+                " last_bridge_age_ms="+ageMillis(stoppedAt,lastReport.get()));
           }
           if(readerProblem.get()!=null)System.out.println("reader_error="+readerProblem.get().getClass().getSimpleName());
         }
@@ -182,6 +199,13 @@ public final class WebBackend {
         }
       }
     }finally{worker.shutdownNow();}
+  }
+  private static void recordGap(long now, AtomicLong previous, AtomicLong maximum) {
+    long then=previous.getAndSet(now);
+    if(then!=0L) maximum.accumulateAndGet(now-then,Math::max);
+  }
+  private static long ageMillis(long now,long timestamp) {
+    return timestamp==0L ? -1 : TimeUnit.NANOSECONDS.toMillis(Math.max(0L,now-timestamp));
   }
   private static void copyBridgeDiagnostics(Process bridge) {
     Thread diagnostics=new Thread(()->{

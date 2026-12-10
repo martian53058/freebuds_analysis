@@ -183,3 +183,27 @@ received 111 frames (29.5 Hz), forwarded 101 reports, and then timed out as
 well. No sustained Android tracking mode was verified in these attempts.
 The initial live acceptance above remains valid; it does not establish
 reliable startup after reboot. No screen automation was used.
+
+## Why tracking returned to fixed mode
+
+An already-running session was observed without interacting with the UI.
+Actual tracking was RELATIVE_WORLD at 20:55:36. At 20:55:42 actual mode
+was DISABLED while the tracker remained available, so at least one
+transient fallback preceded the later routing change. Native reporting
+had also changed. At 20:55:48 the OS entered communication mode and
+switched the same earbuds from the A2DP media route to Bluetooth SCO;
+spatialization was then unavailable. The bridge subsequently reported
+a pose timeout and the hardware session ended with 879 valid HVS poses
+(27.2 Hz) and 435 submitted reports. This was not the five-minute expiry.
+The 5-second polling cadence does not identify the initial transient
+fallback's exact cause. A later capture-only run on the restored A2DP
+media route got a start ACK but zero frames, showing that an upstream
+failure can occur without the HID bridge. The earbud's reason for
+stopping or withholding poses has not been established.
+
+The recovery prototype only resumes the same A2DP route, and only during
+the explicitly started bounded session. It leaves call routing and user
+spatializer preferences untouched, retries a fresh HVS session a bounded
+number of times when the feed stops, and adds counters for upstream and
+bridge gaps. It does not stretch pose freshness, substitute samples,
+override Android rendering behavior, or claim a native headset lifetime.

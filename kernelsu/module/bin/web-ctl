@@ -20,9 +20,24 @@ case "${1:-}" in
     case "$5" in direct|inverse) ;; *) exit 2;; esac ;;
   *) exit 2 ;;
 esac
-route=$(dumpsys media.audio_policy | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | sort -u)
+legacy_route() {
+  dumpsys media.audio_policy | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | sort -u
+}
+media_route() {
+  # Read Android's selected media strategy, not the list of connected devices.
+  dumpsys media.audio_policy | awk '
+    /-STRATEGY_MEDIA \(id:/ { media=1; next }
+    media && /Selected Device:/ { print; exit }
+    media && /-STRATEGY_/ { exit }
+  '
+}
+route=$(legacy_route)
 if ! printf '%s\n' "$route" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$' || [ "$(printf '%s\n' "$route" | wc -l)" -ne 1 ]; then
-  echo 'No unique Bluetooth A2DP audio route'; exit 4
+  case "$(media_route)" in
+    *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) echo 'session_phase=paused_communication';;
+    *) echo 'No unique Bluetooth A2DP audio route';;
+  esac
+  exit 4
 fi
 export CLASSPATH="$MODDIR/lib/web-backend.jar"
 
@@ -38,16 +53,78 @@ case "$1" in
 esac
 
 if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
-trap 'rm -f "$STATE/stop"; rmdir "$STATE/lock"' EXIT
+trap 'rm -f "$STATE/stop" "$STATE/attempt-stop"; rmdir "$STATE/lock"' EXIT
 rm -f "$STATE/stop"
 if [ "$1" = probe ]; then
   timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend probe "$route"
 elif [ "$1" = listen ]; then
-  # Validated report flow; physical axes for this profile are unverified.
+  # Match the exact original A2DP media route for the entire session. Do not
+  # move audio, turn off SCO, change preferences, or reuse stale pose reports.
+  monotonic_seconds() { read -r uptime rest </proc/uptime; printf '%s\n' "${uptime%%.*}"; }
+  is_original_media() {
+    case "$1" in
+      *"Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:$route}"*) return 0 ;;
+      *) return 1 ;;
+    esac
+  }
+  deadline=$(($(monotonic_seconds) + 300))
+  phase=
+  log_phase() {
+    if [ "$1" != "$phase" ]; then
+      phase=$1
+      printf 'session_phase=%s\n' "$phase" >>"$STATE/last.log"
+    fi
+  }
   echo 'profile=freebuds-pro-3-provisional duration_seconds=300' >"$STATE/last.log"
-  timeout 320 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" 1 2 3 direct "$MODDIR/bin/freebuds-hid-bridge" "$STATE/stop" 300 >>"$STATE/last.log" 2>&1 || rc=$?
-  tail -n 14 "$STATE/last.log"
-  exit "${rc:-0}"
+  failures=0
+  while [ ! -f "$STATE/stop" ] && [ "$(monotonic_seconds)" -lt "$deadline" ]; do
+    selected=$(media_route)
+    if ! is_original_media "$selected"; then
+      case "$selected" in
+        *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) log_phase paused_communication ;;
+        *) log_phase waiting_original_media ;;
+      esac
+      sleep 2
+      continue
+    fi
+    log_phase starting
+    rm -f "$STATE/attempt-stop"
+    started=$(monotonic_seconds)
+    timeout 315 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" 1 2 3 direct "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" 300 >>"$STATE/last.log" 2>&1 &
+    child=$!
+    paused=false
+    while kill -0 "$child" 2>/dev/null; do
+      if [ -f "$STATE/stop" ] || [ "$(monotonic_seconds)" -ge "$deadline" ]; then
+        touch "$STATE/attempt-stop"
+        break
+      fi
+      selected=$(media_route)
+      if ! is_original_media "$selected"; then
+        touch "$STATE/attempt-stop"
+        paused=true
+        case "$selected" in
+          *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) log_phase paused_communication ;;
+          *) log_phase waiting_original_media ;;
+        esac
+        break
+      fi
+      sleep 2
+    done
+    rc=0
+    wait "$child" || rc=$?
+    rm -f "$STATE/attempt-stop"
+    if [ -f "$STATE/stop" ] || [ "$(monotonic_seconds)" -ge "$deadline" ]; then break; fi
+    if [ "$paused" = true ]; then failures=0; continue; fi
+    if [ "$(($(monotonic_seconds) - started))" -ge 30 ]; then failures=0; fi
+    failures=$((failures + 1))
+    printf 'session_attempt_end=%s retry=%s\n' "$rc" "$failures" >>"$STATE/last.log"
+    if [ "$failures" -ge 3 ]; then log_phase pose_unavailable; break; fi
+    log_phase retrying_real_poses
+    sleep 3
+  done
+  log_phase ended
+  tail -n 18 "$STATE/last.log"
+  exit 0
 elif [ "$1" = capture ]; then
   timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend capture "$route" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
   tail -n 14 "$STATE/last.log"

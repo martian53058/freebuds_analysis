@@ -17,6 +17,9 @@ function run(args, timeoutMs = 55000) {
 function show(s){byId('out').textContent=s;}
 function handle(a){ show('正在检查…'); run(a).then(show,e=>show(e.message));}
 for(const id of ['status','probe','identify','route','stop']) byId(id).onclick=()=>handle(id);
+byId('reconnect').onclick=()=>{
+  if(window.confirm('将正常断开并重新连接 FreeBuds Pro 3，可能短暂中断音频。用于 HVS 无姿态或启动超时后的恢复。继续？')) handle('reconnect');
+};
 byId('enable').onclick=()=>{
   if(window.confirm('仅当系统已将虚拟头追踪器关联到当前 FreeBuds 音频路由时，才会调用 Spatializer.setHeadTrackerEnabled(true)。继续？')) handle('enable');
 };

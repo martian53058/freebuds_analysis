@@ -118,3 +118,18 @@ brief `DISABLED` sample despite tracker availability. The bridge confirmed
 host reporting and first live pose delivery; it captured 821 genuine frames
 (27.4 Hz), forwarding 806 reports. This checks the system backend, not the
 ColorOS switch's visual or interaction state or the physical axis mapping.
+
+## One-click session on the OnePlus 13
+
+The one-click release accepts no axis arguments, uses the clearly labeled
+provisional profile, and allows a five-minute session with manual stop.
+The verified CI payload was tested without screen automation. The same
+first-media-device query and head-tracker capability call as ColorOS
+Settings returned false before starting and true for the exact FreeBuds
+A2DP route at 6, 18, and 38 seconds. At each sample the system reported
+actual `RELATIVE_WORLD`. The session received 1,159 genuine frames (29.6 Hz),
+forwarded 1,139 reports, and stopped on command; after asynchronous cleanup
+the live tracker was unavailable again. Physical axes, subjective listening,
+and actual touch UI appearance were not verified. KernelSU accepted and
+staged the tested v0.4 ZIP; active files were still from the previous version
+before reboot.

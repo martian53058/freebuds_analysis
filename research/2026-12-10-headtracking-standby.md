@@ -14,3 +14,7 @@ While parked there is no RFCOMM reader, HVS start/retry, or pose conversion. The
 - The exact candidate's read-only worker was run on the target phone with a matching media route, live Spatializer OFF, route capability still present, per-device preference still true and desired mode still WORLD. Result: `hvs_selection=standby_spatial_off`. No Bluetooth transport was opened by the diagnostic, and no mode was changed.
 - Two packaging runs were identical. ZIP SHA-256 `bba1b02b72c5b2e29798523a222f53f5812a82246944d62743ccdb87b254c02c`; 144712 bytes. Staged all 15 runtime files through KernelSU and verified their hashes against the ZIP. Active backend and boot ID remained unchanged.
 - Still to verify on the rebooted target: Off and Fixed retain Settings capability while raw count stops, choosing Head tracking resumes genuine frames with the same HID, then pausing/resuming playback does not clear the choice. Check actual renderer/written counters only while playback is eligible. No power-consumption measurement yet.
+
+### Authorized reboot checkpoint
+
+A single authorized reboot completed. All 14 installed payload hashes checked against the ZIP, version v0.5.3-rc1 and current-boot service confirmed. The phone reported the enrolled target and the expected locked-before-first-unlock phase. At this checkpoint current route capability still reported present with Spatializer OFF; actual rendering was disabled. This is not a post-first-unlock stop/resume test.

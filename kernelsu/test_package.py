@@ -44,9 +44,11 @@ class PackageTest(unittest.TestCase):
         page = (root / "module/webroot/index.html").read_text(encoding="utf-8")
         self.assertIn('setHeadTrackerEnabled', route)
         self.assertIn('hasHeadTracker', route)
-        dispatch = control.index('case "$1" in\\n  probe|identify)\\n    exec timeout 20')
+        route_dispatch = control.index('  route)\\n    exec timeout 20')
+        enable_dispatch = control.index('  enable)\\n    exec timeout 20')
         lock = control.index('if ! mkdir "$STATE/lock"')
-        self.assertLess(dispatch, lock)
+        self.assertLess(route_dispatch, lock)
+        self.assertLess(enable_dispatch, lock)
         self.assertIn('id="route"', page)
         self.assertIn('id="enable"', page)
 

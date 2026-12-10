@@ -3,6 +3,8 @@ package org.freebuds.research;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
@@ -76,7 +78,35 @@ public final class RouteDiagnostic {
         target.equalsIgnoreCase((String)deviceClass.getMethod("getAddress").invoke(first));
   }
 
+  private static void listAppLabels() throws Exception {
+    Looper.prepareMainLooper();
+    PackageManager pm=systemContext().getPackageManager();
+    if(pm==null) throw new IllegalStateException("Package manager unavailable");
+    int count=0;
+    for(ApplicationInfo app:pm.getInstalledApplications(0)) {
+      String pkg=app.packageName;
+      if(!app.enabled || pkg==null || !pkg.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+") || pkg.length()>190)
+        continue;
+      String label=pkg;
+      try {
+        CharSequence value=pm.getApplicationLabel(app);
+        if(value!=null) {
+          String clean=value.toString().replaceAll("[\\p{Cntrl}\\p{Cf}]+"," ").trim();
+          if(!clean.isEmpty())label=clean.substring(0,Math.min(clean.length(),120));
+        }
+      } catch(RuntimeException ignored) {}
+      System.out.println("APP\t"+pkg+"\t"+label);
+      if(++count>=1000)break;
+    }
+  }
+
   public static void main(String[] args) {
+    if(args.length==1&&"apps-labels".equals(args[0])) {
+      try{listAppLabels();}catch(Throwable e){
+        System.out.println("apps_labels_error="+e.getClass().getSimpleName());System.exit(3);
+      }
+      return;
+    }
     if(args.length!=2 || !("check".equals(args[0]) || "formats".equals(args[0]) || "enable".equals(args[0]) || "disable-tracking".equals(args[0]) || "recenter".equals(args[0]))
         || !NativePoseReport.validAddress(args[1])) {
       System.out.println("usage: RouteDiagnostic check|formats|enable|disable-tracking|recenter A2DP_MAC");

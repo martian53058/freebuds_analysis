@@ -160,6 +160,26 @@ class Compatibility(unittest.TestCase):
         self.assertFalse(self.rate_dest.exists())
         self.assertIn(b"source_changed_or_conflict", self.call("audio-status").stdout)
 
+    def test_system_whitelist_only_uses_expected_xml_section(self):
+        original = self.call("apps-system").stdout
+        self.assertIn(b"SYSTEM\tcom.example.stock", original)
+        self.assertNotIn(b"com.example.other", original)
+        self.assertIn(b"compat_system_source=stock", original)
+        self.app_src.write_bytes(APPS.replace(b"<attribute>null</attribute>", b""))
+        bad = self.call("apps-system", check=False)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertNotIn(b"SYSTEM\t", bad.stdout)
+
+    def test_system_whitelist_does_not_misclassify_tombstoned_addition(self):
+        self.call("apps-add", "com.example.player")
+        self.call("boot")
+        self.app_src.write_bytes(self.app_dest.read_bytes())
+        self.call("apps-remove", "com.example.player")
+        shown = self.call("apps-system").stdout
+        self.assertIn(b"SYSTEM\tcom.example.stock", shown)
+        self.assertIn(b"EFFECTIVE_CUSTOM\tcom.example.player", shown)
+        self.assertNotIn(b"SYSTEM\tcom.example.player", shown)
+
 
 if __name__ == "__main__":
     unittest.main()

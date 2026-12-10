@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const backend='/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl';
 let nonce=0,inFlight=false,changing=false,snapshot={},route={},poseProfile={},compat={};
-const shortCommands=new Set(['formats','audio-status','apps-list','apps-installed','apps-clear','compat-reset','audio-rate on','audio-rate off','audio-offload on','audio-offload off','status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
+const shortCommands=new Set(['formats','audio-status','apps-list','apps-system','apps-labels','apps-installed','apps-clear','compat-reset','audio-rate on','audio-rate off','audio-offload on','audio-offload off','status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
 const phases={waiting_for_unlock:'等待首次解锁',waiting_for_bound_media:'等待已绑定耳机',waiting_for_existing_session:'已有会话',paused_by_user:'已暂停',retrying_real_poses:'重试姿态',waiting_before_retry:'退避重试',sensor_ready_waiting_host:'已注册，等待系统',forwarding_real_poses:'已送入系统',starting:'启动中',off:'未开启',pose_unavailable:'姿态暂不可用'};
 const transportLabels={connecting:'正在连接',waiting_for_real_pose:'等待真实姿态',receiving_real_poses:'收到真实姿态',waiting_in_backoff:'暂未收到，正在重试',socket_closed_or_stopping:'连接中断 / 正在恢复',ended:'会话已结束'};
 function validProfile(p){const axes=p[0].split(',');return axes.length===3&&axes.every(n=>/^-?[123]$/.test(n))&&new Set(axes.map(n=>Math.abs(Number(n)))).size===3&&/^(direct|inverse)$/.test(p[1]);}
@@ -139,7 +139,7 @@ let compatBusy=false;
 async function refreshCompat(){
   if(compatBusy)return;compatBusy=true;
   try{
-    const [a,b]=await Promise.all([exec('audio-status'),exec('apps-list')]);
+    const [a,b,system]=await Promise.all([exec('audio-status'),exec('apps-list'),exec('apps-system')]);
     const c=parse(a.text);compat=c;
     const current=(wanted,applied,caption='本次已挂载')=>applied?(wanted?caption:caption+' · 待重启撤回'):(wanted?'已安排 · 待验证':'保持系统原样');
     const ratesAvailable=yes(c.compat_supported)&&!yes(c.compat_rates_conflict);
@@ -158,8 +158,13 @@ async function refreshCompat(){
     if(yes(c.compat_rates_conflict)||yes(c.compat_apps_conflict)||yes(c.compat_offload_conflict))issues.push('检测到其他模块修改相同配置');
     put('compat-banner',!yes(c.compat_supported)?'未确认当前机型或系统覆盖环境。':issues.length?[...new Set(issues)].join('；'):'可以安排配置。文件挂载不等于每种音频都能进入头追，实际模式仍由 Android 和内容决定。');
     $('app-add').disabled=!yes(c.compat_supported)||yes(c.compat_online_list)||yes(c.compat_apps_conflict);
-    const apps=b.text.split(/\r?\n/).filter(l=>l.startsWith('CUSTOM\t')).map(l=>l.slice(7)).filter(validApp);
-    put('allowed-apps',apps.length?apps.join('\n'):'暂无自定应用。');
+    catalog.custom=new Set(b.text.split(/\r?\n/).filter(l=>l.startsWith('CUSTOM\t')).map(l=>l.slice(7)).filter(validApp));
+    catalog.stock=new Set(system.text.split(/\r?\n/).filter(l=>l.startsWith('SYSTEM\t')).map(l=>l.slice(7)).filter(validApp));
+    catalog.effective=new Set(system.text.split(/\r?\n/).filter(l=>l.startsWith('EFFECTIVE_CUSTOM\t')).map(l=>l.slice(17)).filter(validApp));
+    catalog.incomplete=system.text.includes('compat_system_source=mounted_unclassified');
+    catalog.unclassified=new Set(system.text.split(/\r?\n/).filter(l=>l.startsWith('EFFECTIVE\t')).map(l=>l.slice(10)).filter(validApp));
+    catalog.stockRead=!system.code&&!catalog.incomplete;
+    paintAppList();
   }catch(e){note(e.message,true);}finally{compatBusy=false;}
 }
 $('compat-refresh').onclick=refreshCompat;
@@ -189,14 +194,74 @@ for(const [id,cmd,confirmOn] of [
     await action(cmd+(state?' on':' off'),'设置已保存，下次开机生效。');await refreshCompat();
   };
 }
-$('installed-select').onchange=()=>{if(validApp($('installed-select').value))$('app-package').value=$('installed-select').value;};
-$('apps-load').onclick=async()=>{try{
-  const r=await exec('apps-installed'), sel=$('installed-select');
-  const items=[...new Set(r.text.split(/\r?\n/).filter(validApp))];
-  sel.replaceChildren(new Option('选择一个应用',''),...items.map(pkg=>new Option(pkg,pkg)));
-  sel.disabled=!items.length;
-  note(items.length?'本机应用列表已载入，选择后点「添加」。':'未能读取已安装的第三方应用。',!items.length);
-}catch(e){note(e.message,true);}};
+const catalog={stock:new Set(),custom:new Set(),effective:new Set(),unclassified:new Set(),installed:new Map(),stockRead:false,incomplete:false,loaded:false,loading:false,scope:'all',limit:24};
+const searchKey=s=>s.normalize('NFKC').toLocaleLowerCase().trim();
+function matchList(needle,scope,info){
+  return [...new Set([...info.stock,...info.custom,...info.effective,...info.unclassified,...info.installed.keys()])]
+    .map(pkg=>({pkg,label:info.installed.get(pkg)||'',stock:info.stock.has(pkg),custom:info.custom.has(pkg),effective:info.effective.has(pkg),unclassified:info.unclassified.has(pkg),isInstalled:info.installed.has(pkg)}))
+    .filter(x=>(scope==='all'||(scope==='system'&&x.stock)||(scope==='custom'&&(x.custom||x.effective))||(scope==='installed'&&x.isInstalled))
+      &&(!needle||searchKey(x.pkg+' '+x.label).includes(needle)))
+    .sort((x,y)=>(Number(y.custom)-Number(x.custom))||(Number(y.isInstalled)-Number(x.isInstalled))||(x.label||x.pkg).localeCompare(y.label||y.pkg,'zh-CN'));
+}
+async function appChange(pkg,remove){
+  if(!validApp(pkg))return;
+  await action((remove?'apps-remove ':'apps-add ')+pkg,remove?'已移除自定项，下次开机生效。':'已加入自定名单，下次开机生效。');
+  await refreshCompat();
+}
+function paintAppList(){
+  const rows=matchList(searchKey($('app-search').value),catalog.scope,catalog);
+  const items=rows.slice(0,catalog.limit);
+  $('app-list').replaceChildren(...items.map(r=>{
+    const li=document.createElement('li');li.className='app-row';
+    const box=document.createElement('div');box.className='app-text';
+    const name=document.createElement('strong');name.textContent=r.label||r.pkg;box.append(name);
+    if(r.label&&r.label!==r.pkg){const pkg=document.createElement('small');pkg.textContent=r.pkg;box.append(pkg);}
+    li.append(box);
+    if(r.stock&&!r.custom){const tag=document.createElement('span');tag.className='badge';tag.textContent='系统';li.append(tag);}
+    else if(r.effective&&!r.custom){const tag=document.createElement('span');tag.className='badge';tag.textContent='重启后移除';li.append(tag);}
+    else if(r.unclassified&&!r.custom){const tag=document.createElement('span');tag.className='badge';tag.textContent='当前名单';li.append(tag);}
+    else if(r.custom||r.isInstalled){
+      const btn=document.createElement('button');btn.type='button';btn.className='flat compact-action';
+      btn.textContent=r.custom?'移除':'添加';btn.setAttribute('aria-label',btn.textContent+' '+(r.label||r.pkg));
+      btn.disabled=changing||(!r.custom&&$('app-add').disabled);
+      btn.onclick=()=>appChange(r.pkg,r.custom);li.append(btn);
+    }
+    return li;
+  }));
+  $('app-more').hidden=rows.length<=catalog.limit;
+  const counts=[catalog.stockRead?'系统 '+catalog.stock.size:catalog.incomplete?'系统名单需下次启动确认':'系统名单未读到','自定 '+catalog.custom.size,catalog.loaded?'已安装 '+catalog.installed.size:(catalog.loading?'读取应用中':'已安装待查询')];
+  put('app-count',(rows.length?'找到 '+rows.length+' 项':'没有匹配的应用')+' · '+counts.join(' / '));
+}
+async function loadAppLabels(force=false){
+  if(catalog.loading||(catalog.loaded&&!force))return;
+  catalog.loading=true; paintAppList();
+  try{
+    let rows=new Map();
+    const r=await exec('apps-labels',25000);
+    if(!r.code){
+      for(const line of r.text.split(/\r?\n/)){
+        const m=/^APP\t([^\t]+)\t([^\t]+)$/.exec(line);
+        if(m&&validApp(m[1]))rows.set(m[1],m[2]);
+      }
+    }
+    if(!rows.size){
+      const ids=await exec('apps-installed');
+      for(const id of ids.text.split(/\r?\n/).filter(validApp))rows.set(id,id);
+    }
+    catalog.installed=rows;
+    catalog.loaded=!!rows.size;
+  }catch(e){note(e.message,true);}finally{catalog.loading=false;paintAppList();}
+}
+$('apps-load').onclick=()=>loadAppLabels(true);
+$('app-search').oninput=()=>{catalog.limit=24;paintAppList();};
+$('app-more').onclick=()=>{catalog.limit+=24;paintAppList();};
+for(const button of document.querySelectorAll('[data-app-scope]')){
+  button.onclick=()=>{
+    catalog.scope=button.dataset.appScope;catalog.limit=24;
+    for(const x of document.querySelectorAll('[data-app-scope]'))x.setAttribute('aria-pressed',String(x===button));
+    paintAppList();
+  };
+}
 for(const id of ['app-add','app-remove'])$(id).onclick=async()=>{
   const p=$('app-package').value.trim();
   if(!validApp(p)){note('请输入有效的 Android 应用包名。',true);return;}
@@ -206,7 +271,7 @@ for(const id of ['app-add','app-remove'])$(id).onclick=async()=>{
 for(const btn of document.querySelectorAll('[data-panel]'))btn.onclick=()=>{
   for(const button of document.querySelectorAll('[data-panel]'))button.setAttribute('aria-pressed',String(button===btn));
   for(const panel of document.querySelectorAll('.panel'))panel.hidden=panel.id!==btn.dataset.panel;
-  if(btn.dataset.panel==='calibration')refreshProfile();if(btn.dataset.panel==='diagnostic')refreshLog();if(btn.dataset.panel==='compatibility')refreshCompat();
+  if(btn.dataset.panel==='calibration')refreshProfile();if(btn.dataset.panel==='diagnostic')refreshLog();if(btn.dataset.panel==='compatibility'){refreshCompat();loadAppLabels();}
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 paint();refresh();setInterval(refresh,10000);

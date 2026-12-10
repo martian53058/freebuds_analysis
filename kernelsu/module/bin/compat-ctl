@@ -105,6 +105,42 @@ report_flags() {
     grep -E '^compat_boot_(rates|apps|offload)=' "$RESULT" || true
   fi
 }
+list_whitelist() {
+  LC_ALL=C awk '
+function valid(p){return length(p)<=190 && p~/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/}
+/^[ \t]*<filter-conf>[ \t\r]*$/ {root++}
+/^[ \t]*<\/filter-conf>[ \t\r]*$/ {closeRoot++}
+/^[ \t]*<filter-name>Multimedia_Daemon_List<\/filter-name>[ \t\r]*$/ {meta++}
+/^[ \t]*<spatializer-whitelist>[ \t\r]*$/ {groups++; if(inside||root!=1||closeRoot||meta!=1) bad=1; inside=1; next}
+/^[ \t]*<\/spatializer-whitelist>[ \t\r]*$/ {ends++; if(!inside||wantAttr) bad=1; inside=0; next}
+inside {
+ if($0~/^[ \t]*<name>[^<]+<\/name>[ \t\r]*$/){
+  if(wantAttr) bad=1; wantAttr=1; p=$0
+  sub(/^[ \t]*<name>/,"",p);sub(/<\/name>[ \t\r]*$/,"",p)
+  if(valid(p)&&!seen[p]++) names[++n]=p
+ }else if($0~/^[ \t]*<attribute>[^<]+<\/attribute>[ \t\r]*$/){if(!wantAttr) bad=1;wantAttr=0}
+ else if($0!~/^[ \t\r]*$/) bad=1
+}
+END{if(bad||groups!=1||ends!=1||inside||root!=1||closeRoot!=1||meta!=1||!n)exit 4; for(i=1;i<=n;i++) print names[i]}' "$1"
+}
+apps_system() {
+  live=$(list_whitelist "$APPS") || { echo 'compat_error=unsupported_app_list'; return 4; }
+  if active_overlay apps_hash "$APPS"; then
+    if grep -q '^stock-app=' "$RESULT"; then
+      echo 'compat_system_source=mounted_module'
+      printf '%s\n' "$live" | awk '
+        NR==FNR { if ($0 ~ /^stock-app=/) stock[substr($0, 11)]=1; next }
+        { print (($0 in stock) ? "SYSTEM" : "EFFECTIVE_CUSTOM") "\t" $0 }
+      ' "$RESULT" -
+    else
+      echo 'compat_system_source=mounted_unclassified'
+      printf '%s\n' "$live" | sed 's/^/EFFECTIVE	/'
+    fi
+  else
+    if [ -s "$ONLINE" ]; then echo 'compat_system_source=online_priority_unknown'; else echo 'compat_system_source=stock'; fi
+    printf '%s\n' "$live" | sed 's/^/SYSTEM	/'
+  fi
+}
 boot_apply() {
   # One-shot trial: if the previous boot never reached boot_completed, skip
   # on recovery so a bad experimental policy cannot cause repeated boot failures.
@@ -153,10 +189,11 @@ boot_apply() {
       echo 'compat_boot_apps=online_list_has_priority' >>"$tmp"
     elif ! base_matches "$BASE" "$APPS" || conflicts "$APPSREL"; then
       echo 'compat_boot_apps=source_changed_or_conflict' >>"$tmp"
-    elif mkdir -p "${APPSDEST%/*}" && partition_alias system_ext &&
+    elif stock_entries=$(list_whitelist "$APPS") && mkdir -p "${APPSDEST%/*}" && partition_alias system_ext &&
          "$MOD/bin/prepare-apps" "$APPS" "$LIST" "$APPSDEST" >/dev/null &&
          label_payload "$APPSDEST" u:object_r:system_file:s0; then
       printf 'apps_hash=%s\ncompat_boot_apps=prepared\n' "$(file_sha256 "$APPSDEST")" >>"$tmp"
+      printf '%s\n' "$stock_entries" | sed 's/^/stock-app=/' >>"$tmp"
       ready=true
     else
       rm -f "$APPSDEST"
@@ -215,6 +252,7 @@ case "${1:-}" in
       *) exit 2 ;;
     esac
     echo 'compat_pending=true' ;;
+  apps-system) [ "$#" -eq 1 ] || exit 2; apps_system ;;
   apps-list)
     [ "$#" -eq 1 ] || exit 2
     if [ -s "$LIST" ]; then while IFS= read -r pkg; do valid_pkg "$pkg" && printf 'CUSTOM\t%s\n' "$pkg"; done <"$LIST"; fi

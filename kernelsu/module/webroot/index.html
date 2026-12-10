@@ -10,7 +10,7 @@
 </head>
 <body><main class="wrap">
 <header class="mast">
-  <div class="brand"><span class="mark" aria-hidden="true">◉</span><span>FREEBUDS / NATIVE AUDIO</span></div>
+  <div class="brand">FreeBuds Pro 3</div>
   <span id="version" class="version">KernelSU</span>
 </header>
 <nav class="nav" aria-label="功能">
@@ -21,7 +21,7 @@
 </nav>
 <section id="home" class="panel">
   <article class="hero">
-    <p class="eyebrow">FREEBUDS PRO 3 · 一加原生空间音频</p>
+    <p class="eyebrow">头部追踪</p>
     <h1 id="headline">正在查询</h1>
     <p id="summary">读取本机追踪器、姿态输入及 Android 实际模式。</p>
     <div class="actions"><button type="button" class="primary" id="listen">启动追踪</button><button type="button" id="recenter">回正</button><button type="button" id="stop">暂停</button></div>
@@ -60,10 +60,10 @@
 </section>
 <section id="compatibility" class="panel" hidden>
   <article class="card">
-    <p class="eyebrow">NEXT-BOOT CONFIGURATION</p><h1>音频兼容</h1>
+    <h1>音频兼容</h1>
     <p>兼容设置在下次开机应用，不中断当前播放。</p>
     <p id="compat-banner" role="status">待检查机型和覆盖环境。</p>
-    <details class="compact"><summary>格式检测</summary><button type="button" id="format-test">检测当前系统</button><pre id="format-results" tabindex="0">只读检测 24 位 PCM，不播放声音。</pre></details>
+    <details class="compact"><summary>格式检测</summary><button type="button" id="format-test">检测当前系统</button><pre id="format-results" tabindex="0">只读查询 24 位 PCM 是否可空间化，不是当前输出采样率。</pre></details>
   </article>
   <article class="card">
     <div class="setting first"><div><h2>更多采样率</h2><small id="rate-state">待查询</small></div><label class="switch"><input type="checkbox" aria-label="更多采样率" id="rate-toggle" role="switch" aria-describedby="rate-state" disabled><span aria-hidden="true"></span></label></div>
@@ -75,11 +75,21 @@
   </article>
   <article class="card">
     <div class="row"><h2>应用白名单</h2><span class="badge" id="app-state">待查询</span></div>
-    <p>保留 ColorOS 原名单，只追加指定应用。加入不改变媒体本身的声道和格式；系统在线名单优先时会停止覆盖。</p>
-    <div class="fields"><label>应用包名<input type="text" spellcheck="false" id="app-package" maxlength="190" placeholder="例如 com.example.player"></label>
-    <label>已安装应用<select id="installed-select" disabled><option value="">先读取应用列表</option></select></label></div>
-    <div class="actions"><button type="button" id="apps-load">读取已安装应用</button><button type="button" id="app-add">添加</button><button type="button" id="app-remove">移除</button><button type="button" id="apps-clear">清除自定名单</button></div>
-    <pre id="allowed-apps" tabindex="0">暂无自定应用。</pre>
+    <label class="searchbox"><span aria-hidden="true"></span><input type="search" id="app-search" maxlength="100" placeholder="搜索应用名称或包名" aria-label="搜索应用名称或包名" autocomplete="off"></label>
+    <div class="app-filters" role="group" aria-label="名单筛选">
+      <button type="button" data-app-scope="all" aria-pressed="true">全部</button>
+      <button type="button" data-app-scope="system" aria-pressed="false">系统</button>
+      <button type="button" data-app-scope="custom" aria-pressed="false">自定</button>
+      <button type="button" data-app-scope="installed" aria-pressed="false">已安装</button>
+    </div>
+    <p id="app-count" class="small" aria-live="polite">正在读取本机名单。</p>
+    <ul id="app-list" class="app-list"></ul>
+    <button type="button" class="flat" id="app-more" hidden>显示更多</button>
+    <details class="compact"><summary>手动管理</summary>
+      <p>只追加本机已安装的应用，不会改动系统名单。</p>
+      <input type="text" aria-label="输入应用包名" spellcheck="false" id="app-package" maxlength="190" placeholder="例如 com.example.player">
+      <div class="actions"><button type="button" id="apps-load">重新读取应用</button><button type="button" id="app-add">添加</button><button type="button" id="app-remove">移除</button><button type="button" id="apps-clear">清除自定名单</button></div>
+    </details>
   </article>
   <details class="card"><summary>管理配置</summary><div class="actions"><button type="button" id="compat-refresh">刷新状态</button><button type="button" id="compat-reset">全部撤回</button></div><p>恢复系统原有配置，不影响配对与头追模块。</p></details>
 </section>

@@ -502,3 +502,36 @@ narrow hotfix with the same audio configuration and boot.
 
 Candidate SHA-256:
 5277ab3db72bc98e85615014466fa761dc9444a17aaa8f09aa57470a003c6471.
+
+### v0.5.2-rc1: visible app allowlist and host-triggered retry
+
+The ColorOS Settings page's resume path refreshes the stored selection and
+availability; merely entering that page did not call the mode setters in the
+inspected build. Native selection, output routing, the host's HID reporting
+request, robot-verified writes into UHID and actual listening remain separate.
+A read-only snapshot while investigating was on the speaker, not the enrolled
+FreeBuds. In an earlier FreeBuds attempt the capture produced 1,157 real poses
+before an upstream gap and a new SPP start returned ACK 1. These observations
+do not reproduce a full pause/resume failure with playback on the same route.
+
+If Android newly requests valid HID reports during the managed transport
+recovery cooldown, retry the already enrolled and active route early, capped
+to one early wake per 12 seconds. No spatial preferences are changed, no
+audio is started, and no pose is repeated or synthesized. Timestamped HID
+host-open/close, power/reporting state and UHID delivery counters now separate
+source problems from the Android host. Host, runtime route and raw pose
+validation remain unchanged and fresh physical-pose recovery still requires
+device acceptance.
+
+The dark WebUI now searches the original system allowlist, installed app
+labels/package names and module additions locally. It records pristine source
+membership at an overlay boot; stale mounted additions removed from the
+desired list are not misrepresented as stock. It never exports other
+whitelist sections or the application catalogue. Eight WebUI, eight
+compatibility and nine native lifecycle test scenarios passed in isolation.
+
+A displayed 96 kHz input and 192 kHz output can represent resampling across
+different player/mixer/renderer stages. It is not additional source detail.
+The earlier reading was corrected to 192, and this particular historical
+routing pipeline was not captured. The format panel queries eligibility,
+not current negotiated Bluetooth sampling rate.

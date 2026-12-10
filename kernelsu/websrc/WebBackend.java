@@ -104,6 +104,8 @@ public final class WebBackend {
     AtomicReference<Process> bridgeRef=new AtomicReference<>();
     AtomicBoolean healthy=new AtomicBoolean(), ownerReset=new AtomicBoolean();
     int retries=0, cooldowns=0;
+    AtomicLong hostReportRequests=new AtomicLong();
+    long lastHostWake=0;
     try {
       if(managedPresence) {
         if(stopRequested(stopFile)) return;
@@ -114,7 +116,7 @@ public final class WebBackend {
         Process bridge=new ProcessBuilder(a[6],identityAddress,"--managed-presence")
             .redirectErrorStream(true).start();
         bridgeRef.set(bridge);
-        copyBridgeDiagnostics(bridge);
+        copyBridgeDiagnostics(bridge,hostReportRequests);
       }
       if(converter!=null) System.out.println("neutral_initialization=waiting_for_still_pose");
       while(System.nanoTime()<deadline&&!stopRequested(stopFile)){
@@ -123,6 +125,7 @@ public final class WebBackend {
         if(converter!=null) converter.resetAfterTransportGap();
         healthy.set(false);
         boolean recover;
+        long requestsAtAttempt=hostReportRequests.get();
         if(managedPresence)System.out.println("hvs_transport=connecting");
         try {
           recover=runTransport(dev,a,identityAddress,stopFile,converter,bridgeRef,
@@ -151,6 +154,13 @@ public final class WebBackend {
           long resumeAt=System.nanoTime()+TimeUnit.SECONDS.toNanos(delay);
           while(System.nanoTime()<resumeAt && !stopRequested(stopFile) && bridge.isAlive()){
             if(consumeReconnect(reconnectFile))break;
+            long t=System.nanoTime();
+            if(hostReportRequests.get()!=requestsAtAttempt &&
+                (lastHostWake==0 || t-lastHostWake>=TimeUnit.SECONDS.toNanos(12))) {
+              lastHostWake=t;
+              System.out.println("hvs_recovery=android_reporting_resumed");
+              break;
+            }
             Thread.sleep(150);
           }
         }else{
@@ -328,9 +338,19 @@ public final class WebBackend {
     return timestamp==0L ? -1 : TimeUnit.NANOSECONDS.toMillis(Math.max(0L,now-timestamp));
   }
   private static void copyBridgeDiagnostics(Process bridge) {
+    copyBridgeDiagnostics(bridge,null);
+  }
+  private static void copyBridgeDiagnostics(Process bridge,AtomicLong hostReportRequests) {
     Thread diagnostics=new Thread(()->{
       try(java.io.BufferedReader b=new java.io.BufferedReader(new java.io.InputStreamReader(bridge.getInputStream()))) {
-        String line; while((line=b.readLine())!=null) System.out.println("bridge: "+line);
+        String line;
+        while((line=b.readLine())!=null) {
+          // Only the local native bridge can emit the Android host's request.
+          // This wakes an already permitted retry, not a system preference change.
+          if(hostReportRequests!=null && line.contains("native reporting on"))
+            hostReportRequests.incrementAndGet();
+          System.out.println("bridge: "+line);
+        }
       }catch(Exception ignored){}
     },"freebuds-hid-diagnostics");
     diagnostics.setDaemon(true); diagnostics.start();

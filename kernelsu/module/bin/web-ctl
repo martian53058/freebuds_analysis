@@ -25,7 +25,11 @@ redact() {
   sed -E 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[Bluetooth地址]/g; s/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[设备标识]/g'
 }
 case "${1:-}" in
-  audio-status|audio-rate|audio-offload|apps-list|apps-installed|apps-add|apps-remove|apps-clear|compat-reset)
+  apps-labels)
+    [ "$#" -eq 1 ] || exit 2
+    export CLASSPATH="$MODDIR/lib/web-backend.jar"
+    exec timeout 18 app_process /system/bin --nice-name=freebuds_apps org.freebuds.research.RouteDiagnostic apps-labels ;;
+  audio-status|audio-rate|audio-offload|apps-list|apps-system|apps-installed|apps-add|apps-remove|apps-clear|compat-reset)
     exec "$MODDIR/bin/compat-ctl" "$@" ;;
   status)
     test "$#" -eq 1
@@ -66,7 +70,7 @@ case "${1:-}" in
     # Fixed-size, allowlisted module diagnostics only; omit system/media logs.
     if [ -f "$STATE/last.log" ]; then
       tail -n 90 "$STATE/last.log" |
-        grep -E '^(profile=|session_phase=|auto_state=|hvs_|spp_connected=|neutral_|bridge: (virtual head tracker created|first live pose delivered|native reporting (on|off)))' |
+        grep -E '^(profile=|session_phase=|auto_state=|hvs_|spp_connected=|neutral_|bridge: (virtual head tracker created|first live pose delivered|native reporting (on|off)|native (host_(open|close|stop)|delivery|end) ))' |
         redact || true
     fi
     exit 0 ;;

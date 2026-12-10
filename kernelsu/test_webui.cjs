@@ -6,7 +6,10 @@ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const buttonIds=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(new Set(buttonIds).size,buttonIds.length);
-const elements=Object.fromEntries(buttonIds.map(id=>[id,{id,textContent:'',hidden:false,disabled:false,value:'',dataset:{},focus(){}}]));
+
+function item(id){return {id,textContent:'',hidden:false,disabled:false,value:'',dataset:{},children:[],focus(){},setAttribute(){},
+  append(...children){this.children.push(...children);},replaceChildren(...children){this.children=children;}};}
+const elements=Object.fromEntries(buttonIds.map(id=>[id,item(id)]));
 const nav=['home','calibration','diagnostic','compatibility'].map(panel=>({dataset:{panel},setAttribute(){}}));
 let commands=[], clipboard='', shown=0;
 const base='/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl ';
@@ -20,10 +23,13 @@ let fixture={
  'log-status':'report_enabled=true\nreport_saved=true\n',
  'audio-status':'compat_supported=true\ncompat_rate_requested=true\n',
  'apps-list':'CUSTOM\tcom.example.music\n',
+ 'apps-system':'SYSTEM\tcom.example.stock\n',
+ 'apps-labels':'APP\tcom.example.stock\t系统播放器\nAPP\tcom.example.music\t测试音乐\nAPP\tcom.example.video\t示例视频\n',
 };
 const document={
  hidden:false,getElementById:id=>elements[id],
- querySelectorAll:s=>s==='.panel'?nav.map(n=>elements[n.dataset.panel]):nav,
+ createElement:name=>item(name),
+ querySelectorAll:s=>s==='.panel'?nav.map(n=>elements[n.dataset.panel]):s==='[data-app-scope]'?[]:nav,
  addEventListener(){},
 };
 const window={confirm:()=>true};
@@ -76,7 +82,16 @@ const wait=()=>new Promise(r=>setImmediate(r));
  nav[3].onclick();await wait();await wait();
  assert.equal(elements.compatibility.hidden,false);
  assert.match(elements['rate-state'].textContent,/已安排/);
- assert.match(elements['allowed-apps'].textContent,/com.example.music/);
+ assert.match(elements['app-count'].textContent,/系统 1/);
+ assert.match(elements['app-count'].textContent,/已安装 3/);
+ elements['app-search'].value='测试音';elements['app-search'].oninput();
+ assert.equal(elements['app-list'].children.length,1);
+ assert.equal(elements['app-list'].children[0].children[0].children[0].textContent,'测试音乐');
+ elements['app-search'].value='COM.EXAMPLE.STOCK';elements['app-search'].oninput();
+ assert.equal(elements['app-list'].children.length,1);
+ assert.equal(elements['app-list'].children[0].children[1].textContent,'系统');
+ elements['app-search'].value='不存在';elements['app-search'].oninput();
+ assert.equal(elements['app-list'].children.length,0);
  assert.equal(elements['rate-toggle'].checked,true);
  assert.equal(elements['rate-toggle'].disabled,false);
  elements['app-package'].value='com.example.audio;id';const noBad=commands.length;

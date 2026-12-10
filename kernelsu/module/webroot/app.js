@@ -17,6 +17,7 @@ function run(args) {
 function show(s){byId('out').textContent=s;}
 function handle(a){ show('正在检查…'); run(a).then(show,e=>show(e.message)); }
 for(const id of ['status','probe','stop']) byId(id).onclick=()=>handle(id);
+byId('capture').onclick=()=>{if(window.confirm('启动一次 30 秒 HVS 采样，不向 Android 写入姿态。确认？'))handle('capture');};
 byId('start').onclick=()=>{
   const axes=byId('axes').value.trim().split(',').map(x=>x.trim());
   const dir=byId('dir').value;

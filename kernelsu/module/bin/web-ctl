@@ -12,7 +12,7 @@ case "${1:-}" in
     test ! -f "$STATE/last.log" || tail -n 14 "$STATE/last.log"
     exit 0 ;;
   stop) test ! -d "$STATE/lock" || touch "$STATE/stop"; exit 0 ;;
-  probe) test "$#" -eq 1 ;;
+  probe|capture) test "$#" -eq 1 ;;
   start)
     test "$#" -eq 5
     for a in "$2" "$3" "$4"; do case "$a" in 1|2|3|-1|-2|-3) ;; *) exit 2;; esac; done
@@ -30,6 +30,10 @@ fi
 export CLASSPATH="$MODDIR/lib/web-backend.jar"
 if [ "$1" = probe ]; then
   timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend probe "$route"
+elif [ "$1" = capture ]; then
+  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend capture "$route" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
+  tail -n 14 "$STATE/last.log"
+  exit "${rc:-0}"
 else
   timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$2" "$3" "$4" "$5" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
   tail -n 14 "$STATE/last.log"

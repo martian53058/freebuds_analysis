@@ -34,8 +34,9 @@ public final class WebBackend {
   }
   private static void run(String[] a) throws Exception {
     boolean probe=a.length==2&&a[0].equals("probe");
-    if((!probe&&(a.length!=8||!a[0].equals("start")))||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
-    NativePoseReport converter=probe?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
+    boolean capture=a.length==3&&a[0].equals("capture");
+    if((!probe&&!capture&&(a.length!=8||!a[0].equals("start")))||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
+    NativePoseReport converter=(probe||capture)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     if(adapter==null){System.out.println("Bluetooth service unavailable in no-APK process");System.exit(3);}
     if(!adapter.isEnabled()){System.out.println("Bluetooth disabled or not visible to no-APK process");System.exit(3);}
@@ -50,14 +51,16 @@ public final class WebBackend {
       }
       System.out.println("spp_connected=true");
       if(probe) return;
-      File stopFile=new File(a[7]);
-      Process bridge=new ProcessBuilder(a[6],a[1]).redirectErrorStream(true).start();
+      File stopFile=new File(a[capture?2:7]);
+      Process bridge=capture?null:new ProcessBuilder(a[6],a[1]).redirectErrorStream(true).start();
       try {
+        if(bridge!=null){
         Thread diagnostics=new Thread(()->{
           try(java.io.BufferedReader b=new java.io.BufferedReader(new java.io.InputStreamReader(bridge.getInputStream()))) {
             String line; while((line=b.readLine())!=null) System.out.println("bridge: "+line);
           }catch(Exception ignored){}
         });diagnostics.setDaemon(true); diagnostics.start();
+        }
         HvsSession trial=new HvsSession();
         OutputStream out=sock.getOutputStream();
         trial.begin();
@@ -75,7 +78,7 @@ public final class WebBackend {
                 synchronized(trial) {
                   if(e.ack!=null) { trial.ack(e.ack); }
                   else if(!stopping.get()&&trial.pose(e.pose,now/1000000L)&&System.nanoTime()-now<=500000000L) {
-                    byte[] report=converter.update(e.pose.values,e.pose.seq(),now);
+                    byte[] report=converter==null?null:converter.update(e.pose.values,e.pose.seq(),now);
                     if(report!=null&&bridge.isAlive()) { bridge.getOutputStream().write(report); forwarded.incrementAndGet(); }
                   }
                 }
@@ -87,7 +90,7 @@ public final class WebBackend {
         try {
           if(stopFile.isFile())return;
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
-          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&bridge.isAlive()) {
+          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&(bridge==null||bridge.isAlive())) {
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
             Thread.sleep(100);
           }
@@ -106,8 +109,10 @@ public final class WebBackend {
           if(readerProblem.get()!=null)System.out.println("reader_error="+readerProblem.get().getClass().getSimpleName());
         }
       }finally{
+        if(bridge!=null){
         try{bridge.getOutputStream().close();}catch(Exception ignored){}
         bridge.destroy();
+        }
       }
     }finally{worker.shutdownNow();}
   }

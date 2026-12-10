@@ -227,3 +227,9 @@ backend waits for a short window of steady, consecutive real samples to
 define neutral. Recenter is a separate explicit call to Android's native
 Spatializer, guarded by the live FreeBuds media route and tracking state. It
 does not fix an unvalidated earbud-axis mapping or prove perceived centering.
+
+### v0.4.3-rc1 device update payload
+
+The candidate combines the dormant-service scripts with the byte-identical Java and native binaries validated by CI 48553164232 (8543738). The later sequence-window tightening is intentionally not included in this candidate. Startup still waits for steady real poses and the WebUI exposes Android recenter. A repeated local build produced the same ZIP. Candidate SHA-256: f012fca9b49fe7c681a4fba89891f35b808d050171f7dfbebcadaa84f1e181db.
+
+KernelSU accepted the USB-staged package on PJZ110; the on-device ZIP digest and staged worker, Java, bridge, and WebUI hashes matched. No reboot or activation was performed in this installation step.

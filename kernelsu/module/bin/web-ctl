@@ -20,27 +20,32 @@ case "${1:-}" in
     case "$5" in direct|inverse) ;; *) exit 2;; esac ;;
   *) exit 2 ;;
 esac
-if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
-trap 'rm -f "$STATE/stop"; rmdir "$STATE/lock"' EXIT
-rm -f "$STATE/stop"
 route=$(dumpsys media.audio_policy | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | sort -u)
 if ! printf '%s\n' "$route" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$' || [ "$(printf '%s\n' "$route" | wc -l)" -ne 1 ]; then
   echo 'No unique Bluetooth A2DP audio route'; exit 4
 fi
 export CLASSPATH="$MODDIR/lib/web-backend.jar"
+
+# Read-only route/identity checks and the explicit per-device enable operation
+# must remain callable while the HVS -> UHID session is running.
 case "$1" in
   probe|identify)
-    timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend "$1" "$route" ;;
+    exec timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend "$1" "$route" ;;
   route)
-    timeout 20 app_process /system/bin --nice-name=freebuds_route_check org.freebuds.research.RouteDiagnostic check "$route" ;;
+    exec timeout 20 app_process /system/bin --nice-name=freebuds_route_check org.freebuds.research.RouteDiagnostic check "$route" ;;
   enable)
-    timeout 20 app_process /system/bin --nice-name=freebuds_route_enable org.freebuds.research.RouteDiagnostic enable "$route" ;;
-  capture)
-    timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend capture "$route" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
-    tail -n 14 "$STATE/last.log"
-    exit "${rc:-0}" ;;
-  start)
-    timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$2" "$3" "$4" "$5" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
-    tail -n 14 "$STATE/last.log"
-    exit "${rc:-0}" ;;
+    exec timeout 20 app_process /system/bin --nice-name=freebuds_route_enable org.freebuds.research.RouteDiagnostic enable "$route" ;;
 esac
+
+if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
+trap 'rm -f "$STATE/stop"; rmdir "$STATE/lock"' EXIT
+rm -f "$STATE/stop"
+if [ "$1" = capture ]; then
+  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend capture "$route" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
+  tail -n 14 "$STATE/last.log"
+  exit "${rc:-0}"
+else
+  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$2" "$3" "$4" "$5" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
+  tail -n 14 "$STATE/last.log"
+  exit "${rc:-0}"
+fi

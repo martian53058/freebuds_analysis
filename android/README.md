@@ -56,10 +56,11 @@ This optional path is separate from the app-local renderer:
 4. Approve the KernelSU Root prompt. The APK connects to an abstract
    SOCK_SEQPACKET socket; the daemon checks the peer UID and accepts only this
    app.
-5. The daemon creates an AOSP HID head-tracker device only after it measures
-   101 consecutive real packets at >=50 Hz with no inter-packet gap above 40 ms.
-   It removes the device if the source drops below the threshold or no fresh
-   sample arrives for 500 ms. Stop the bridge or stop HVS to destroy the device.
+5. The daemon creates an AOSP HID head-tracker device after the first valid
+   real pose packet. There is no 50 Hz source-rate gate; reports follow the
+   actual HVS cadence and the host-requested HID interval. It removes the
+   device only if no fresh sample arrives for 500 ms. Stop the bridge or stop
+   HVS to destroy the device.
 6. The module grants the Sensor HAL only the hidraw directory/device access
    needed for dynamic HID sensors. After starting the bridge, run
    `su -c /system/bin/freebuds-headtracker-diagnose` to check `/dev/hidraw*`,
@@ -67,13 +68,15 @@ This optional path is separate from the app-local renderer:
    registration. The ROM must already include `CONFIG_HIDRAW=y` and the
    Dynamic Sensor HAL; the module cannot add a missing vendor HAL.
 
-**Important current blocker:** the last reported real-device HVS stream was
-about 29.6 Hz, below AOSP's 50 Hz minimum. With that stream, the KernelSU
-daemon intentionally does not expose the HID device. It does not upsample,
-interpolate, duplicate or fabricate poses. The HVS packet has no independent
-sensor timestamp, so angular velocity is estimated from monotonic packet
-arrival times; coalesced frames with indistinguishable arrival times are
-skipped.
+**Low-rate compatibility mode:** the last reported real-device HVS stream was
+about 29.6 Hz, below AOSP's 50 Hz target/requirement. The KernelSU daemon now
+allows the HID device to be created and forwards genuine samples at that
+actual cadence. It does not upsample, interpolate, duplicate or fabricate
+poses. A ColorOS Sensor HAL or Spatializer may still reject or ignore a
+sub-50 Hz source, so successful device creation is not proof of system-wide
+spatial audio. The HVS packet has no independent sensor timestamp, so angular
+velocity is estimated from monotonic packet arrival times; coalesced frames
+with indistinguishable arrival times are skipped.
 
 The HID descriptor uses a zero persistent UUID (standalone) and does not
 spoof the FreeBuds Bluetooth identity. AOSP permits a standalone tracker to be

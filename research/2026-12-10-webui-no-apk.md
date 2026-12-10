@@ -293,3 +293,18 @@ packaging tests passed; the deterministic ZIP SHA-256 is
 6ab3f2f46bc01a14437ac3dd0a80714b5ca2d34302e864c71fe739bcd62ab0de.
 Real axis mapping and long-duration onboard stability have not yet been
 verified. The v0.4.5-rc1 update was staged without a second restart.
+
+After the approved second reboot, the active v0.4.5-rc1 hashes matched and
+the watcher waited for first unlock. With no KernelSU Manager process
+running, an automatic attempt reached native RELATIVE_WORLD on the verified
+FreeBuds media route. An actual recenter request returned successfully; at
+21:55:29 the native controller logged both Head and Screen recenter from
+recenter, separately from its first-onPose reference. This is system-level
+verification, not a physical directional or listening test.
+
+Upstream loss remains: one attempt showed 107 raw poses, then no new raw
+pose for 8,136 ms at shutdown. A later live attempt forwarded 465 of 482
+raw poses, and both raw and bridge input had stopped for 8,078 ms at the
+bridge timeout. This was not the old five-minute limit or WebUI freeze.
+The longer session behavior could not be validated through five minutes
+of uninterrupted real pose delivery in this test.

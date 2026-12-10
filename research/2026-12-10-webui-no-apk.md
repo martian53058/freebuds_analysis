@@ -98,3 +98,13 @@ test used a muted real 48 kHz 5.1 track on the verified FreeBuds A2DP route
 and a provisional axis mapping. It verifies native integration, not physical
 axis calibration, subjective listening quality, or protocol rate compliance.
 The module is manually initiated, with a bounded 30-second session.
+
+## Installed v0.3 boot verification
+
+The signed-off reboot completed on the OnePlus 13. ADB confirmed a changed
+boot ID and `sys.boot_completed=1`. KernelSU's active module reported
+`version=0.3.0-webui`, with neither a disable nor a remove marker, and the
+installed WebUI backend `status` command ran successfully. Spatial audio was
+active but head tracking was unavailable at idle, as expected before starting
+the manual bridge session. This reboot check did not repeat the live audio
+acceptance test above or validate the physical axis mapping.

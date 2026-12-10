@@ -480,3 +480,12 @@ analysis. Added JVM tests for renderer math and PCM16 WAV parsing. Android
 CI must pass before the prototype is considered build-verified; real-phone
 axis calibration, audio latency and listening tests remain outstanding.
 See research/2026-12-10-android-native-rendering-route.md.
+
+
+### v0.4 CI verification — 2026-12-10
+
+- Android research client workflow 48505852237: SUCCESS. The standalone JVM suite, Android unit tests, and debug APK assembly all passed.
+- Debug APK artifact 16383611269 (30-day retention): https://github.com/martian53058/freebuds_analysis/actions/runs/48505852237
+- Reverse-engineering functional workflow 48505852042: SUCCESS.
+- The first v0.4 Android workflow exposed that the independent JVM test source set did not include the new renderer/WAV core. Added both pure-Java classes to android/protocol-test/build.gradle; the subsequent full workflow passed.
+- This verifies compilation and host-side tests only. No phone audio playback, coordinate calibration, latency or listening result has been measured.

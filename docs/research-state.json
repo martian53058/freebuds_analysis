@@ -1617,6 +1617,17 @@
     "full_hrtf": false,
     "third_party_app_audio": false,
     "hardware_audio_verified": false,
-    "next": "calibrate yaw axis/sign on ordinary Android hardware, measure audio latency and listening result, then evaluate licensed SOFA/HRTF"
+    "next": "calibrate yaw axis/sign on ordinary Android hardware, measure audio latency and listening result, then evaluate licensed SOFA/HRTF",
+    "ci": {
+      "android_workflow_run": 48505852237,
+      "android_workflow_conclusion": "success",
+      "standalone_jvm_tests": "passed",
+      "android_unit_tests": "passed",
+      "debug_apk_assembly": "passed",
+      "debug_apk_artifact_id": 16383611269,
+      "reverse_engineering_workflow_run": 48505852042,
+      "reverse_engineering_workflow_conclusion": "success",
+      "hardware_audio_verified": false
+    }
   }
 }

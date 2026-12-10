@@ -301,3 +301,5 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
 - Added a calibrated yaw-axis/sign two-speaker stereo-stage renderer and JVM tests.
 - Explicitly documented that ordinary APKs cannot inject SPP poses into Android's system Spatializer/Sensor HAL and that this prototype only renders audio selected within the app.
 - Preserved explicit HVS consent and the 30-second trial limit; no new headset commands or firmware changes.
+
+- CI: Android workflow 48505852237 passed standalone JVM tests, Android unit tests and debug APK assembly; artifact 16383611269. Reverse-engineering workflow 48505852042 passed. The standalone test source set was updated to compile the new pure-Java renderer and WAV parser.

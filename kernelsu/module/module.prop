@@ -1,6 +1,6 @@
 id=freebuds_hvs_headtracker
 name=FreeBuds Pro 3 HVS Head Tracker
-version=0.1.0-experimental
-versionCode=1
+version=0.2.0-webui-experimental
+versionCode=2
 author=FreeBuds Analysis contributors
-description=Manual head-tracker bridge for OnePlus 13 (PJZ110), Android 17. No boot service or system overlays.
+description=Experimental FreeBuds HVS WebUI for OnePlus 13. No external APK, vendor overlays, or boot service. Native audio acceptance is pending.

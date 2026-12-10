@@ -233,3 +233,14 @@ does not fix an unvalidated earbud-axis mapping or prove perceived centering.
 The candidate combines the dormant-service scripts with the byte-identical Java and native binaries validated by CI 48553164232 (8543738). The later sequence-window tightening is intentionally not included in this candidate. Startup still waits for steady real poses and the WebUI exposes Android recenter. A repeated local build produced the same ZIP. Candidate SHA-256: f012fca9b49fe7c681a4fba89891f35b808d050171f7dfbebcadaa84f1e181db.
 
 KernelSU accepted the USB-staged package on PJZ110; the on-device ZIP digest and staged worker, Java, bridge, and WebUI hashes matched. No reboot or activation was performed in this installation step.
+
+After the approved reboot, the new boot completed and the active service,
+control script, DEX, HID bridge and WebUI hashes matched the rc1 archive.
+The boot hook exposed the private mode-0600 request endpoint with the
+current boot ID. An explicit request through the same entry point used by
+WebUI started the HVS worker outside the application cgroup with no freezer
+wait. The active FreeBuds media route was verified. SPP connected and the
+earbuds acknowledged start in an attempt, but no raw poses were received
+in the bounded verification, including retries. The test session was
+stopped; no live HID tracker or recenter action was verified. This separates
+successful boot/worker isolation from the remaining upstream pose issue.

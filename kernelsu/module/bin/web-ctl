@@ -25,6 +25,8 @@ redact() {
   sed -E 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[Bluetooth地址]/g; s/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[设备标识]/g'
 }
 case "${1:-}" in
+  audio-status|audio-rate|audio-offload|apps-list|apps-installed|apps-add|apps-remove|apps-clear|compat-reset)
+    exec "$MODDIR/bin/compat-ctl" "$@" ;;
   status)
     test "$#" -eq 1
     printf 'module_version='
@@ -95,7 +97,7 @@ case "${1:-}" in
     auto_route=$2
     set -- listen ;;
 
-  probe|identify|route|enable|disable-tracking|recenter|capture|listen|profile|request-reconnect) test "$#" -eq 1 ;;
+  probe|identify|route|formats|enable|disable-tracking|recenter|capture|listen|profile|request-reconnect) test "$#" -eq 1 ;;
   profile-save)
     [ "$#" -eq 5 ] && valid_profile "$2" "$3" "$4" "$5" || exit 2 ;;
   start)
@@ -158,6 +160,8 @@ case "$1" in
     exit 0 ;;
   identify)
     exec timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend "$1" "$route" ;;
+  formats)
+    exec timeout 20 app_process /system/bin --nice-name=freebuds_format_check org.freebuds.research.RouteDiagnostic formats "$route" ;;
   route)
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_check org.freebuds.research.RouteDiagnostic check "$route" ;;
   recenter)

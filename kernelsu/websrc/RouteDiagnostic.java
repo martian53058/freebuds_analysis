@@ -77,9 +77,9 @@ public final class RouteDiagnostic {
   }
 
   public static void main(String[] args) {
-    if(args.length!=2 || !("check".equals(args[0]) || "enable".equals(args[0]) || "disable-tracking".equals(args[0]) || "recenter".equals(args[0]))
+    if(args.length!=2 || !("check".equals(args[0]) || "formats".equals(args[0]) || "enable".equals(args[0]) || "disable-tracking".equals(args[0]) || "recenter".equals(args[0]))
         || !NativePoseReport.validAddress(args[1])) {
-      System.out.println("usage: RouteDiagnostic check|enable|disable-tracking|recenter A2DP_MAC");
+      System.out.println("usage: RouteDiagnostic check|formats|enable|disable-tracking|recenter A2DP_MAC");
       System.exit(2);
     }
     boolean enable="enable".equals(args[0]), disable="disable-tracking".equals(args[0]), recenter="recenter".equals(args[0]);
@@ -109,6 +109,26 @@ public final class RouteDiagnostic {
       Class<?> attributesClass=Class.forName("android.media.AudioDeviceAttributes");
       Constructor<?> ctor=attributesClass.getConstructor(int.class,int.class,String.class);
       Object target=ctor.newInstance(2,AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,route);
+      if("formats".equals(args[0])) {
+        if(!matchesCurrentMedia(audio,attributesClass,route)||!route.equalsIgnoreCase(identity)) {
+          System.out.println("format_probe_error=route_mismatch");
+          System.exit(4);
+        }
+        AudioAttributes media=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
+        for(int rate:new int[]{44100,48000,88200,96000,176400,192000}) {
+          for(int channels:new int[]{2,6}) {
+            try {
+              AudioFormat format=new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_24BIT_PACKED)
+                  .setSampleRate(rate).setChannelMask(channels==2?AudioFormat.CHANNEL_OUT_STEREO:AudioFormat.CHANNEL_OUT_5POINT1)
+                  .build();
+              System.out.println("pcm24_"+rate+"_"+channels+"ch="+spatializer.canBeSpatialized(media,format));
+            } catch(IllegalArgumentException ignored) {
+              System.out.println("pcm24_"+rate+"_"+channels+"ch=false");
+            }
+          }
+        }
+        return;
+      }
       boolean has=invokeBoolean(spatializer,"hasHeadTracker",new Class<?>[]{attributesClass},target);
       boolean trackerEnabled=invokeBoolean(spatializer,"isHeadTrackerEnabled",new Class<?>[]{attributesClass},target);
 

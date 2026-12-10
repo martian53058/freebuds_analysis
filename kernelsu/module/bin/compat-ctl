@@ -1,0 +1,233 @@
+#!/system/bin/sh
+# Optional, reversible compatibility settings. Boot runs before Hybrid Mount.
+set -eu
+umask 077
+MOD=$(CDPATH= cd -- "${0%/*}/.." && pwd)
+STATE=/data/adb/freebuds_hvs_webui
+MODULES=/data/adb/modules
+AUDIO=/odm/etc/audio/audio_module_config_primary.xml
+APPS=/system_ext/etc/Multimedia_Daemon_List.xml
+ONLINE=/data/oplus/multimedia/Multimedia_Daemon_Online_List.xml
+AUDIOREL=odm/etc/audio/audio_module_config_primary.xml
+APPSREL=system_ext/etc/Multimedia_Daemon_List.xml
+AUDIODEST="$MOD/system/$AUDIOREL"
+APPSDEST="$MOD/system/$APPSREL"
+[ "$(id -u)" = 0 ] && [ ! -L "$STATE" ] || exit 4
+mkdir -p "$STATE"
+RATES="$STATE/compat-rates"
+LIST="$STATE/compat-apps"
+BASE="$STATE/compat-apps-base"
+OFFLOAD="$STATE/compat-offload"
+RESULT="$STATE/compat-applied"
+hash() { sha256sum "$1" | cut -d ' ' -f 1; }
+fingerprint() { getprop ro.build.fingerprint; }
+valid_pkg() {
+  [ "${#1}" -le 190 ] &&
+    printf '%s\n' "$1" | grep -qE '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$'
+}
+supported() {
+  [ "$(getprop ro.product.model)" = PJZ110 ] &&
+    [ "$(getprop ro.build.version.sdk)" = 37 ] &&
+    [ -x /data/adb/metamodule/hybrid-mount ] &&
+    [ -r "$AUDIO" ] && [ -r "$APPS" ]
+}
+conflicts() {
+  for d in "$MODULES"/*; do
+    [ -d "$d" ] && [ "$d" != "$MOD" ] && [ ! -e "$d/disable" ] && [ ! -e "$d/remove" ] || continue
+    if [ "$1" = offload ]; then
+      if [ -f "$d/system.prop" ] && grep -qE '^[[:space:]]*audio\.offload\.disable=' "$d/system.prop"; then return 0; fi
+      continue
+    fi
+    if [ -e "$d/system/$1" ] || [ -e "$d/$1" ]; then return 0; fi
+  done
+  return 1
+}
+record_base() {
+  fp=$(fingerprint)
+  [ -n "$fp" ] || return 1
+  digest=$(hash "$2")
+  [ "${#digest}" -eq 64 ] || return 1
+  tmp=$(mktemp "$STATE/compat-base.XXXXXXXX")
+  printf '%s %s\n' "$fp" "$digest" >"$tmp"
+  mv -f "$tmp" "$1"
+}
+base_matches() {
+  [ -f "$1" ] &&
+  read -r expected_fp expected_sha unused <"$1" &&
+  [ -z "$unused" ] &&
+  [ "$expected_fp" = "$(fingerprint)" ] && [ "$expected_sha" = "$(hash "$2")" ]
+}
+active_overlay() {
+  [ -r "$RESULT" ] &&
+    grep -qFx "boot_id=$(cat /proc/sys/kernel/random/boot_id)" "$RESULT" &&
+    grep -qFx "$1=$(hash "$2")" "$RESULT"
+}
+check_payload_links() {
+  for d in "$MOD/system" "$MOD/system/odm" "$MOD/system/odm/etc" "$MOD/system/odm/etc/audio" "$MOD/system/system_ext" "$MOD/system/system_ext/etc"; do
+    [ ! -L "$d" ] || return 1
+  done
+}
+label_payload() {
+  chmod 0644 "$1" && chown 0:0 "$1" && chcon "$2" "$1"
+}
+# Allow a single exact rooted path as a compatibility alias under Hybrid Mount.
+partition_alias() {
+  if [ -L "$MOD/$1" ]; then [ "$(readlink "$MOD/$1")" = "./system/$1" ]; return; fi
+  [ ! -e "$MOD/$1" ] || return 1
+  ln -s "./system/$1" "$MOD/$1"
+}
+report_flags() {
+  supported && echo 'compat_supported=true' || true
+  [ ! -s "$RATES" ] || echo 'compat_rate_requested=true'
+  [ ! -s "$LIST" ] || echo 'compat_apps_requested=true'
+  [ ! -s "$OFFLOAD" ] || echo 'compat_offload_requested=true'
+  [ ! -s "$ONLINE" ] || echo 'compat_online_list=true'
+  if [ "$(getprop audio.offload.disable)" = true ]; then echo 'compat_offload_effective=true'; fi
+  if active_overlay rate_hash "$AUDIO"; then echo 'compat_rates_mounted=true'; fi
+  if active_overlay apps_hash "$APPS"; then echo 'compat_apps_mounted=true'; fi
+  if conflicts "$AUDIOREL"; then echo 'compat_rates_conflict=true'; fi
+  if conflicts "$APPSREL"; then echo 'compat_apps_conflict=true'; fi
+  if conflicts offload; then echo 'compat_offload_conflict=true'; fi
+  if [ -r "$RESULT" ] && grep -qFx "boot_id=$(cat /proc/sys/kernel/random/boot_id)" "$RESULT"; then
+    grep -E '^compat_boot_(rates|apps|offload)=' "$RESULT" || true
+  fi
+}
+boot_apply() {
+  # One-shot trial: if the previous boot never reached boot_completed, skip
+  # on recovery so a bad experimental policy cannot cause repeated boot failures.
+  touch "$MOD/skip_mount"
+  check_payload_links || exit 4
+  rm -f "$AUDIODEST" "$APPSDEST"
+  tmp=$(mktemp "$STATE/compat-result.XXXXXXXX")
+  now=$(cat /proc/sys/kernel/random/boot_id)
+  printf 'boot_id=%s\n' "$now" >"$tmp"
+  trap 'mv -f "$tmp" "$RESULT"' EXIT
+  if [ -e "$STATE/compat-trial" ]; then
+    echo 'compat_boot_rates=recovery_guard' >>"$tmp"
+    echo 'compat_boot_apps=recovery_guard' >>"$tmp"
+    echo 'compat_boot_offload=recovery_guard' >>"$tmp"
+    exit 0
+  fi
+  [ -s "$RATES" ] || [ -s "$LIST" ] || [ -s "$OFFLOAD" ] || exit 0
+  supported || { echo 'compat_boot_rates=unsupported_environment' >>"$tmp"; exit 0; }
+  echo "$now" >"$STATE/compat-trial"
+  ready=false
+  if [ -s "$RATES" ]; then
+    if ! base_matches "$RATES" "$AUDIO" || conflicts "$AUDIOREL"; then
+      echo 'compat_boot_rates=source_changed_or_conflict' >>"$tmp"
+    elif mkdir -p "${AUDIODEST%/*}" && partition_alias odm &&
+         "$MOD/bin/prepare-rates" "$AUDIO" "$AUDIODEST" >/dev/null &&
+         label_payload "$AUDIODEST" u:object_r:vendor_configs_file:s0; then
+      printf 'rate_hash=%s\ncompat_boot_rates=prepared\n' "$(hash "$AUDIODEST")" >>"$tmp"
+      ready=true
+    else
+      rm -f "$AUDIODEST"
+      echo 'compat_boot_rates=not_prepared' >>"$tmp"
+    fi
+  fi
+  if [ -s "$LIST" ]; then
+    if [ -s "$ONLINE" ]; then
+      echo 'compat_boot_apps=online_list_has_priority' >>"$tmp"
+    elif ! base_matches "$BASE" "$APPS" || conflicts "$APPSREL"; then
+      echo 'compat_boot_apps=source_changed_or_conflict' >>"$tmp"
+    elif mkdir -p "${APPSDEST%/*}" && partition_alias system_ext &&
+         "$MOD/bin/prepare-apps" "$APPS" "$LIST" "$APPSDEST" >/dev/null &&
+         label_payload "$APPSDEST" u:object_r:system_file:s0; then
+      printf 'apps_hash=%s\ncompat_boot_apps=prepared\n' "$(hash "$APPSDEST")" >>"$tmp"
+      ready=true
+    else
+      rm -f "$APPSDEST"
+      echo 'compat_boot_apps=not_prepared' >>"$tmp"
+    fi
+  fi
+  if [ -s "$OFFLOAD" ]; then
+    if [ "$(cat "$OFFLOAD")" = "$(fingerprint)" ] && ! conflicts offload &&
+       /data/adb/ksu/bin/resetprop -n audio.offload.disable true; then
+      echo 'compat_boot_offload=prepared' >>"$tmp"
+    else
+      echo 'compat_boot_offload=source_changed_or_conflict' >>"$tmp"
+    fi
+  fi
+  if [ "$ready" = true ]; then rm -f "$MOD/skip_mount"; fi
+}
+case "${1:-}" in
+  audio-status) [ "$#" -eq 1 ] || exit 2; report_flags ;;
+  audio-rate)
+    [ "$#" -eq 2 ] || exit 2
+    case "$2" in
+      on)
+        supported && ! conflicts "$AUDIOREL" || { echo 'compat_error=unsupported_or_conflict'; exit 4; }
+        if ! active_overlay rate_hash "$AUDIO"; then
+          testout=$(mktemp "$STATE/compat-test.XXXXXXXX")
+          if ! "$MOD/bin/prepare-rates" "$AUDIO" "$testout" >/dev/null; then
+            rm -f "$testout"; echo 'compat_error=unsupported_rate_profile'; exit 4
+          fi
+          rm -f "$testout"
+          record_base "$RATES" "$AUDIO"
+        else
+          [ -s "$RATES" ] || {
+            # If disabled during this boot, wait for stock rather than treating
+            # the old overlay as a clean baseline.
+            echo 'compat_error=restore_stock_first'; exit 4;
+          }
+        fi
+        ;;
+      off) rm -f "$RATES" ;;
+      *) exit 2 ;;
+    esac
+    echo 'compat_pending=true' ;;
+  audio-offload)
+    [ "$#" -eq 2 ] || exit 2
+    case "$2" in
+      on)
+        supported && ! conflicts offload || { echo 'compat_error=unsupported_or_conflict'; exit 4; }
+        fp=$(fingerprint); [ -n "$fp" ] || exit 4
+        tmp=$(mktemp "$STATE/compat-offload.XXXXXXXX")
+        printf '%s\n' "$fp" >"$tmp"
+        mv -f "$tmp" "$OFFLOAD" ;;
+      off) rm -f "$OFFLOAD" ;;
+      *) exit 2 ;;
+    esac
+    echo 'compat_pending=true' ;;
+  apps-list)
+    [ "$#" -eq 1 ] || exit 2
+    if [ -s "$LIST" ]; then while IFS= read -r pkg; do valid_pkg "$pkg" && printf 'CUSTOM\t%s\n' "$pkg"; done <"$LIST"; fi
+    ;;
+  apps-installed)
+    [ "$#" -eq 1 ] || exit 2
+    pm list packages -3 | sed -n 's/^package://p' | sort -u | head -n 800 ;;
+  apps-add|apps-remove)
+    [ "$#" -eq 2 ] && valid_pkg "$2" || { echo 'compat_error=bad_package'; exit 2; }
+    lock="$STATE/compat-list-lock"
+    mkdir "$lock" || exit 3
+    trap 'rmdir "$lock"' EXIT
+    if [ "$1" = apps-add ]; then
+      supported && [ ! -s "$ONLINE" ] && ! conflicts "$APPSREL" || { echo 'compat_error=unsupported_online_or_conflict'; exit 4; }
+      pm path "$2" 2>/dev/null | grep -q '^package:' || { echo 'compat_error=app_not_installed'; exit 4; }
+    fi
+    new=$(mktemp "$STATE/compat-list.XXXXXXXX")
+    if [ -s "$LIST" ]; then awk -v pkg="$2" '$0!=pkg' "$LIST" >"$new"; fi
+    if [ "$1" = apps-add ]; then
+      printf '%s\n' "$2" >>"$new"
+      if [ "$(wc -l <"$new")" -gt 128 ]; then rm -f "$new"; exit 4; fi
+      if ! active_overlay apps_hash "$APPS"; then
+        testout=$(mktemp "$STATE/compat-test.XXXXXXXX")
+        if ! "$MOD/bin/prepare-apps" "$APPS" "$new" "$testout" >/dev/null; then
+          rm -f "$testout" "$new"; echo 'compat_error=unsupported_app_list'; exit 4
+        fi
+        rm -f "$testout"
+        record_base "$BASE" "$APPS"
+      else
+        if [ ! -s "$BASE" ]; then rm -f "$new"; echo 'compat_error=restore_stock_first'; exit 4; fi
+      fi
+    fi
+    mv -f "$new" "$LIST"
+    echo 'compat_pending=true' ;;
+  apps-clear) [ "$#" -eq 1 ] || exit 2; rm -f "$LIST"; echo 'compat_pending=true' ;;
+  compat-reset)
+    [ "$#" -eq 1 ] || exit 2
+    rm -f "$RATES" "$OFFLOAD" "$LIST" "$BASE" "$STATE/compat-trial"
+    echo 'compat_pending=true' ;;
+  boot) [ "$#" -eq 1 ] || exit 2; boot_apply ;;
+  *) exit 2 ;;
+esac

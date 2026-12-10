@@ -18,4 +18,8 @@ if [ -f "$MODPATH/bin/web-ctl" ]; then
   [ -s "$MODPATH/bin/auto-ctl" ] || abort "! Auto-resume control is missing"
   set_perm "$MODPATH/bin/auto-ctl" 0 0 0755
   set_perm "$MODPATH/service.sh" 0 0 0755
+  for helper in bin/compat-ctl bin/prepare-rates bin/prepare-apps post-fs-data.sh boot-completed.sh; do
+    [ -s "$MODPATH/$helper" ] || abort "! Compatibility helper missing: $helper"
+    set_perm "$MODPATH/$helper" 0 0 0755
+  done
 fi

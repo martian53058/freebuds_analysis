@@ -430,3 +430,46 @@ acceptance. SHA-256:
   remain unverified. There is no through-playback stability guarantee.
   Package SHA-256:
   6c81588252201e2b22947026c344e9e749b26e49050a5e2cab13736e22c6438f.
+
+### v0.5.0-rc1: optional Sony-style audio compatibility controls
+
+The owner's OnePlus 13 uses AIDL audio policy. The live 48 kHz spatializer
+output profile matched its /odm/etc/audio/audio_module_config_primary.xml.
+ColorOS has one spatializer whitelist in
+/system_ext/etc/Multimedia_Daemon_List.xml. The original contains 223 name and
+attribute pairs. The Sony example uses these same classes of adjustments but
+its configuration belongs to a different ROM revision; no Sony or OEM XML
+is included in this package.
+
+The compatibility tab independently stages the following for the **next
+boot**; all are opt-in and initially unset:
+
+1. Extend only the existing spatializer output samplingRates attribute to
+   include 88.2, 96, 176.4 and 192 kHz; keep existing 48 kHz and all formats,
+   channels and flags.
+2. In a separate explicit experiment, disable compressed audio offload via
+   the boot-scoped audio.offload.disable property. This may affect battery
+   life or player compatibility and does not force upmixing.
+3. Add chosen installed packages to the ColorOS whitelist without replacing
+   stock names or changing its other sections. An online list or known
+   competing module blocks this override.
+
+Payloads are generated from the phone's pre-mount ROM on exact pinned base
+hash and fingerprint. A failed-boot marker prevents automatic reapplication
+if a prior trial did not reach boot completed. Changes do not mount remotely
+in the WebUI process, restart services, or write either OEM source file.
+
+A read-only actual routing query on the owner's existing stock-configured
+audio path reported PCM 24-bit 5.1 eligible at 44.1/48/88.2/96/176.4/192 kHz
+while PCM 24-bit stereo was ineligible across all six. This API result is
+not a guarantee about every player: content channels, rendering flags,
+offload behavior and OEM policies are separate. More advertised rates and
+whitelisting do not by themselves convert stereo music into 5.1.
+
+Official SDK/NDK build, 13 package/generator/policy scenarios, and eight
+WebUI model scenarios passed. Offline comparison with the device's original
+files proved a one-attribute rate diff and a pair-only whitelist insertion.
+Real mount, HAL playback, and player-specific changes are not verified until
+individual options are chosen and tested after reboot. No overlay is enabled
+by installation alone. Candidate SHA-256:
+d831fa9d5620b354863ece920f8cce59eb462408cc900b4b674be0e8c0b40c18.

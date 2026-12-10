@@ -32,7 +32,9 @@ def package(binary, output, dex=None):
             jar.writestr(item, dex.read_bytes())
         files["lib/web-backend.jar"] = (0o644, stream.getvalue())
         files["bin/auto-ctl"] = (0o755, (HERE / "module/bin/auto-ctl").read_bytes().replace(b"\r\n", b"\n"))
-        files["service.sh"] = (0o755, (HERE / "module/service.sh").read_bytes().replace(b"\r\n", b"\n"))
+        for helper in ("bin/compat-ctl", "bin/prepare-rates", "bin/prepare-apps",
+                       "service.sh", "post-fs-data.sh", "boot-completed.sh"):
+            files[helper] = (0o755, (HERE / "module" / helper).read_bytes().replace(b"\r\n", b"\n"))
         files["bin/web-ctl"] = (0o755, (HERE / "module/bin/web-ctl").read_bytes().replace(b"\r\n", b"\n"))
         for name in ("index.html", "app.js", "style.css"):
             files["webroot/" + name] = (0o644, (HERE / "module/webroot" / name).read_bytes())

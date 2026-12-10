@@ -16,6 +16,7 @@
 <nav class="nav" aria-label="功能">
   <button type="button" data-panel="home" aria-controls="home" aria-pressed="true">状态</button>
   <button type="button" data-panel="calibration" aria-controls="calibration" aria-pressed="false">校准</button>
+  <button type="button" data-panel="compatibility" aria-controls="compatibility" aria-pressed="false">兼容</button>
   <button type="button" data-panel="diagnostic" aria-controls="diagnostic" aria-pressed="false">诊断</button>
 </nav>
 <section id="home" class="panel">
@@ -55,6 +56,35 @@
     <div class="actions"><button type="button" id="start">30 秒试听</button><button type="button" class="primary" id="profile-save">保存供下次使用</button><button type="button" id="profile-reset">恢复临时默认</button></div>
     <ol class="steps"><li>固定手机，播放能启用头追的内容，保持低音量。</li><li>以正前方为基准，分别小幅右转、仰头、向右侧倾，再回到中间。应是同一声源保持在原方向，没有反转或跨轴。</li><li>先用试听验证。有偏移先回正，有反向再改轴。保存只影响下次会话，默认轴向未经这副耳机物理标定。</li></ol>
   </article>
+</section>
+<section id="compatibility" class="panel" hidden>
+  <article class="card">
+    <p class="eyebrow">NEXT-BOOT CONFIGURATION</p><h1>音频兼容</h1>
+    <p>默认保持系统原样。这里只安排下次开机的可撤回配置，不会重启，不会立即改变正在播放的音频。</p>
+    <p id="compat-banner" role="status">待检查机型和覆盖环境。</p>
+    <div class="actions"><button type="button" id="format-test">检查当前系统的格式兼容</button></div>
+    <pre id="format-results" tabindex="0">只读测试 24 位 PCM，分别检查双声道和 5.1；不播放音频。</pre>
+    <button type="button" id="compat-refresh">刷新兼容状态</button>
+  </article>
+  <article class="card">
+    <div class="row"><h2>全局音频 · 更多采样率</h2><span class="badge" id="rate-state">待查询</span></div>
+    <p>在本机空间音频端口原有 48 kHz 之外，试加 88.2、96、176.4、192 kHz。不更改蓝牙编码器、声道或系统原文件。</p>
+    <div class="actions"><button type="button" id="rate-on">安排扩展采样率</button><button type="button" id="rate-off">恢复原采样率</button></div>
+  </article>
+  <article class="card">
+    <div class="row"><h2>全局音频 · 混音兼容</h2><span class="badge" id="offload-state">待查询</span></div>
+    <p>单独关闭压缩音频硬件卸载，尝试让绕过空间音频的媒体进入软件音频路径。可能增加耗电；不等于强制所有媒体使用头追。</p>
+    <div class="actions"><button type="button" id="offload-on">安排关闭卸载</button><button type="button" id="offload-off">恢复系统卸载</button></div>
+  </article>
+  <article class="card">
+    <div class="row"><h2>应用白名单</h2><span class="badge" id="app-state">待查询</span></div>
+    <p>保留 ColorOS 原名单，只追加指定应用。加入不改变媒体本身的声道和格式；系统在线名单优先时会停止覆盖。</p>
+    <div class="fields"><label>应用包名<input type="text" spellcheck="false" id="app-package" maxlength="190" placeholder="例如 com.example.player"></label>
+    <label>已安装应用<select id="installed-select" disabled><option value="">先读取应用列表</option></select></label></div>
+    <div class="actions"><button type="button" id="apps-load">读取已安装应用</button><button type="button" id="app-add">添加</button><button type="button" id="app-remove">移除</button><button type="button" id="apps-clear">清除自定名单</button></div>
+    <pre id="allowed-apps" tabindex="0">暂无自定应用。</pre>
+  </article>
+  <article class="card"><h2>恢复原配置</h2><p>保留头追模块与配对信息，仅撤回以上兼容改动；下次开机恢复系统原有配置。</p><button type="button" id="compat-reset">撤回所有兼容配置</button></article>
 </section>
 <section id="diagnostic" class="panel" hidden>
   <article class="card">

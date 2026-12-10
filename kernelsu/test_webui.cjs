@@ -7,7 +7,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const buttonIds=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(new Set(buttonIds).size,buttonIds.length);
 const elements=Object.fromEntries(buttonIds.map(id=>[id,{id,textContent:'',hidden:false,disabled:false,value:'',dataset:{},focus(){}}]));
-const nav=['home','calibration','diagnostic'].map(panel=>({dataset:{panel},setAttribute(){}}));
+const nav=['home','calibration','diagnostic','compatibility'].map(panel=>({dataset:{panel},setAttribute(){}}));
 let commands=[], clipboard='', shown=0;
 const base='/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl ';
 const common='service_ready=true\nsession_active=true\nauto_device_enabled=true\nmodule_version=0.4.9-rc1\n';
@@ -18,6 +18,8 @@ let fixture={
  profile:'profile_axes=2,1,-3\nprofile_direction=inverse\nprofile_custom=true\n',
  report:'hvs_transport=waiting_in_backoff AA:BB:CC:DD:EE:FF',
  'log-status':'report_enabled=true\nreport_saved=true\n',
+ 'audio-status':'compat_supported=true\ncompat_rate_requested=true\n',
+ 'apps-list':'CUSTOM\tcom.example.music\n',
 };
 const document={
  hidden:false,getElementById:id=>elements[id],
@@ -70,6 +72,18 @@ const wait=()=>new Promise(r=>setImmediate(r));
  assert.equal(elements.diagnostic.hidden,false);
  await elements['copy-report'].onclick();
  assert.match(clipboard,/waiting_in_backoff/);assert.doesNotMatch(clipboard,/AA:BB:CC:DD:EE:FF/);
+ shown++;
+ nav[3].onclick();await wait();await wait();
+ assert.equal(elements.compatibility.hidden,false);
+ assert.match(elements['rate-state'].textContent,/已安排/);
+ assert.match(elements['allowed-apps'].textContent,/com.example.music/);
+ assert.equal(elements['rate-on'].disabled,true);
+ elements['app-package'].value='com.example.audio;id';const noBad=commands.length;
+ await elements['app-add'].onclick();assert.equal(commands.length,noBad);
+ elements['app-package'].value='com.example.audio';await elements['app-add'].onclick();
+ assert.ok(commands.includes('apps-add com.example.audio'));
+ await elements['offload-on'].onclick();assert.ok(commands.includes('audio-offload on'));
+ await elements['compat-reset'].onclick();assert.ok(commands.includes('compat-reset'));
  shown++;
  document.hidden=true;
  const last=commands.length;await elements.status.onclick();

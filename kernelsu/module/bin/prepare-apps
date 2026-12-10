@@ -1,0 +1,54 @@
+#!/system/bin/sh
+# Append configured package names to this ROM's one spatializer whitelist.
+set -eu
+[ "$#" -eq 3 ] || exit 2
+source=$1 additions=$2 dest=$3
+[ -s "$source" ] && [ -f "$additions" ] && [ ! -L "$dest" ] || exit 2
+if [ -e "$dest" ] && { [ "$source" -ef "$dest" ] || [ "$additions" -ef "$dest" ]; }; then exit 2; fi
+umask 077
+tmp=$(mktemp "$dest.XXXXXXXX")
+trap 'rm -f "$tmp"' EXIT
+trap 'exit 2' HUP INT TERM
+if ! LC_ALL=C awk -v apps="$additions" '
+function valid(p) {return length(p)<=190 && p ~ /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/}
+BEGIN {
+  while((next_line=getline p <apps)>0){
+    if(!valid(p)||++count>128){invalid=1;break}
+    if(!requested[p]++){wanted[++num]=p}
+  }
+  if(next_line<0)invalid=1
+  close(apps)
+}
+/^[ \t]*<filter-conf>[ \t\r]*$/ {opened++}
+/^[ \t]*<\/filter-conf>[ \t\r]*$/ {closed++}
+/^[ \t]*<filter-name>Multimedia_Daemon_List<\/filter-name>[ \t\r]*$/ {identified++}
+/^[ \t]*<spatializer-whitelist>[ \t\r]*$/ {
+  groups++; if(inside||opened!=1||closed||identified!=1) invalid=1
+  inside=1; expecting=0; print;next
+}
+/^[ \t]*<\/spatializer-whitelist>[ \t\r]*$/ {
+  endings++; if(!inside||expecting||!stock) invalid=1
+  for(i=1;i<=num;i++) if(!seen[wanted[i]]){
+    print "        <name>" wanted[i] "</name>"
+    print "        <attribute>null</attribute>"
+  }
+  inside=0; print;next
+}
+inside {
+  if($0~/^[ \t]*<name>[^<]+<\/name>[ \t\r]*$/){
+    if(expecting)invalid=1
+    stock++; expecting=1
+    v=$0;sub(/^[ \t]*<name>/,"",v);sub(/<\/name>[ \t\r]*$/,"",v);seen[v]=1
+  }else if($0~/^[ \t]*<attribute>[^<]+<\/attribute>[ \t\r]*$/){
+    if(!expecting)invalid=1
+    expecting=0
+  }else if($0!~/^[ \t\r]*$/)invalid=1
+}
+{print}
+END { if(invalid||groups!=1||endings!=1||inside||opened!=1||closed!=1||identified!=1) exit 4 }
+' "$source" >"$tmp"; then
+  echo 'unsupported_spatializer_whitelist' >&2
+  exit 4
+fi
+chmod 0644 "$tmp"
+mv -f "$tmp" "$dest"

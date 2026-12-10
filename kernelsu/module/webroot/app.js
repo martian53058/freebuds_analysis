@@ -2,11 +2,12 @@
 const $=id=>document.getElementById(id);
 const backend='/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl';
 let nonce=0,inFlight=false,changing=false,snapshot={},route={},poseProfile={};
-const shortCommands=new Set(['status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
+const shortCommands=new Set(['formats','audio-status','apps-list','apps-installed','apps-clear','compat-reset','audio-rate on','audio-rate off','audio-offload on','audio-offload off','status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
 const phases={waiting_for_unlock:'等待首次解锁',waiting_for_bound_media:'等待已绑定耳机',waiting_for_existing_session:'已有会话',paused_by_user:'已暂停',retrying_real_poses:'重试姿态',waiting_before_retry:'退避重试',sensor_ready_waiting_host:'已注册，等待系统',forwarding_real_poses:'已送入系统',starting:'启动中',off:'未开启',pose_unavailable:'姿态暂不可用'};
 const transportLabels={connecting:'正在连接',waiting_for_real_pose:'等待真实姿态',receiving_real_poses:'收到真实姿态',waiting_in_backoff:'暂未收到，正在重试',socket_closed_or_stopping:'连接中断 / 正在恢复',ended:'会话已结束'};
 function validProfile(p){const axes=p[0].split(',');return axes.length===3&&axes.every(n=>/^-?[123]$/.test(n))&&new Set(axes.map(n=>Math.abs(Number(n)))).size===3&&/^(direct|inverse)$/.test(p[1]);}
-function checked(s){if(shortCommands.has(s))return s;const m=/^(profile-save|start) (-?[123]) (-?[123]) (-?[123]) (direct|inverse)$/.exec(s);if(m&&validProfile([m.slice(2,5).join(','),m[5]]))return s;throw new Error('未授权的模块指令');}
+function validApp(s){return s.length<=190&&/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(s);}
+function checked(s){if(shortCommands.has(s))return s;const pkg=/^(?:apps-add|apps-remove) ([^ ]+)$/.exec(s);if(pkg&&validApp(pkg[1]))return s;const m=/^(profile-save|start) (-?[123]) (-?[123]) (-?[123]) (direct|inverse)$/.exec(s);if(m&&validProfile([m.slice(2,5).join(','),m[5]]))return s;throw new Error('未授权的模块指令');}
 function exec(s,ms=22000){return new Promise((resolve,reject)=>{
   if(typeof window.ksu?.exec!=='function'){reject(new Error('请在 KernelSU 管理器中打开此模块的 WebUI。'));return;}
   const id='__freebuds_'+Date.now()+'_'+(++nonce);
@@ -70,7 +71,8 @@ async function action(cmd,msg,{show=false,long=false}={}){
   try{
     const results=await exec(cmd,long?55000:22000);
     if(show)put('out',redact(results.text)||'没有报告。');
-    if(results.code)note('操作没有完成。'+(show?' 请查看下方报告。':' 请确认目标耳机、会话状态和系统开关。'),true);
+    const codes={unsupported_or_conflict:'当前系统不支持该覆盖，或有其他启用的模块修改同一项。',unsupported_rate_profile:'当前 ROM 的空间音频端口与预期配置不同，未更改。',unsupported_online_or_conflict:'目前有在线白名单优先、模块冲突，或无法确认设备环境。',restore_stock_first:'本次启动还在使用旧覆盖，请先恢复系统原配置。',app_not_installed:'应用包名在本机未找到。',unsupported_app_list:'当前系统白名单结构无法安全处理。',bad_package:'不是有效的 Android 应用包名。'};
+    if(results.code)note(codes[parse(results.text).compat_error]||('操作没有完成。'+(show?' 请查看下方报告。':' 请确认目标耳机、会话状态和系统开关。')),true);
     else note(msg);
   }catch(e){note(e.message,true);}finally{changing=false;paint();await refresh();}
 }
@@ -109,10 +111,62 @@ $('copy-report').onclick=async()=>{try{
   put('out',safe||'暂无数据。');
   try{await navigator.clipboard.writeText(safe);note('已复制脱敏报告。');}catch(_){$('out').focus();note('报告已显示，本机剪贴板不可用，可选择文字复制。');}
 }catch(e){note(e.message,true);}};
+const bootReasons={source_changed_or_conflict:'ROM 已更新或存在覆盖冲突',recovery_guard:'保护模式：上次试验启动未完成',online_list_has_priority:'系统在线名单优先',not_prepared:'未能准备覆盖',unsupported_environment:'环境不受支持'};
+let compatBusy=false;
+async function refreshCompat(){
+  if(compatBusy)return;compatBusy=true;
+  try{
+    const [a,b]=await Promise.all([exec('audio-status'),exec('apps-list')]);
+    const c=parse(a.text);
+    const current=(wanted,applied,caption='本次已挂载')=>applied?(wanted?caption:caption+' · 待重启撤回'):(wanted?'已安排 · 待验证':'保持系统原样');
+    put('rate-state',current(yes(c.compat_rate_requested),yes(c.compat_rates_mounted)));
+    put('offload-state',current(yes(c.compat_offload_requested),yes(c.compat_offload_effective),'硬件卸载已关闭'));
+    put('app-state',current(yes(c.compat_apps_requested),yes(c.compat_apps_mounted)));
+    const issues=[c.compat_boot_rates,c.compat_boot_apps,c.compat_boot_offload].map(x=>bootReasons[x]).filter(Boolean);
+    if(yes(c.compat_online_list))issues.push('检测到系统在线名单');
+    if(yes(c.compat_rates_conflict)||yes(c.compat_apps_conflict)||yes(c.compat_offload_conflict))issues.push('检测到其他模块修改相同配置');
+    put('compat-banner',!yes(c.compat_supported)?'未确认当前机型或系统覆盖环境。':issues.length?[...new Set(issues)].join('；'):'可以安排配置。文件挂载不等于每种音频都能进入头追，实际模式仍由 Android 和内容决定。');
+    $('rate-on').disabled=!yes(c.compat_supported)||yes(c.compat_rates_conflict)||yes(c.compat_rate_requested);
+    $('offload-on').disabled=!yes(c.compat_supported)||yes(c.compat_offload_conflict)||yes(c.compat_offload_requested);
+    $('app-add').disabled=!yes(c.compat_supported)||yes(c.compat_online_list)||yes(c.compat_apps_conflict);
+    const apps=b.text.split(/\r?\n/).filter(l=>l.startsWith('CUSTOM\t')).map(l=>l.slice(7)).filter(validApp);
+    put('allowed-apps',apps.length?apps.join('\n'):'暂无自定应用。');
+  }catch(e){note(e.message,true);}finally{compatBusy=false;}
+}
+$('compat-refresh').onclick=refreshCompat;
+$('format-test').onclick=async()=>{try{
+  const r=await exec('formats'),supported=parse(r.text);
+  if(r.code){put('format-results','先将 FreeBuds 设为媒体输出，再检测。');return;}
+  const label=x=>x==='true'?'可空间化':x==='false'?'系统不匹配':'未报告';
+  const rates=[44100,48000,88200,96000,176400,192000];
+  put('format-results',rates.map(hz=>(hz/1000)+' kHz  |  双声道 '+label(supported['pcm24_'+hz+'_2ch'])+'  /  5.1 '+label(supported['pcm24_'+hz+'_6ch'])).join('\n'));
+}catch(e){note(e.message,true);}};
+for(const [id,cmd,question] of [
+  ['rate-on','audio-rate on','安排下次开机扩展系统空间音频端口采样率？如果遇到播放异常，可在这里撤回。'],
+  ['rate-off','audio-rate off'],
+  ['offload-on','audio-offload on','安排下次开机关闭全局硬件卸载？可能增加耗电或影响个别播放器。'],
+  ['offload-off','audio-offload off'],
+  ['apps-clear','apps-clear','仅清除本模块追加的应用？系统原名单不变。'],
+  ['compat-reset','compat-reset','撤回所有兼容配置？手机不会立即重启。']
+])$(id).onclick=async()=>{if(question&&!window.confirm(question))return;await action(cmd,'设置已保存，下次开机后验证。');await refreshCompat();};
+$('installed-select').onchange=()=>{if(validApp($('installed-select').value))$('app-package').value=$('installed-select').value;};
+$('apps-load').onclick=async()=>{try{
+  const r=await exec('apps-installed'), sel=$('installed-select');
+  const items=[...new Set(r.text.split(/\r?\n/).filter(validApp))];
+  sel.replaceChildren(new Option('选择一个应用',''),...items.map(pkg=>new Option(pkg,pkg)));
+  sel.disabled=!items.length;
+  note(items.length?'本机应用列表已载入，选择后点「添加」。':'未能读取已安装的第三方应用。',!items.length);
+}catch(e){note(e.message,true);}};
+for(const id of ['app-add','app-remove'])$(id).onclick=async()=>{
+  const p=$('app-package').value.trim();
+  if(!validApp(p)){note('请输入有效的 Android 应用包名。',true);return;}
+  await action((id==='app-add'?'apps-add ':'apps-remove ')+p,'应用名单已保存，下次开机后验证。');
+  await refreshCompat();
+};
 for(const btn of document.querySelectorAll('[data-panel]'))btn.onclick=()=>{
   for(const button of document.querySelectorAll('[data-panel]'))button.setAttribute('aria-pressed',String(button===btn));
   for(const panel of document.querySelectorAll('.panel'))panel.hidden=panel.id!==btn.dataset.panel;
-  if(btn.dataset.panel==='calibration')refreshProfile();if(btn.dataset.panel==='diagnostic')refreshLog();
+  if(btn.dataset.panel==='calibration')refreshProfile();if(btn.dataset.panel==='diagnostic')refreshLog();if(btn.dataset.panel==='compatibility')refreshCompat();
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 paint();refresh();setInterval(refresh,10000);

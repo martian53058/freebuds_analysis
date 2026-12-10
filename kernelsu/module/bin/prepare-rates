@@ -1,0 +1,71 @@
+#!/system/bin/sh
+# Emit a scoped ROM-derived compatibility override. Does not mount or enable it.
+set -eu
+[ "$#" -eq 2 ] || { echo 'usage: prepare-rates SOURCE DEST' >&2; exit 2; }
+source=$1
+dest=$2
+[ -f "$source" ] && [ -s "$source" ] && [ ! -L "$dest" ] || exit 2
+[ ! -e "$dest" ] || ! [ "$source" -ef "$dest" ] || exit 2
+umask 077
+tmp=$(mktemp "$dest.XXXXXXXX")
+trap 'rm -f "$tmp"' EXIT
+trap 'exit 2' HUP INT TERM
+if ! LC_ALL=C awk '
+BEGIN { inside=0; comments=0; ports=0; profiles=0; bad=0 }
+{
+  line=$0
+  # This ROM has line-oriented tags. Remove comments for matching, without
+  # altering the original bytes emitted for untouched lines.
+  scan=""
+  while (length(line)) {
+    if (comments) {
+      off=index(line,"-->")
+      if (!off) break
+      comments=0; line=substr(line,off+3)
+    } else {
+      off=index(line,"<!--")
+      if (!off) { scan=scan line; break }
+      scan=scan substr(line,1,off-1)
+      comments=1; line=substr(line,off+4)
+    }
+  }
+  if (scan ~ /^[ \t]*<mixPort[ \t]/ && scan ~ /[ \t]name="spatializer"/) {
+    if (inside || scan !~ /[ \t]role="source"/ || scan !~ /[ \t]flags="SPATIALIZER"/ ||
+        scan !~ />[ \t\r]*$/ || scan ~ /\/>[ \t\r]*$/ || scan != $0) bad=1
+    ports++; inside=1; print; next
+  }
+  if (inside && scan ~ /^[ \t]*<profile[ \t]/) {
+    if (scan != $0 || scan !~ /\/>[ \t\r]*$/ ||
+        scan !~ /[ \t]channelLayouts="LAYOUT_STEREO"/ ||
+        scan !~ /[ \t]formatType="PCM"/ || scan !~ /[ \t]pcmType="INT_24_BIT"/ ||
+        !match(scan, /[ \t]samplingRates="[0-9]+([ \t]+[0-9]+)*"/)) {
+      bad=1; print; next
+    }
+    profiles++
+    off=RSTART; len=RLENGTH; attr=substr(scan,off,len)
+    value=attr; sub(/^[ \t]samplingRates="/,"",value); sub(/"$/,"",value)
+    n=split(value,rates,/[ \t]+/)
+    for (key in found) delete found[key]
+    for (i=1;i<=n;i++) {
+      if (rates[i] !~ /^(48000|88200|96000|176400|192000)$/ || found[rates[i]]) bad=1
+      found[rates[i]]=1
+    }
+    if (!found["48000"]) bad=1
+    if (!found["88200"]) value=value " 88200"
+    if (!found["96000"]) value=value " 96000"
+    if (!found["176400"]) value=value " 176400"
+    if (!found["192000"]) value=value " 192000"
+    $0=substr($0,1,off-1) substr(attr,1,1) "samplingRates=\"" value "\"" substr($0,off+len)
+    print; next
+  }
+  if (inside && scan ~ /^[ \t]*<\/mixPort>[ \t\r]*$/) { inside=0; print; next }
+  if (inside && scan !~ /^[ \t\r]*$/) bad=1
+  print
+}
+END { if (ports!=1 || inside || comments || profiles!=1 || bad) exit 1 }
+' "$source" >"$tmp"; then
+  echo 'unsupported_spatializer_layout' >&2
+  exit 4
+fi
+chmod 0644 "$tmp"
+mv -f "$tmp" "$dest"

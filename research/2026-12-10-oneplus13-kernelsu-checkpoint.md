@@ -33,3 +33,5 @@ the observed upstream rate was about 29.6 Hz, which does not prove compliance
 or successful spatial audio.
 
 After a separately approved reboot, the phone returned online and Android reported boot complete. The bridge executable was present in KernelSU's active module directory and no disable or removal marker was set. The passive module was enabled, but the live pose-to-system-audio path was not tested after reboot.
+
+The owner-authorized companion installation was confirmed on PJZ110: package `org.freebuds.research.ksu`, version `0.5-kernelsu-experimental`, and the app's main screen opened. KernelSU authorization for the app was not changed or verified. No live system audio acceptance was performed.

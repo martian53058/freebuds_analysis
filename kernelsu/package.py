@@ -1,5 +1,6 @@
 """Build the passive KernelSU ZIP from a pinned Android NDK."""
 import argparse
+import io
 import os
 from pathlib import Path
 import platform
@@ -11,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 NDK_VERSION = "27.3.13750724"
 
 
-def package(binary, output):
+def package(binary, output, dex=None):
     payload = binary.read_bytes()
     if len(payload) < 64 or payload[:6] != b"\x7fELF\x02\x01" or int.from_bytes(payload[18:20], "little") != 183:
         raise ValueError("expected a little-endian AArch64 ELF executable")
@@ -23,6 +24,14 @@ def package(binary, output):
         "skip_mount": (0o644, b""),
         "bin/freebuds-hid-bridge": (0o755, payload),
     }
+    if dex is not None:
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as jar:
+            jar.writestr(zipfile.ZipInfo("classes.dex"), dex.read_bytes())
+        files["lib/web-backend.jar"] = (0o644, stream.getvalue())
+        files["bin/web-ctl"] = (0o755, (HERE / "module/bin/web-ctl").read_bytes().replace(b"\r\n", b"\n"))
+        for name in ("index.html", "app.js", "style.css"):
+            files["webroot/" + name] = (0o644, (HERE / "module/webroot" / name).read_bytes())
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w") as archive:
         for name, (mode, data) in sorted(files.items()):
@@ -36,6 +45,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ndk", type=Path, default=os.getenv("ANDROID_NDK_HOME"))
     parser.add_argument("--output", type=Path, default=Path("dist/freebuds-hvs-headtracker.zip"))
+    parser.add_argument("--web-dex", type=Path, help="Compiled no-APK WebUI backend dex")
     args = parser.parse_args()
     host = {"Linux": "linux-x86_64", "Darwin": "darwin-x86_64", "Windows": "windows-x86_64"}[platform.system()]
     if args.ndk is None:
@@ -52,7 +62,7 @@ def main():
         subprocess.run([str(tools / ("clang" + suffix)), "--target=aarch64-linux-android28", "-std=c11",
                         "-O2", "-Wall", "-Wextra", "-ffile-prefix-map=" + str(HERE) + "=kernelsu", "-Wl,--build-id=none",
                         str(HERE / "native/bridge.c"), "-lm", "-o", str(binary)], check=True)
-        package(binary, args.output)
+        package(binary, args.output, args.web_dex)
 
 
 if __name__ == "__main__":

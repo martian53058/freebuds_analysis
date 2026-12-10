@@ -1,0 +1,29 @@
+'use strict';
+const byId = id => document.getElementById(id);
+const command = '/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl';
+let counter = 0;
+function run(args) {
+  return new Promise((resolve,reject)=>{
+    if (typeof window.ksu?.exec !== 'function') return reject(new Error('请从 KernelSU Manager 打开模块 WebUI'));
+    const callback = '__hvsWeb'+Date.now()+'_'+(++counter);
+    let timer;
+    const clear = () => { clearTimeout(timer); delete window[callback]; };
+    window[callback]=(code,out,err)=>{clear();resolve((code ? '退出码 '+code+'\n' : '') + (out || err || '完成'));};
+    timer=setTimeout(()=>{clear();reject(new Error('超时，试验会自行结束'));},55000);
+    try { window.ksu.exec(command+' '+args,'{}',callback); }
+    catch(e){clear();reject(e);}
+  });
+}
+function show(s){byId('out').textContent=s;}
+function handle(a){ show('正在检查…'); run(a).then(show,e=>show(e.message)); }
+for(const id of ['status','probe','stop']) byId(id).onclick=()=>handle(id);
+byId('start').onclick=()=>{
+  const axes=byId('axes').value.trim().split(',').map(x=>x.trim());
+  const dir=byId('dir').value;
+  if(axes.length!==3||axes.some(x=>!(/^-?[123]$/).test(x))||new Set(axes.map(Math.abs)).size!==3||!['direct','inverse'].includes(dir)){
+    return show('请填写互不重复的实测三轴，并选择四元数方向。');
+  }
+  if(window.confirm('只对当前连接的 FreeBuds Pro 3 启动一次 HVS 试验，最长 30 秒。确认？')) handle('start '+axes.join(' ')+' '+dir);
+};
+handle('status');
+

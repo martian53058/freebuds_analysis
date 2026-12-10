@@ -1,0 +1,38 @@
+#!/system/bin/sh
+set -eu
+MODDIR=$(CDPATH= cd -- "${0%/*}/.." && pwd)
+STATE=/data/adb/freebuds_hvs_webui
+umask 077
+mkdir -p "$STATE"
+case "${1:-}" in
+  status)
+    test ! -d "$STATE/lock" || echo 'session_active=true'
+    dumpsys audio | grep -E 'mSpatLevel:|mActualHeadTrackingMode:|headtracker available:' || true
+    dumpsys sensorservice | grep -F 'FreeBuds HVS Bridge' || true
+    test ! -f "$STATE/last.log" || tail -n 14 "$STATE/last.log"
+    exit 0 ;;
+  stop) test ! -d "$STATE/lock" || touch "$STATE/stop"; exit 0 ;;
+  probe) test "$#" -eq 1 ;;
+  start)
+    test "$#" -eq 5
+    for a in "$2" "$3" "$4"; do case "$a" in 1|2|3|-1|-2|-3) ;; *) exit 2;; esac; done
+    test "${2#-}" != "${3#-}" && test "${2#-}" != "${4#-}" && test "${3#-}" != "${4#-}" || exit 2
+    case "$5" in direct|inverse) ;; *) exit 2;; esac ;;
+  *) exit 2 ;;
+esac
+if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
+trap 'rm -f "$STATE/stop"; rmdir "$STATE/lock"' EXIT
+rm -f "$STATE/stop"
+route=$(dumpsys media.audio_policy | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | sort -u)
+if ! printf '%s\n' "$route" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$' || [ "$(printf '%s\n' "$route" | wc -l)" -ne 1 ]; then
+  echo 'No unique Bluetooth A2DP audio route'; exit 4
+fi
+export CLASSPATH="$MODDIR/lib/web-backend.jar"
+if [ "$1" = probe ]; then
+  timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend probe "$route"
+else
+  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$2" "$3" "$4" "$5" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
+  tail -n 14 "$STATE/last.log"
+  exit "${rc:-0}"
+fi
+

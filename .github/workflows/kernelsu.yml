@@ -13,15 +13,34 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile no-APK WebUI backend
+        run: |
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          api="$sdk/platforms/android-35/android.jar"
+          tool="$sdk/build-tools/35.0.0/d8"
+          test -f "$api" && test -x "$tool"
+          mkdir -p /tmp/freebuds-web-classes /tmp/freebuds-web-dex
+          src=android/app/src/main/java/org/freebuds/research
+          javac -encoding UTF-8 --release 8 -cp "$api" -d /tmp/freebuds-web-classes \
+            "$src/Protocol.java" "$src/HvsSession.java" "$src/NativePoseReport.java" kernelsu/websrc/WebBackend.java
+          mapfile -d '' classes < <(find /tmp/freebuds-web-classes -name '*.class' -print0)
+          "$tool" --min-api 28 --lib "$api" --output /tmp/freebuds-web-dex "${classes[@]}"
+          test -s /tmp/freebuds-web-dex/classes.dex
       - name: Validate installer shell syntax
         run: |
           sh -n kernelsu/module/customize.sh
+          sh -n kernelsu/module/bin/web-ctl
+          node --check kernelsu/module/webroot/app.js
           python3 -B -m unittest discover -s kernelsu -p test_package.py
       - name: Validate deterministic ZIP and ARM64 ABI
         run: |
           ndk="$ANDROID_HOME/ndk/27.3.13750724"
-          python3 kernelsu/package.py --ndk "$ndk"
-          python3 kernelsu/package.py --ndk "$ndk" --output dist/repeat.zip
+          python3 kernelsu/package.py --ndk "$ndk" --web-dex /tmp/freebuds-web-dex/classes.dex
+          python3 kernelsu/package.py --ndk "$ndk" --web-dex /tmp/freebuds-web-dex/classes.dex --output dist/repeat.zip
           cmp dist/freebuds-hvs-headtracker.zip dist/repeat.zip
           unzip -t dist/freebuds-hvs-headtracker.zip
       - uses: actions/upload-artifact@v4

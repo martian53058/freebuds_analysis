@@ -1,0 +1,100 @@
+package org.freebuds.research;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothSocket;
+import java.io.File;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.UUID;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+
+public final class WebBackend {
+  private static final UUID SPP=UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
+  public static void main(String[] args) {
+    try { run(args); } catch (Throwable e) {
+      System.out.println("backend_error="+e.getClass().getSimpleName());
+      if(e instanceof SecurityException) System.out.println("Bluetooth permission/attribution rejected; no permissions were changed");
+      System.exit(2);
+    }
+  }
+  private static void run(String[] a) throws Exception {
+    boolean probe=a.length==2&&a[0].equals("probe");
+    if((!probe&&(a.length!=8||!a[0].equals("start")))||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
+    NativePoseReport converter=probe?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
+    BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
+    if(adapter==null||!adapter.isEnabled()){System.out.println("Bluetooth unavailable in no-APK process");System.exit(3);}
+    BluetoothDevice dev=adapter.getRemoteDevice(a[1]);
+    String name=dev.getName();
+    if(dev.getBondState()!=BluetoothDevice.BOND_BONDED||name==null||!name.toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3")) throw new IllegalStateException("Not a bonded FreeBuds Pro 3");
+    ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r);t.setDaemon(true);return t;});
+    try(BluetoothSocket sock=dev.createRfcommSocketToServiceRecord(SPP)) {
+      Future<?> open=worker.submit(()->{sock.connect();return null;});
+      try {open.get(12,TimeUnit.SECONDS);} catch(ExecutionException e) {
+        if(e.getCause() instanceof SecurityException) throw (SecurityException)e.getCause(); throw e;
+      }
+      System.out.println("spp_connected=true");
+      if(probe) return;
+      File stopFile=new File(a[7]);
+      Process bridge=new ProcessBuilder(a[6],a[1]).redirectErrorStream(true).start();
+      try {
+        Thread diagnostics=new Thread(()->{
+          try(java.io.BufferedReader b=new java.io.BufferedReader(new java.io.InputStreamReader(bridge.getInputStream()))) {
+            String line; while((line=b.readLine())!=null) System.out.println("bridge: "+line);
+          }catch(Exception ignored){}
+        });diagnostics.setDaemon(true); diagnostics.start();
+        HvsSession trial=new HvsSession();
+        OutputStream out=sock.getOutputStream();
+        trial.begin();
+        long deadline=System.nanoTime()+30_000_000_000L;
+        AtomicBoolean stopping=new AtomicBoolean(false);
+        AtomicReference<Throwable> readerProblem=new AtomicReference<>();
+        AtomicLong forwarded=new AtomicLong();
+        Future<?> reader=worker.submit(()->{
+          try {
+            InputStream in=sock.getInputStream(); byte[] buf=new byte[4096];
+            Protocol.Parser p=new Protocol.Parser();
+            for(int n;(n=in.read(buf))>=0;) {
+              long now=System.nanoTime(); p.feed(buf,n);
+              for(Protocol.HvsEvent e:p.hvsEvents){
+                synchronized(trial) {
+                  if(e.ack!=null) { trial.ack(e.ack); }
+                  else if(!stopping.get()&&trial.pose(e.pose,now/1000000L)&&System.nanoTime()-now<=500000000L) {
+                    byte[] report=converter.update(e.pose.values,e.pose.seq(),now);
+                    if(report!=null&&bridge.isAlive()) { bridge.getOutputStream().write(report); forwarded.incrementAndGet(); }
+                  }
+                }
+              }
+            }
+          }catch(Throwable e){readerProblem.set(e);}
+        });
+        boolean attempted=false;
+        try {
+          if(stopFile.isFile())return;
+          attempted=true;out.write(Protocol.hvsControl(true));out.flush();
+          while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&bridge.isAlive()) {
+            synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
+            Thread.sleep(100);
+          }
+        }finally{
+          stopping.set(true);
+          if(attempted) {
+            synchronized(trial){trial.stop();}
+            try{out.write(Protocol.hvsControl(false));out.flush();Thread.sleep(450);}
+            catch(Exception e){System.out.println("stop_delivery_unconfirmed");}
+          }
+          synchronized(trial){
+            System.out.println("hvs_frames="+trial.frames+" observed_hz="+String.format(java.util.Locale.ROOT,"%.1f",trial.rate())+
+                " start_ack="+trial.startAck+" stop_ack_candidate="+trial.stopAck+
+                " reports_to_bridge="+forwarded.get());
+          }
+          if(readerProblem.get()!=null)System.out.println("reader_error="+readerProblem.get().getClass().getSimpleName());
+        }
+      }finally{
+        try{bridge.getOutputStream().close();}catch(Exception ignored){}
+        bridge.destroy();
+      }
+    }finally{worker.shutdownNow();}
+  }
+}
+

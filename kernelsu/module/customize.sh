@@ -11,3 +11,7 @@ set_perm "$MODPATH/bin" 0 0 0755
 set_perm "$MODPATH/bin/freebuds-hid-bridge" 0 0 0755
 touch "$MODPATH/skip_mount" || abort "! Could not set skip_mount"
 ui_print "- Passive module installed. Activation is manual."
+if [ -f "$MODPATH/bin/web-ctl" ]; then
+  [ -s "$MODPATH/lib/web-backend.jar" ] || abort "! WebUI backend is missing"
+  set_perm "$MODPATH/bin/web-ctl" 0 0 0755
+fi

@@ -31,19 +31,19 @@ public final class HvsSession {
         }
         return "unsolicited ACK "+code;
     }
-    public void pose(Protocol.Pose p,long now){
-        if(!"direct 5A / 2B59".equals(p.route))return;
-        if(phase==Phase.IDLE){preStart++;return;}
-        if(stopIssued){postStop++;return;}
-        if(phase!=Phase.START_REQUESTED&&phase!=Phase.OBSERVING)return;
+    public boolean pose(Protocol.Pose p,long now){
+        if(!"direct 5A / 2B59".equals(p.route))return false;
+        if(phase==Phase.IDLE){preStart++;return false;}
+        if(stopIssued){postStop++;return false;}
+        if(phase!=Phase.START_REQUESTED&&phase!=Phase.OBSERVING)return false;
         double norm=p.norm();
-        if(norm<0.90||norm>1.10){invalidNorm++;return;}
+        if(!Double.isFinite(norm)||norm<0.90||norm>1.10){invalidNorm++;return false;}
         frames++;
         long seq=p.seq();
         if(lastSeq>=0){
             long delta=(seq-lastSeq)&0xffffffffL;
-            if(delta==0){duplicate++;return;}
-            if(delta>=0x80000000L){reordered++;return;}
+            if(delta==0){duplicate++;return false;}
+            if(delta>=0x80000000L){reordered++;return false;}
             advancing++;missing+=delta-1;
         }
         lastSeq=seq;
@@ -53,6 +53,11 @@ public final class HvsSession {
         for(int i=0;i<4;i++){dot+=(double)reference[i]*p.values[i];n+=(double)reference[i]*reference[i];}
         double cos=Math.min(1,Math.abs(dot)/(Math.sqrt(n)*norm));
         maxAngle=Math.max(maxAngle,2*Math.acos(cos)*180/Math.PI);
+        return phase==Phase.OBSERVING;
+    }
+    // Receipt is a Bluetooth host observation, not an earbud sensor timestamp.
+    static boolean freshReceipt(long startedNanos,long receiptNanos,long nowNanos){
+        return receiptNanos>=startedNanos&&nowNanos>=receiptNanos&&nowNanos-receiptNanos<=500_000_000L;
     }
     public double rate(){return lastMs>firstMs?advancing*1000.0/(lastMs-firstMs):0;}
     public boolean motionObserved(){return advancing>=4&&maxAngle>=10;}

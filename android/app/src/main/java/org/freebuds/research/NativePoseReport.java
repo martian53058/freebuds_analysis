@@ -1,0 +1,67 @@
+package org.freebuds.research;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.regex.Pattern;
+
+/** Converts calibrated live HVS samples to AOSP reference-to-head reports. */
+final class NativePoseReport {
+    private static final Pattern MAC = Pattern.compile("(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}");
+    static boolean validAddress(String address) { return address != null && MAC.matcher(address).matches(); }
+    private final int[] axes;
+    private final int determinant;
+    private final boolean invert;
+    private double[] reference, previous;
+    private long previousTime, previousSeq;
+    NativePoseReport(int[] mapping, boolean headToReference) {
+        if (mapping == null || mapping.length != 3) throw new IllegalArgumentException("3 signed axes required");
+        axes = mapping.clone();
+        int used = 0, d = 1;
+        for (int i=0;i<3;i++) {
+            int a=Math.abs(axes[i]); if (a<1 || a>3 || (used&(1<<a))!=0) throw new IllegalArgumentException("Unique signed axes required");
+            used|=1<<a;
+            if(axes[i]<0) d=-d;
+            for(int j=0;j<i;j++) if(Math.abs(axes[j])>a) d=-d;
+        }
+        determinant=d; invert=headToReference;
+    }
+    byte[] update(float[] sample, long sequence, long receivedNanos) {
+        double n=0;
+        for(float v:sample) n+=(double)v*v;
+        n=Math.sqrt(n);
+        if(sample.length!=4||!Double.isFinite(n)||n<.90||n>1.10) return null;
+        double[] q={sample[0]/n,sample[1]/n,sample[2]/n,sample[3]/n};
+        if(invert) q=conjugate(q);
+        if(reference==null) reference=q;
+        double[] old=previous; long dt=receivedNanos-previousTime;
+        long step=(sequence-previousSeq)&0xffffffffL;
+        previous=q; previousTime=receivedNanos; previousSeq=sequence;
+        // HVS has no source clock. Estimate velocity only from consecutive, separated host observations.
+        // Skip burst siblings and timing outliers rather than inventing timing or a zero rate.
+        if(old==null || step!=1 || dt<15_000_000L || dt>90_000_000L) return null;
+        double[] rotation=transform(rotvec(multiply(q,conjugate(reference))));
+        double[] velocity=transform(rotvec(multiply(q,conjugate(old))));
+        ByteBuffer b=ByteBuffer.allocate(14).order(ByteOrder.LITTLE_ENDIAN).put((byte)1);
+        for(double v:rotation) b.putShort((short)Math.round(32767*v/Math.PI));
+        for(double v:velocity) {
+            double rate=-v/(dt/1e9); if(Math.abs(rate)>32) return null;
+            b.putShort((short)Math.round(32767*rate/32));
+        }
+        return b.put((byte)0).array();
+    }
+    private double[] transform(double[] v) {
+        double[] out=new double[3];
+        for(int i=0;i<3;i++) out[i]=determinant*Integer.signum(axes[i])*v[Math.abs(axes[i])-1];
+        return out;
+    }
+    private static double[] conjugate(double[] q) {return new double[]{q[0],-q[1],-q[2],-q[3]};}
+    private static double[] multiply(double[] a,double[] b) {
+        double w=a[0],x=a[1],y=a[2],z=a[3],s=b[0],i=b[1],j=b[2],k=b[3];
+        return new double[]{w*s-x*i-y*j-z*k,w*i+x*s+y*k-z*j,w*j-x*k+y*s+z*i,w*k+x*j-y*i+z*s};
+    }
+    private static double[] rotvec(double[] q) {
+        double n=Math.sqrt(q[1]*q[1]+q[2]*q[2]+q[3]*q[3]);
+        double s=q[0]<0?-1:1, a=n<1e-12?0:s*2*Math.atan2(n,s*q[0])/n;
+        return new double[]{q[1]*a,q[2]*a,q[3]*a};
+    }
+}

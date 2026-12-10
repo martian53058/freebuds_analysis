@@ -13,15 +13,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Install pinned NDK
-        run: sdkmanager 'ndk;28.2.13676358'
       - name: Validate installer shell syntax
         run: |
           sh -n kernelsu/module/customize.sh
           python3 -B -m unittest discover -s kernelsu -p test_package.py
       - name: Validate deterministic ZIP and ARM64 ABI
         run: |
-          ndk="$ANDROID_HOME/ndk/28.2.13676358"
+          ndk="$ANDROID_HOME/ndk/27.3.13750724"
           python3 kernelsu/package.py --ndk "$ndk"
           python3 kernelsu/package.py --ndk "$ndk" --output dist/repeat.zip
           cmp dist/freebuds-hvs-headtracker.zip dist/repeat.zip

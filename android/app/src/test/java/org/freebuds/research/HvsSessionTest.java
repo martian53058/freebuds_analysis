@@ -9,6 +9,27 @@ public class HvsSessionTest {
         byte[] b=Protocol.direct(Protocol.poseFixture(seq,new float[]{(float)Math.cos(a),0,0,(float)Math.sin(a)}));
         return new Protocol.Parser().feed(b,b.length).get(0);
     }
+    @Test public void onlyAcknowledgedAdvancingSamplesCanBePublished(){
+        HvsSession t=new HvsSession();
+        assertFalse(t.pose(pose(1,0),0));
+        t.begin();
+        assertFalse(t.pose(pose(0xfffffffe,0),10));
+        t.ack(0);
+        assertTrue(t.pose(pose(0xffffffff,5),20));
+        assertTrue(t.pose(pose(0,10),30));
+        assertFalse(t.pose(pose(0,15),40));
+        assertFalse(t.pose(pose(0xffffffff,15),50));
+        t.stop();
+        assertFalse(t.pose(pose(1,20),60));
+        t.ack(0);
+        assertFalse(t.pose(pose(2,25),70));
+    }
+    @Test public void receiptMustBeFromCurrentTrialAndStillFresh(){
+        assertFalse(HvsSession.freshReceipt(10,9,11));
+        assertFalse(HvsSession.freshReceipt(10,12,11));
+        assertTrue(HvsSession.freshReceipt(10,11,500_000_011));
+        assertFalse(HvsSession.freshReceipt(10,11,500_000_012));
+    }
     @Test public void commandBytes(){
         assertEquals("5A0006002B580101014209",Protocol.hex(Protocol.hvsControl(true)));
         assertEquals("5A0006002B580101005228",Protocol.hex(Protocol.hvsControl(false)));

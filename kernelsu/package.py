@@ -8,7 +8,7 @@ import tempfile
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-NDK_VERSION = "28.2.13676358"
+NDK_VERSION = "27.3.13750724"
 
 
 def package(binary, output):

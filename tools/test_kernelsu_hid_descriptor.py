@@ -108,7 +108,7 @@ class HidDescriptorTest(unittest.TestCase):
 
     def test_report_interval_zero_is_twenty_ms_not_disabled(self):
         source = SOURCE.read_text(encoding="utf-8")
-        match = re.search(r"static uint64_t interval_ns\\(uint8_t code\\) \\{(.*?)\\n\\}", source, re.S)
+        match = re.search(r"static uint64_t interval_ns\(uint8_t code\) \{(.*?)\n\}", source, re.S)
         self.assertIsNotNone(match)
         body = match.group(1)
         self.assertNotIn("if (code == 0) return 0", body)

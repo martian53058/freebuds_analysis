@@ -29,6 +29,27 @@ class PackageTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 package(binary, a)
 
+    def test_identity_address_is_used_for_head_tracker_uuid(self):
+        root = Path(__file__).resolve().parent
+        backend = (root / "websrc/WebBackend.java").read_text(encoding="utf-8")
+        self.assertIn('getIdentityAddress', backend)
+        self.assertIn('new ProcessBuilder(a[6],identityAddress)', backend)
+        self.assertNotIn('new ProcessBuilder(a[6],a[1])', backend)
+        self.assertIn('nativeInput.flush()', backend)
+
+    def test_webui_can_enable_tracker_while_hvs_session_runs(self):
+        root = Path(__file__).resolve().parent
+        route = (root / "websrc/RouteDiagnostic.java").read_text(encoding="utf-8")
+        control = (root / "module/bin/web-ctl").read_text(encoding="utf-8")
+        page = (root / "module/webroot/index.html").read_text(encoding="utf-8")
+        self.assertIn('setHeadTrackerEnabled', route)
+        self.assertIn('hasHeadTracker', route)
+        dispatch = control.index('case "$1" in\\n  probe|identify')
+        lock = control.index('if ! mkdir "$STATE/lock"')
+        self.assertLess(dispatch, lock)
+        self.assertIn('id="route"', page)
+        self.assertIn('id="enable"', page)
+
 
 if __name__ == "__main__":
     unittest.main()

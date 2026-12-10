@@ -52,7 +52,7 @@ public final class WebBackend {
           && !((String)value).equals("00:00:00:00:00:00")) {
         identityCandidate=(String)value;
       }
-    } catch (ReflectiveOperationException identityError) {
+    } catch (Exception identityError) {
       System.out.println("identity_lookup_error="+identityError.getClass().getSimpleName());
     }
     final String identityAddress = identityCandidate;
@@ -85,7 +85,7 @@ public final class WebBackend {
       }
       return;
     }
-    if(!probe&&!capture&&identityAddress==null)
+    if(!probe&&!capture&&!reconnect&&identityAddress==null)
       throw new IllegalStateException("Bluetooth identity address unavailable; cannot associate the HID tracker with the active audio route safely");
     if(identityAddress!=null) {
       System.out.println("audio_route_address="+a[1]);

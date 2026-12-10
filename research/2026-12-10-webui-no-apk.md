@@ -133,3 +133,40 @@ the live tracker was unavailable again. Physical axes, subjective listening,
 and actual touch UI appearance were not verified. KernelSU accepted and
 staged the tested v0.4 ZIP; active files were still from the previous version
 before reboot.
+
+
+## v0.3.1 WebUI route-control hardening
+
+The user-provided WebUI v0.2 ZIP was compared with the latest repository
+branch. The v0.2 archive predates the recorded v0.3 native integration
+acceptance. The later v0.3 device tests already demonstrated dynamic type-37
+enumeration, correct A2DP route association, per-device Spatializer enablement,
+actual RELATIVE_WORLD mode, and first live pose delivery at the observed
+27–29 Hz source rate.
+
+The v0.3.1 update keeps the verified architecture and makes the previously
+manual route-control sequence available from the no-APK WebUI:
+
+- Resolve BluetoothDevice.getIdentityAddress() for the Persistent Unique ID
+  used by the UHID bridge. The tested PJZ110 reported identity address equal
+  to the paired/route address; using the identity API makes the protocol
+  requirement explicit and avoids relying on that coincidence.
+- Add a read-only route diagnostic that prints the active A2DP address,
+  identity address, expected BT identity UUID, per-route hasHeadTracker and
+  isHeadTrackerEnabled flags, Spatializer availability, and actual/desired
+  head-tracking modes.
+- Add an explicit enable action. It calls
+  Spatializer.setHeadTrackerEnabled(true, AudioDeviceAttributes) only when
+  Android already reports that the current route has a head tracker. It does
+  not patch audio settings databases or bypass permission checks.
+- Dispatch identity/route/enable diagnostics outside the HVS session lock so
+  the user can run route checks and enable the per-device preference while the
+  30-second HVS-to-UHID session is still active.
+- Keep the per-frame process-pipe flush that was required for 14-byte reports
+  to reach the native UHID child.
+
+CI on v0.3.1 compiles the no-APK DEX, validates shell and WebUI JavaScript
+syntax, checks the ARM64 ABI, and packages the KernelSU ZIP. This v0.3.1
+build has not yet had a separate real-device acceptance run. The previous
+v0.3 build's real-device results remain the baseline evidence; axis calibration
+and subjective listening quality are still unverified.

@@ -12,18 +12,33 @@ import java.util.concurrent.atomic.*;
 public final class WebBackend {
   private static final UUID SPP=UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
   public static void main(String[] args) {
-    try { run(args); } catch (Throwable e) {
-      System.out.println("backend_error="+e.getClass().getSimpleName());
-      if(e instanceof SecurityException) System.out.println("Bluetooth permission/attribution rejected; no permissions were changed");
+    try {
+      android.os.Looper.prepareMainLooper();
+      Class<?> init=Class.forName("android.bluetooth.BluetoothFrameworkInitializer");
+      if(init.getMethod("getBluetoothServiceManager").invoke(null)==null){
+        Class<?> manager=Class.forName("android.os.BluetoothServiceManager");
+        init.getMethod("setBluetoothServiceManager",manager).invoke(null,manager.getConstructor().newInstance());
+      }
+    } catch (ReflectiveOperationException e) {
+      System.out.println("bluetooth_process_initialization="+e.getClass().getSimpleName());
       System.exit(2);
     }
+    new Thread(()->{
+      try { run(args); System.exit(0); } catch (Throwable e) {
+        System.out.println("backend_error="+e.getClass().getSimpleName());
+        if(e instanceof SecurityException) System.out.println("Bluetooth permission/attribution rejected; no permissions were changed");
+        System.exit(2);
+      }
+    },"freebuds-web-session").start();
+    android.os.Looper.loop();
   }
   private static void run(String[] a) throws Exception {
     boolean probe=a.length==2&&a[0].equals("probe");
     if((!probe&&(a.length!=8||!a[0].equals("start")))||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
     NativePoseReport converter=probe?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
-    if(adapter==null||!adapter.isEnabled()){System.out.println("Bluetooth unavailable in no-APK process");System.exit(3);}
+    if(adapter==null){System.out.println("Bluetooth service unavailable in no-APK process");System.exit(3);}
+    if(!adapter.isEnabled()){System.out.println("Bluetooth disabled or not visible to no-APK process");System.exit(3);}
     BluetoothDevice dev=adapter.getRemoteDevice(a[1]);
     String name=dev.getName();
     if(dev.getBondState()!=BluetoothDevice.BOND_BONDED||name==null||!name.toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3")) throw new IllegalStateException("Not a bonded FreeBuds Pro 3");

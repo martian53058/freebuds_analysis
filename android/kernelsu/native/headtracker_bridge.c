@@ -295,6 +295,8 @@ static int run_client(int client, uid_t expected_uid) {
             uint8_t payload[POSE_SIZE];
             ssize_t n = recv(client, payload, sizeof(payload), MSG_TRUNC);
             if (n == 0) break;
+            /* A one-byte shutdown token is accepted only from the configured app UID. */
+            if (n == 1 && payload[0] == 0xFF) return 10;
             if (n != POSE_SIZE || !valid_pose_payload(payload)) continue;
 
             uint64_t now = now_boottime_ns();
@@ -372,8 +374,9 @@ int main(int argc, char **argv) {
             if (errno == EINTR) continue;
             break;
         }
-        (void)run_client(client, expected_uid);
+        int result = run_client(client, expected_uid);
         close(client);
+        if (result == 10) break;
     }
     close(server);
     return 0;

@@ -15,11 +15,14 @@
 5. The HVS frames do not contain an independent sensor timestamp. Angular
    velocity is estimated from monotonic packet-arrival times; coalesced frames
    with too-close timestamps are skipped. This is not a hardware timestamp.
-6. Android's public HID protocol requires at least 50 Hz. The last reported
-   real-device HVS rate is about 29.6 Hz. The daemon requires 101 consecutive
-   samples at >=50 Hz and a maximum 40 ms inter-packet gap before exposing
-   UHID. The current measured stream therefore will not expose the device.
-   No interpolation, sample duplication or synthetic 50 Hz stream is used.
+6. Android's public HID protocol targets/requires at least 50 Hz, while the
+   last reported real-device HVS rate is about 29.6 Hz. The bridge deliberately
+   does not enforce a 50 Hz gate: it exposes UHID after the first valid real
+   sample and forwards new samples at their actual cadence. No interpolation,
+   sample duplication or synthetic 50 Hz stream is used. ColorOS may still
+   reject, ignore or degrade a sub-50 Hz tracker; UHID creation alone does
+   not establish system Spatializer support. A 500 ms no-fresh-sample watchdog
+   remains to remove a stale device.
 7. ColorOS may disable dynamic HID sensor discovery or require OEM Sensor HAL
    configuration and SELinux policy. Do not add broad SELinux allow rules to
    bypass that. The app cannot inject an arbitrary sensor into a proprietary

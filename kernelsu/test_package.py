@@ -55,6 +55,10 @@ class PackageTest(unittest.TestCase):
         self.assertLess(enable_dispatch, lock)
         self.assertIn('id="route"', page)
         self.assertIn('id="enable"', page)
+        self.assertLess(control.index("  recenter)"), lock)
+        self.assertIn('getMethod("recenterHeadTracker")', route)
+        self.assertIn("matchesCurrentMedia(audio,attributesClass,route)", route)
+        self.assertIn('id="recenter"', page)
 
 
     def test_listen_pauses_for_sco_and_resumes_only_original_a2dp(self):

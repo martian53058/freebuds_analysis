@@ -10,10 +10,17 @@ final class NativePoseReport {
     static boolean validAddress(String address) { return address != null && MAC.matcher(address).matches(); }
     private final int[] axes;
     private final int determinant;
-    private final boolean invert;
+    private final boolean invert, stableStart;
+    private static final double STILL_DOT=Math.cos(Math.toRadians(1.5));
+    private double[] anchor;
+    private long anchorTime, anchorLast, anchorSeq;
+    private int anchorSamples;
     private double[] reference, previous;
     private long previousTime, previousSeq;
     NativePoseReport(int[] mapping, boolean headToReference) {
+        this(mapping,headToReference,false);
+    }
+    NativePoseReport(int[] mapping, boolean headToReference, boolean stableStart) {
         if (mapping == null || mapping.length != 3) throw new IllegalArgumentException("3 signed axes required");
         axes = mapping.clone();
         int used = 0, d = 1;
@@ -23,7 +30,7 @@ final class NativePoseReport {
             if(axes[i]<0) d=-d;
             for(int j=0;j<i;j++) if(Math.abs(axes[j])>a) d=-d;
         }
-        determinant=d; invert=headToReference;
+        determinant=d; invert=headToReference; this.stableStart=stableStart;
     }
     byte[] update(float[] sample, long sequence, long receivedNanos) {
         double n=0;
@@ -32,7 +39,10 @@ final class NativePoseReport {
         if(sample.length!=4||!Double.isFinite(n)||n<.90||n>1.10) return null;
         double[] q={sample[0]/n,sample[1]/n,sample[2]/n,sample[3]/n};
         if(invert) q=conjugate(q);
-        if(reference==null) reference=q;
+        if(reference==null) {
+            if(stableStart && !observeNeutral(q,sequence,receivedNanos)) return null;
+            reference=q;
+        }
         double[] old=previous; long dt=receivedNanos-previousTime;
         long step=(sequence-previousSeq)&0xffffffffL;
         previous=q; previousTime=receivedNanos; previousSeq=sequence;
@@ -49,6 +59,20 @@ final class NativePoseReport {
         }
         return b.put((byte)0).array();
     }
+    /** A signed-quaternion-safe stillness check; never invents a pose. */
+    private boolean observeNeutral(double[] q,long sequence,long now) {
+        double dot=0;
+        if(anchor!=null) for(int i=0;i<4;i++) dot+=anchor[i]*q[i];
+        if(anchor==null || now-anchorLast>180_000_000L || Math.abs(dot)<STILL_DOT) {
+            anchor=q; anchorTime=now; anchorLast=now; anchorSeq=sequence; anchorSamples=1;
+            return false;
+        }
+        if(now<=anchorLast || sequence==anchorSeq) return false;
+        anchorLast=now; anchorSeq=sequence; anchorSamples++;
+        return now-anchorTime>=300_000_000L && anchorSamples>=7;
+    }
+    boolean hasNeutral() { return reference!=null; }
+
     private double[] transform(double[] v) {
         double[] out=new double[3];
         for(int i=0;i<3;i++) out[i]=determinant*Integer.signum(axes[i])*v[Math.abs(axes[i])-1];

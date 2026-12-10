@@ -29,4 +29,32 @@ public class NativePoseReportTest {
         assertFalse(NativePoseReport.validAddress("00:11:22:AB:CD:EF\n"));
         try{new NativePoseReport(new int[]{1,1,-3},false);fail();}catch(IllegalArgumentException expected){}
     }
+    @Test public void webStartupWaitsForStillnessAndKeepsRealDeltas(){
+        NativePoseReport r=new NativePoseReport(new int[]{1,2,3},false,true);
+        long t=1_000_000_000L, seq=0;
+        for(int i=0;i<12;i++){
+            assertNull(r.update(z(i*.12),seq++,t));
+            t+=34_000_000L;
+        }
+        assertFalse(r.hasNeutral());
+        long steady=t;
+        while(t-steady<306_000_000L){
+            assertNull(r.update(z(.42),seq++,t));
+            t+=34_000_000L;
+        }
+        assertNull(r.update(z(.42),seq++,t));
+        assertTrue(r.hasNeutral());
+        byte[] report=r.update(z(.52),seq,t+34_000_000L);
+        assertNotNull(report);
+        assertEquals(1043,ByteBuffer.wrap(report).order(ByteOrder.LITTLE_ENDIAN).getShort(5));
+    }
+
+    @Test public void gapAndDuplicatePacketsCannotDefineAZeroPoint(){
+        NativePoseReport r=new NativePoseReport(new int[]{1,2,3},false,true);
+        for(int i=0;i<16;i++) assertNull(r.update(z(0),1,1_000_000_000L+i*34_000_000L));
+        assertFalse(r.hasNeutral());
+        for(int i=0;i<5;i++) assertNull(r.update(z(0),2+i,2_000_000_000L+i*34_000_000L));
+        assertNull(r.update(z(0),7,3_000_000_000L));
+        assertFalse(r.hasNeutral());
+    }
 }

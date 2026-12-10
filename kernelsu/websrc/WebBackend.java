@@ -41,7 +41,7 @@ public final class WebBackend {
     if((!probe&&!identify&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
     int durationSeconds=a.length==9?Integer.parseInt(a[8]):30;
     if(durationSeconds!=30&&durationSeconds!=300) throw new IllegalArgumentException();
-    NativePoseReport converter=(probe||capture||identify||reconnect)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
+    NativePoseReport converter=(probe||capture||identify||reconnect)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"),true);
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     if(adapter==null){System.out.println("Bluetooth service unavailable in no-APK process");System.exit(3);}
     if(!adapter.isEnabled()){System.out.println("Bluetooth disabled or not visible to no-APK process");System.exit(3);}
@@ -107,6 +107,7 @@ public final class WebBackend {
       AtomicReference<Process> bridgeRef=new AtomicReference<>();
       try {
         HvsSession trial=new HvsSession();
+        if(!capture) System.out.println("neutral_initialization=waiting_for_still_pose");
         OutputStream out=sock.getOutputStream();
         trial.begin();
         long begin=System.nanoTime();
@@ -132,7 +133,10 @@ public final class WebBackend {
                       recordGap(now,lastRaw,maxRawGap);
                     }
                     if(!trial.pose(e.pose,now/1000000L)||System.nanoTime()-now>500000000L) continue;
+                    boolean wasInitialized=converter!=null&&converter.hasNeutral();
                     byte[] report=converter==null?null:converter.update(e.pose.values,e.pose.seq(),now);
+                    if(converter!=null&&!wasInitialized&&converter.hasNeutral())
+                      System.out.println("neutral_initialized=true");
                     if(report!=null) {
                       Process bridge=bridgeRef.get();
                       if(bridge==null) {

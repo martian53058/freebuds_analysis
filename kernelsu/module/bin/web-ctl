@@ -9,10 +9,10 @@ case "${1:-}" in
     test ! -d "$STATE/lock" || echo 'session_active=true'
     dumpsys audio | grep -E 'mSpatLevel:|mActualHeadTrackingMode:|headtracker available:' || true
     dumpsys sensorservice | grep -F 'FreeBuds HVS Bridge' || true
-    test ! -f "$STATE/last.log" || tail -n 14 "$STATE/last.log"
+    test ! -f "$STATE/last.log" || tail -n 18 "$STATE/last.log"
     exit 0 ;;
   stop) test ! -d "$STATE/lock" || touch "$STATE/stop"; exit 0 ;;
-  probe|identify|route|enable|capture|listen) test "$#" -eq 1 ;;
+  probe|identify|route|enable|recenter|capture|listen) test "$#" -eq 1 ;;
   start)
     test "$#" -eq 5
     for a in "$2" "$3" "$4"; do case "$a" in 1|2|3|-1|-2|-3) ;; *) exit 2;; esac; done
@@ -48,6 +48,11 @@ case "$1" in
     exec timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend "$1" "$route" ;;
   route)
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_check org.freebuds.research.RouteDiagnostic check "$route" ;;
+  recenter)
+    if [ ! -d "$STATE/lock" ] || [ -f "$STATE/stop" ] || [ -f "$STATE/attempt-stop" ]; then
+      echo 'recenter_skipped=no_active_tracking_session'; exit 4
+    fi
+    exec timeout 20 app_process /system/bin --nice-name=freebuds_route_recenter org.freebuds.research.RouteDiagnostic recenter "$route" ;;
   enable)
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_enable org.freebuds.research.RouteDiagnostic enable "$route" ;;
 esac

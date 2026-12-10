@@ -23,8 +23,16 @@ byId('enable').onclick=()=>{
 byId('capture').onclick=()=>{if(window.confirm('启动一次 30 秒 HVS 采样，不向 Android 写入姿态。确认？'))handle('capture');};
 byId('listen').onclick=()=>{
   byId('listen').disabled=true;
-  show('正在启动头部追踪…可点「刷新系统状态」查看，或随时停止。');
+  show('正在初始化。请面向希望的正前方，短暂停住头部，再正常转头。');
   run('listen',325000).then(show,e=>show(e.message)).finally(()=>{byId('listen').disabled=false;});
+};
+byId('recenter').onclick=()=>{
+  show('正在请求系统回正…');
+  run('recenter').then(result=>{
+    if (result.includes('recenter_request_sent=true')) show('已向 Android 请求回正。');
+    else if (result.includes('recenter_skipped=')) show('正在实际追踪时才能回正，请先启动追踪并让耳机保持媒体输出。');
+    else show(result);
+  },e=>show(e.message));
 };
 byId('start').onclick=()=>{
   const axes=byId('axes').value.trim().split(',').map(x=>x.trim());

@@ -13,7 +13,7 @@ import java.lang.reflect.Constructor;
 import java.util.UUID;
 import java.util.List;
 
-/** Read-only route diagnostics plus an explicit per-device head-tracker enable action. */
+/** Route diagnostics and explicit Android head-tracker controls. */
 public final class RouteDiagnostic {
   private static void initBluetoothFramework() throws Exception {
     Class<?> init=Class.forName("android.bluetooth.BluetoothFrameworkInitializer");
@@ -62,13 +62,22 @@ public final class RouteDiagnostic {
     }
   }
 
+  private static boolean matchesCurrentMedia(AudioManager audio,Class<?> deviceClass,String target) throws Exception {
+    AudioAttributes media=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
+    Object devices=AudioManager.class.getMethod("getDevicesForAttributes",AudioAttributes.class).invoke(audio,media);
+    if(!(devices instanceof List)||((List<?>)devices).isEmpty()) return false;
+    Object first=((List<?>)devices).get(0);
+    return ((Integer)deviceClass.getMethod("getType").invoke(first))==AudioDeviceInfo.TYPE_BLUETOOTH_A2DP &&
+        target.equalsIgnoreCase((String)deviceClass.getMethod("getAddress").invoke(first));
+  }
+
   public static void main(String[] args) {
-    if(args.length!=2 || !("check".equals(args[0]) || "enable".equals(args[0]))
+    if(args.length!=2 || !("check".equals(args[0]) || "enable".equals(args[0]) || "recenter".equals(args[0]))
         || !NativePoseReport.validAddress(args[1])) {
-      System.out.println("usage: RouteDiagnostic check|enable A2DP_MAC");
+      System.out.println("usage: RouteDiagnostic check|enable|recenter A2DP_MAC");
       System.exit(2);
     }
-    boolean enable="enable".equals(args[0]);
+    boolean enable="enable".equals(args[0]), recenter="recenter".equals(args[0]);
     String route=args[1];
     try {
       Looper.prepareMainLooper();
@@ -76,6 +85,8 @@ public final class RouteDiagnostic {
       BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
       if(adapter==null || !adapter.isEnabled()) throw new IllegalStateException("Bluetooth unavailable");
       BluetoothDevice dev=adapter.getRemoteDevice(route);
+      if(recenter&&(dev.getName()==null||!dev.getName().toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3")))
+        throw new IllegalStateException("Not a FreeBuds Pro 3");
       if(dev.getBondState()!=BluetoothDevice.BOND_BONDED)
         throw new IllegalStateException("Active audio route is not a bonded Bluetooth device");
       Object identityValue=BluetoothDevice.class.getMethod("getIdentityAddress").invoke(dev);
@@ -112,6 +123,20 @@ public final class RouteDiagnostic {
       System.out.println("head_tracker_available_for_active_spatializer="+spatializer.isHeadTrackerAvailable());
       System.out.println("actual_head_tracking_mode="+invokeIntIfPresent(spatializer,"getActualHeadTrackingMode"));
       System.out.println("desired_head_tracking_mode="+invokeIntIfPresent(spatializer,"getDesiredHeadTrackingMode"));
+
+      if(recenter) {
+        int actual=invokeIntIfPresent(spatializer,"getActualHeadTrackingMode");
+        int world=Spatializer.class.getField("HEAD_TRACKING_MODE_RELATIVE_WORLD").getInt(null);
+        int device=Spatializer.class.getField("HEAD_TRACKING_MODE_RELATIVE_DEVICE").getInt(null);
+        if(audio.getMode()!=AudioManager.MODE_NORMAL || !has || !trackerEnabled ||
+            !spatializer.isHeadTrackerAvailable() || (actual!=world&&actual!=device) ||
+            !matchesCurrentMedia(audio,attributesClass,route)) {
+          System.out.println("recenter_skipped=not_actively_tracking_this_freebuds_route");
+          System.exit(4);
+        }
+        Spatializer.class.getMethod("recenterHeadTracker").invoke(spatializer);
+        System.out.println("recenter_request_sent=true");
+      }
 
       if(enable) {
         if(!has) {

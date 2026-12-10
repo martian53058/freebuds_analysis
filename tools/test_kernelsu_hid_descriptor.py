@@ -106,6 +106,16 @@ class HidDescriptorTest(unittest.TestCase):
                 found.add((usage_page << 16) | value)
         self.assertTrue(required.issubset(found), f"missing usages: {sorted(required - found)}")
 
+    def test_report_interval_zero_is_twenty_ms_not_disabled(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        match = re.search(r"static uint64_t interval_ns\\(uint8_t code\\) \\{(.*?)\\n\\}", source, re.S)
+        self.assertIsNotNone(match)
+        body = match.group(1)
+        self.assertNotIn("if (code == 0) return 0", body)
+        self.assertIn("20U + ((uint64_t)code * 80U + 31U) / 63U", body)
+        self.assertEqual(20, 20 + (0 * 80 + 31) // 63)
+        self.assertEqual(100, 20 + (63 * 80 + 31) // 63)
+
     def test_protocol_description_and_standalone_uuid(self):
         source = SOURCE.read_text(encoding="utf-8")
         self.assertIn("'#','A','n','d','r','o','i','d','H','e','a','d','T','r','a','c','k','e','r','#','1','.','0'", source)

@@ -157,7 +157,8 @@ accessory_submit() {
   op=$1; arg=$2
   if [ -L "$STATE/accessory-submit.flock" ]; then echo accessory_error=request_failed; return 4; fi
   exec 9>>"$STATE/accessory-submit.flock"
-  if ! flock -n 9; then echo accessory_error=busy; return 3; fi
+  # Android mksh marks high descriptors close-on-exec unless explicitly inherited.
+  if ! flock -n 9 9>&9; then echo accessory_error=busy; return 3; fi
   token=
   request_tmp=
   worker=

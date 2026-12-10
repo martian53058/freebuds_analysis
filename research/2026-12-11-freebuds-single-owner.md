@@ -21,3 +21,11 @@ The supplied legacy 2.7.21 source archive (SHA-256 `28c34524b08b6fd57dd38c17caa7
 44 protocol checks, 32 transport checks, 18 native head-tracking state checks, and 15 WebUI scenarios ran successfully. Android DEX, shell parsing and two identical packaging runs passed. ZIP digest `170a139f3e456c7a4b7b113ad29a2dd79dbaec54eb32c4a2339a4a2de6736d5e`, 180889 bytes. All 15 staged runtime file hashes matched the ZIP. No reboot or hot swap was performed.
 
 Hardware acceptance still required: start with no competing legacy transport; query and verify capabilities; operate each supported ordinary setting, read it back and restore original values; interleave control operations with genuine head tracking and check the same socket owner; switch to OFF and Fixed and confirm no background HVS, then confirm real-frame recovery. Do not treat a valid ACK alone as confirmation.
+
+## Hardware checkout and rc2
+
+A single authorized reboot activated rc1. The original WebUI advisory lock initially failed on Android mksh with a close-on-exec file descriptor, incorrectly reporting busy before sending a command. rc2 explicitly inherits that descriptor; a second process was blocked during acquisition and could acquire after close. The verified shell-only fix was applied atomically without rebooting or changing the loaded Java backend.
+
+After the shell fix, one real handset refresh returned verified L/R/case battery and charge state, ANC state and strength, wearing detection, multipoint enable, game latency, quality-first mode and EQ inventory. No setting was written. Both earbuds were reporting charging and no fresh poses were observed in that window, so simultaneous HVS frame delivery was not yet verified. The system Melody host appearing in the process list does not establish LSPosed injection; the owner reported the old module disabled before the reboot.
+
+Replacement rc2 archive SHA-256 `bb88d28e63b8709f7074237df9ff5e953ca90e896b27bf41e74b9e45c3bed749`, 180977 bytes, reproducible; stage without a second reboot. The change is limited to shell descriptor inheritance and release metadata.

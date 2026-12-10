@@ -2,14 +2,14 @@
 const byId = id => document.getElementById(id);
 const command = '/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl';
 let counter = 0;
-function run(args) {
+function run(args, timeoutMs = 55000) {
   return new Promise((resolve,reject)=>{
     if (typeof window.ksu?.exec !== 'function') return reject(new Error('请从 KernelSU Manager 打开模块 WebUI'));
     const callback = '__hvsWeb'+Date.now()+'_'+(++counter);
     let timer;
     const clear = () => { clearTimeout(timer); delete window[callback]; };
     window[callback]=(code,out,err)=>{clear();resolve((code ? '退出码 '+code+'\n' : '') + (out || err || '完成'));};
-    timer=setTimeout(()=>{clear();reject(new Error('超时，试验会自行结束'));},55000);
+    timer=setTimeout(()=>{clear();reject(new Error('等待响应超时，请刷新系统状态'));},timeoutMs);
     try { window.ksu.exec(command+' '+args,'{}',callback); }
     catch(e){clear();reject(e);}
   });
@@ -21,6 +21,11 @@ byId('enable').onclick=()=>{
   if(window.confirm('仅当系统已将虚拟头追踪器关联到当前 FreeBuds 音频路由时，才会调用 Spatializer.setHeadTrackerEnabled(true)。继续？')) handle('enable');
 };
 byId('capture').onclick=()=>{if(window.confirm('启动一次 30 秒 HVS 采样，不向 Android 写入姿态。确认？'))handle('capture');};
+byId('listen').onclick=()=>{
+  byId('listen').disabled=true;
+  show('正在启动头部追踪…可点「刷新系统状态」查看，或随时停止。');
+  run('listen',325000).then(show,e=>show(e.message)).finally(()=>{byId('listen').disabled=false;});
+};
 byId('start').onclick=()=>{
   const axes=byId('axes').value.trim().split(',').map(x=>x.trim());
   const dir=byId('dir').value;

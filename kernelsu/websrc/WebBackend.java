@@ -37,7 +37,10 @@ public final class WebBackend {
     boolean identify=a.length==2&&a[0].equals("identify");
     boolean reconnect=a.length==2&&a[0].equals("reconnect");
     boolean capture=a.length==3&&a[0].equals("capture");
-    if((!probe&&!identify&&!reconnect&&!capture&&(a.length!=8||!a[0].equals("start")))||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
+    boolean start=(a.length==8||a.length==9)&&a[0].equals("start");
+    if((!probe&&!identify&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
+    int durationSeconds=a.length==9?Integer.parseInt(a[8]):30;
+    if(durationSeconds!=30&&durationSeconds!=300) throw new IllegalArgumentException();
     NativePoseReport converter=(probe||capture||identify||reconnect)?null:new NativePoseReport(new int[]{Integer.parseInt(a[2]),Integer.parseInt(a[3]),Integer.parseInt(a[4])},a[5].equals("inverse"));
     BluetoothAdapter adapter=BluetoothAdapter.getDefaultAdapter();
     if(adapter==null){System.out.println("Bluetooth service unavailable in no-APK process");System.exit(3);}
@@ -106,7 +109,9 @@ public final class WebBackend {
         HvsSession trial=new HvsSession();
         OutputStream out=sock.getOutputStream();
         trial.begin();
-        long deadline=System.nanoTime()+30_000_000_000L;
+        long begin=System.nanoTime();
+        long deadline=begin+TimeUnit.SECONDS.toNanos(durationSeconds);
+        long initialPoseDeadline=begin+TimeUnit.SECONDS.toNanos(12);
         AtomicBoolean stopping=new AtomicBoolean(false);
         AtomicReference<Throwable> readerProblem=new AtomicReference<>();
         AtomicLong forwarded=new AtomicLong();
@@ -148,6 +153,10 @@ public final class WebBackend {
           if(stopFile.isFile())return;
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
           while(System.nanoTime()<deadline&&!stopFile.isFile()&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
+            if(!capture&&System.nanoTime()>=initialPoseDeadline&&bridgeRef.get()==null) {
+              System.out.println("No valid live pose received; stopping");
+              break;
+            }
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
             Thread.sleep(100);
           }

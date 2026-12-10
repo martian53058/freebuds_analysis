@@ -11,6 +11,7 @@ import android.media.Spatializer;
 import android.os.Looper;
 import java.lang.reflect.Constructor;
 import java.util.UUID;
+import java.util.List;
 
 /** Read-only route diagnostics plus an explicit per-device head-tracker enable action. */
 public final class RouteDiagnostic {
@@ -38,6 +39,27 @@ public final class RouteDiagnostic {
       Object v=Spatializer.class.getMethod(name).invoke(s);
       return v instanceof Integer ? ((Integer)v).intValue() : -1;
     } catch(Throwable ignored) { return -1; }
+  }
+
+  private static void inspectSettingsMediaDevice(AudioManager audio, Spatializer spatializer,
+      Class<?> deviceClass, String targetAddress) {
+    try {
+      AudioAttributes media=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
+      Object result=AudioManager.class.getMethod("getDevicesForAttributes",AudioAttributes.class).invoke(audio,media);
+      if(!(result instanceof List)||((List<?>)result).isEmpty()) {
+        System.out.println("settings_media_route_present=false");
+        return;
+      }
+      Object first=((List<?>)result).get(0);
+      int type=(Integer)deviceClass.getMethod("getType").invoke(first);
+      String address=(String)deviceClass.getMethod("getAddress").invoke(first);
+      System.out.println("settings_media_route_type="+type);
+      System.out.println("settings_media_route_matches_freebuds="+targetAddress.equalsIgnoreCase(address));
+      boolean supported=invokeBoolean(spatializer,"hasHeadTracker",new Class<?>[]{deviceClass},first);
+      System.out.println("settings_media_route_head_tracker_supported="+(supported&&(type==8||type==26||type==30)));
+    } catch(Exception e) {
+      System.out.println("settings_media_route_diagnostic_error="+e.getClass().getSimpleName());
+    }
   }
 
   public static void main(String[] args) {
@@ -84,6 +106,7 @@ public final class RouteDiagnostic {
           new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build(),
           new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(48000)
               .setChannelMask(AudioFormat.CHANNEL_OUT_5POINT1).build()));
+      inspectSettingsMediaDevice(audio, spatializer, attributesClass, route);
       System.out.println("route_has_head_tracker="+has);
       System.out.println("route_head_tracker_enabled="+trackerEnabled);
       System.out.println("head_tracker_available_for_active_spatializer="+spatializer.isHeadTrackerAvailable());

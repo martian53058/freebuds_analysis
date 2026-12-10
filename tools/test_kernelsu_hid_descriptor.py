@@ -106,6 +106,18 @@ class HidDescriptorTest(unittest.TestCase):
                 found.add((usage_page << 16) | value)
         self.assertTrue(required.issubset(found), f"missing usages: {sorted(required - found)}")
 
+    def test_low_rate_pose_stream_is_not_gated(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        self.assertNotIn("RATE_WINDOW", source)
+        self.assertNotIn("MIN_SOURCE_HZ", source)
+        self.assertNotIn("source_rate_ok", source)
+        self.assertNotIn("rate_ready", source)
+        accepted = source.index("if (n != POSE_SIZE || !valid_pose_payload(payload)) continue;")
+        created = source.index("uhid = open_uhid();", accepted)
+        self.assertLess(accepted, created)
+        self.assertIn("first valid real pose sample", source)
+        self.assertIn("check_now - last_sample_ns > 500000000ULL", source)
+
     def test_report_interval_zero_is_twenty_ms_not_disabled(self):
         source = SOURCE.read_text(encoding="utf-8")
         start = source.index("static uint64_t interval_ns(uint8_t code) {")

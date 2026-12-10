@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothSocket;
 import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.IOException;
 import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
@@ -150,12 +151,21 @@ public final class WebBackend {
                         copyBridgeDiagnostics(bridge);
                       }
                       if(bridge.isAlive()) {
-                        OutputStream nativeInput=bridge.getOutputStream();
-                        nativeInput.write(report);
-                        // Process pipes are buffered in ART; a 14-byte frame
-                        // must be flushed or it never reaches UHID in time.
-                        nativeInput.flush();
-                        forwarded.incrementAndGet();
+                        try {
+                          OutputStream nativeInput=bridge.getOutputStream();
+                          nativeInput.write(report);
+                          // Process pipes are buffered in ART; a 14-byte frame
+                          // must be flushed or it never reaches UHID in time.
+                          nativeInput.flush();
+                          forwarded.incrementAndGet();
+                        } catch(IOException pipeError) {
+                          if(!bridge.isAlive()&&bridge.exitValue()==5) {
+                            bridgeRef.compareAndSet(bridge,null);
+                            System.out.println("native_bridge_restart=idle_timeout");
+                          } else {
+                            throw pipeError;
+                          }
+                        }
                       }
                     }
                   }

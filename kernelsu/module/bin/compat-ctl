@@ -15,11 +15,18 @@ APPSDEST="$MOD/system/$APPSREL"
 [ "$(id -u)" = 0 ] && [ ! -L "$STATE" ] || exit 4
 mkdir -p "$STATE"
 RATES="$STATE/compat-rates"
+RATES_OFF="$STATE/compat-rates-off"
 LIST="$STATE/compat-apps"
 BASE="$STATE/compat-apps-base"
 OFFLOAD="$STATE/compat-offload"
 RESULT="$STATE/compat-applied"
-hash() { sha256sum "$1" | cut -d ' ' -f 1; }
+file_sha256() {
+  sum_line=$(sha256sum "$1") || return 1
+  sum_digest=${sum_line%% *}
+  [ "${#sum_digest}" -eq 64 ] || return 1
+  case "$sum_digest" in *[!0-9a-f]*) return 1 ;; esac
+  printf '%s\n' "$sum_digest"
+}
 fingerprint() { getprop ro.build.fingerprint; }
 valid_pkg() {
   [ "${#1}" -le 190 ] &&
@@ -43,24 +50,24 @@ conflicts() {
   return 1
 }
 record_base() {
-  fp=$(fingerprint)
-  [ -n "$fp" ] || return 1
-  digest=$(hash "$2")
-  [ "${#digest}" -eq 64 ] || return 1
-  tmp=$(mktemp "$STATE/compat-base.XXXXXXXX")
-  printf '%s %s\n' "$fp" "$digest" >"$tmp"
-  mv -f "$tmp" "$1"
+  fp=$(fingerprint) && [ -n "$fp" ] || return 1
+  digest=$(file_sha256 "$2") || return 1
+  base_tmp=$(mktemp "$STATE/compat-base.XXXXXXXX") || return 1
+  if ! (printf '%s %s\n' "$fp" "$digest" >"$base_tmp" && mv -f "$base_tmp" "$1"); then
+    rm -f "$base_tmp"
+    return 1
+  fi
 }
 base_matches() {
   [ -f "$1" ] &&
   read -r expected_fp expected_sha unused <"$1" &&
   [ -z "$unused" ] &&
-  [ "$expected_fp" = "$(fingerprint)" ] && [ "$expected_sha" = "$(hash "$2")" ]
+  [ "$expected_fp" = "$(fingerprint)" ] && [ "$expected_sha" = "$(file_sha256 "$2")" ]
 }
 active_overlay() {
   [ -r "$RESULT" ] &&
     grep -qFx "boot_id=$(cat /proc/sys/kernel/random/boot_id)" "$RESULT" &&
-    grep -qFx "$1=$(hash "$2")" "$RESULT"
+    grep -qFx "$1=$(file_sha256 "$2")" "$RESULT"
 }
 check_payload_links() {
   for d in "$MOD/system" "$MOD/system/odm" "$MOD/system/odm/etc" "$MOD/system/odm/etc/audio" "$MOD/system/system_ext" "$MOD/system/system_ext/etc"; do
@@ -78,7 +85,13 @@ partition_alias() {
 }
 report_flags() {
   supported && echo 'compat_supported=true' || true
-  [ ! -s "$RATES" ] || echo 'compat_rate_requested=true'
+  if [ -e "$RATES_OFF" ]; then
+    echo 'compat_rate_user_disabled=true'
+  elif [ -s "$RATES" ]; then
+    echo 'compat_rate_requested=true'
+  else
+    echo 'compat_rate_default=true'
+  fi
   [ ! -s "$LIST" ] || echo 'compat_apps_requested=true'
   [ ! -s "$OFFLOAD" ] || echo 'compat_offload_requested=true'
   [ ! -s "$ONLINE" ] || echo 'compat_online_list=true'
@@ -108,17 +121,27 @@ boot_apply() {
     echo 'compat_boot_offload=recovery_guard' >>"$tmp"
     exit 0
   fi
-  [ -s "$RATES" ] || [ -s "$LIST" ] || [ -s "$OFFLOAD" ] || exit 0
   supported || { echo 'compat_boot_rates=unsupported_environment' >>"$tmp"; exit 0; }
+  if [ -e "$RATES_OFF" ]; then
+    echo 'compat_boot_rates=user_disabled' >>"$tmp"
+  elif [ ! -s "$RATES" ]; then
+    if conflicts "$AUDIOREL"; then
+      echo 'compat_boot_rates=source_changed_or_conflict' >>"$tmp"
+    elif ! record_base "$RATES" "$AUDIO"; then
+      echo 'compat_boot_rates=source_record_failed' >>"$tmp"
+    fi
+  fi
+  { [ ! -e "$RATES_OFF" ] && [ -s "$RATES" ]; } || [ -s "$LIST" ] || [ -s "$OFFLOAD" ] || exit 0
   echo "$now" >"$STATE/compat-trial"
   ready=false
-  if [ -s "$RATES" ]; then
+  if [ ! -e "$RATES_OFF" ] && [ -s "$RATES" ]; then
     if ! base_matches "$RATES" "$AUDIO" || conflicts "$AUDIOREL"; then
       echo 'compat_boot_rates=source_changed_or_conflict' >>"$tmp"
     elif mkdir -p "${AUDIODEST%/*}" && partition_alias odm &&
          "$MOD/bin/prepare-rates" "$AUDIO" "$AUDIODEST" >/dev/null &&
-         label_payload "$AUDIODEST" u:object_r:vendor_configs_file:s0; then
-      printf 'rate_hash=%s\ncompat_boot_rates=prepared\n' "$(hash "$AUDIODEST")" >>"$tmp"
+         label_payload "$AUDIODEST" u:object_r:vendor_configs_file:s0 &&
+         prepared_hash=$(file_sha256 "$AUDIODEST"); then
+      printf 'rate_hash=%s\ncompat_boot_rates=prepared\n' "$prepared_hash" >>"$tmp"
       ready=true
     else
       rm -f "$AUDIODEST"
@@ -133,7 +156,7 @@ boot_apply() {
     elif mkdir -p "${APPSDEST%/*}" && partition_alias system_ext &&
          "$MOD/bin/prepare-apps" "$APPS" "$LIST" "$APPSDEST" >/dev/null &&
          label_payload "$APPSDEST" u:object_r:system_file:s0; then
-      printf 'apps_hash=%s\ncompat_boot_apps=prepared\n' "$(hash "$APPSDEST")" >>"$tmp"
+      printf 'apps_hash=%s\ncompat_boot_apps=prepared\n' "$(file_sha256 "$APPSDEST")" >>"$tmp"
       ready=true
     else
       rm -f "$APPSDEST"
@@ -158,12 +181,12 @@ case "${1:-}" in
       on)
         supported && ! conflicts "$AUDIOREL" || { echo 'compat_error=unsupported_or_conflict'; exit 4; }
         if ! active_overlay rate_hash "$AUDIO"; then
-          testout=$(mktemp "$STATE/compat-test.XXXXXXXX")
+          testout=$(mktemp "$STATE/compat-test.XXXXXXXX") || { echo 'compat_error=prepare_temp_failed'; exit 4; }
           if ! "$MOD/bin/prepare-rates" "$AUDIO" "$testout" >/dev/null; then
             rm -f "$testout"; echo 'compat_error=unsupported_rate_profile'; exit 4
           fi
           rm -f "$testout"
-          record_base "$RATES" "$AUDIO"
+          record_base "$RATES" "$AUDIO" || { echo 'compat_error=source_record_failed'; exit 4; }
         else
           [ -s "$RATES" ] || {
             # If disabled during this boot, wait for stock rather than treating
@@ -171,8 +194,11 @@ case "${1:-}" in
             echo 'compat_error=restore_stock_first'; exit 4;
           }
         fi
+        rm -f "$RATES_OFF" || { echo 'compat_error=option_write_failed'; exit 4; }
         ;;
-      off) rm -f "$RATES" ;;
+      off)
+        touch "$RATES_OFF" || { echo 'compat_error=option_write_failed'; exit 4; }
+        ;;
       *) exit 2 ;;
     esac
     echo 'compat_pending=true' ;;
@@ -226,7 +252,8 @@ case "${1:-}" in
   apps-clear) [ "$#" -eq 1 ] || exit 2; rm -f "$LIST"; echo 'compat_pending=true' ;;
   compat-reset)
     [ "$#" -eq 1 ] || exit 2
-    rm -f "$RATES" "$OFFLOAD" "$LIST" "$BASE" "$STATE/compat-trial"
+    touch "$RATES_OFF" && rm -f "$RATES" "$OFFLOAD" "$LIST" "$BASE" "$STATE/compat-trial" ||
+      { echo 'compat_error=option_write_failed'; exit 4; }
     echo 'compat_pending=true' ;;
   boot) [ "$#" -eq 1 ] || exit 2; boot_apply ;;
   *) exit 2 ;;

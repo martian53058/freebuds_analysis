@@ -85,7 +85,7 @@ class PackageTest(unittest.TestCase):
         self.assertLess(route_dispatch, lock)
         self.assertLess(enable_dispatch, lock)
         self.assertIn('id="route"', page)
-        self.assertIn('id="enable"', page)
+        self.assertIn('id="tracking-toggle" role="switch"', page)
         self.assertLess(control.index("  recenter)"), lock)
         self.assertIn('getMethod("recenterHeadTracker")', route)
         self.assertIn("matchesCurrentMedia(audio,attributesClass,route)", route)

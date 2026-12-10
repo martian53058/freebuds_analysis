@@ -473,3 +473,32 @@ Real mount, HAL playback, and player-specific changes are not verified until
 individual options are chosen and tested after reboot. No overlay is enabled
 by installation alone. Candidate SHA-256:
 d831fa9d5620b354863ece920f8cce59eb462408cc900b4b674be0e8c0b40c18.
+
+### v0.5.1-rc1: Android shell fix and default rates
+
+The owner's v0.5.0 audio-rate switch failed while native tracking was working.
+A live Android mksh trace showed the generator successfully produced XML,
+but function name `hash` resolved to the shell builtin (`alias -t`), and the
+empty digest made saving the stock baseline exit without an error code.
+The helper now uses unambiguous, validated `file_sha256` and reports failures
+in the compatibility context rather than asking about a headset route.
+
+On a supported phone and unchanged, recognized spatializer profile, expanded
+rates are the default after reboot. A user opt-out persists across boots;
+conflict, changed/invalid source, and failed-boot guards remain. Compressed
+hardware offload and the app whitelist are not enabled by this default.
+The boot process still neither rewrites the ROM XML nor changes the live
+configuration when a switch is flipped.
+
+The WebUI replaces paired buttons with switches for rates, offload, automatic
+connection, the native per-device tracking preference, and report retention.
+It displays the saved preference independently of file mounting and reports
+a configuration-setting error even when Bluetooth audio is healthy. Mobile
+393px layout, eight WebUI scenarios and sixteen package/policy tests passed.
+Android isolated tests confirmed setting and clearing the option, persisting
+the opt-out, and generating the correctly scoped and labelled default overlay
+without mounting it. The active v0.5.0 save command was also verified after a
+narrow hotfix with the same audio configuration and boot.
+
+Candidate SHA-256:
+5277ab3db72bc98e85615014466fa761dc9444a17aaa8f09aa57470a003c6471.

@@ -88,12 +88,40 @@ class Compatibility(unittest.TestCase):
         return subprocess.run([SHELL, "-c", 'if command -v cygpath >/dev/null; then FIXTURE_TOOLS=$(cygpath -u "$FIXTURE_TOOLS"); fi; PATH="$FIXTURE_TOOLS:$PATH"; sh "$0" "$@"', self.script.as_posix(), *args],
                               env=self.env, capture_output=True, timeout=12, check=check)
 
-    def test_default_has_no_overlay_or_property_effects(self):
+    def test_default_has_only_scoped_rates_overlay(self):
+        self.call("boot")
+        self.assertFalse((self.module/"skip_mount").exists())
+        self.assertEqual(self.rate_dest.read_bytes(), AUDIO.replace(b'48000"', b'48000 88200 96000 176400 192000"'))
+        self.assertFalse(self.app_dest.exists())
+        self.assertFalse(self.reset_log.exists())
+
+    def test_explicit_off_persists_across_boots(self):
+        self.call("audio-rate","off")
+        self.assertIn(b"compat_rate_user_disabled=true",self.call("audio-status").stdout)
+        self.call("boot")
+        self.boot_id.write_bytes(b"another-boot\n")
         self.call("boot")
         self.assertTrue((self.module/"skip_mount").exists())
         self.assertFalse(self.rate_dest.exists())
-        self.assertFalse(self.app_dest.exists())
-        self.assertFalse(self.reset_log.exists())
+        self.call("audio-rate","on")
+        self.assertNotIn(b"compat_rate_user_disabled",self.call("audio-status").stdout)
+
+    def test_default_conflict_does_not_claim_or_mount(self):
+        override=self.module.parent/"other"/"system/odm/etc/audio/audio_module_config_primary.xml"
+        override.parent.mkdir(parents=True)
+        override.write_bytes(AUDIO)
+        self.call("boot")
+        self.assertFalse(self.rate_dest.exists())
+        self.assertFalse((self.state/"compat-rates").exists())
+        self.assertIn(b"source_changed_or_conflict",self.call("audio-status").stdout)
+
+    def test_record_failure_has_explicit_code(self):
+        bad=self.tools/"sha256sum"
+        bad.write_bytes(b"#!/bin/sh\nexit 1\n")
+        bad.chmod(0o755)
+        r=self.call("audio-rate","on",check=False)
+        self.assertEqual(r.returncode,4)
+        self.assertIn(b"compat_error=source_record_failed",r.stdout)
 
     def test_storage_only_until_boot_and_restore_after_failed_boot(self):
         self.call("audio-rate", "on")

@@ -35,12 +35,13 @@
   <article class="card">
     <div class="row"><div><p class="eyebrow">目标设备</p><h2 id="target">待检查媒体输出</h2></div><span id="autobadge" class="badge">待查询</span></div>
     <p>只为当前媒体输出的已配对 FreeBuds Pro 3 开启。需要换耳机时，先在系统中切换媒体输出。</p>
-    <div class="actions"><button type="button" id="auto-on">绑定并自启</button><button type="button" id="auto-off">解绑自启</button><button type="button" id="reconnect">重试姿态连接</button></div>
+    <div class="setting"><div><strong>开机自动连接</strong><small id="auto-setting">等待系统状态</small></div><label class="switch"><input type="checkbox" aria-label="开机自动连接" id="auto-toggle" role="switch" aria-describedby="auto-setting" disabled><span aria-hidden="true"></span></label></div>
+    <button type="button" id="reconnect">重试姿态连接</button>
     <p class="small">重试只重连姿态数据，不断开蓝牙音频。追踪可在无播放时待命，只有系统实际处理音频时才有听感。</p>
   </article>
   <article class="card">
     <h2>系统设置</h2><p id="compat">等待系统报告。</p>
-    <div class="actions"><button type="button" id="enable">启用系统头追</button><button type="button" id="disable-tracking">关闭系统头追</button><button type="button" id="status">刷新</button></div>
+    <div class="setting"><div><strong>头部追踪</strong><small id="tracking-setting">等待系统状态</small></div><label class="switch"><input type="checkbox" aria-label="系统头部追踪" id="tracking-toggle" role="switch" aria-describedby="tracking-setting" disabled><span aria-hidden="true"></span></label></div><button type="button" id="status">刷新状态</button>
   </article>
 </section>
 <section id="calibration" class="panel" hidden>
@@ -60,21 +61,17 @@
 <section id="compatibility" class="panel" hidden>
   <article class="card">
     <p class="eyebrow">NEXT-BOOT CONFIGURATION</p><h1>音频兼容</h1>
-    <p>默认保持系统原样。这里只安排下次开机的可撤回配置，不会重启，不会立即改变正在播放的音频。</p>
+    <p>兼容设置在下次开机应用，不中断当前播放。</p>
     <p id="compat-banner" role="status">待检查机型和覆盖环境。</p>
-    <div class="actions"><button type="button" id="format-test">检查当前系统的格式兼容</button></div>
-    <pre id="format-results" tabindex="0">只读测试 24 位 PCM，分别检查双声道和 5.1；不播放音频。</pre>
-    <button type="button" id="compat-refresh">刷新兼容状态</button>
+    <details class="compact"><summary>格式检测</summary><button type="button" id="format-test">检测当前系统</button><pre id="format-results" tabindex="0">只读检测 24 位 PCM，不播放声音。</pre></details>
   </article>
   <article class="card">
-    <div class="row"><h2>全局音频 · 更多采样率</h2><span class="badge" id="rate-state">待查询</span></div>
-    <p>在本机空间音频端口原有 48 kHz 之外，试加 88.2、96、176.4、192 kHz。不更改蓝牙编码器、声道或系统原文件。</p>
-    <div class="actions"><button type="button" id="rate-on">安排扩展采样率</button><button type="button" id="rate-off">恢复原采样率</button></div>
+    <div class="setting first"><div><h2>更多采样率</h2><small id="rate-state">待查询</small></div><label class="switch"><input type="checkbox" aria-label="更多采样率" id="rate-toggle" role="switch" aria-describedby="rate-state" disabled><span aria-hidden="true"></span></label></div>
+    <p>默认开启，在原有 48 kHz 上增加 88.2、96、176.4、192 kHz。</p>
   </article>
   <article class="card">
-    <div class="row"><h2>全局音频 · 混音兼容</h2><span class="badge" id="offload-state">待查询</span></div>
-    <p>单独关闭压缩音频硬件卸载，尝试让绕过空间音频的媒体进入软件音频路径。可能增加耗电；不等于强制所有媒体使用头追。</p>
-    <div class="actions"><button type="button" id="offload-on">安排关闭卸载</button><button type="button" id="offload-off">恢复系统卸载</button></div>
+    <div class="setting first"><div><h2>混音兼容</h2><small id="offload-state">待查询</small></div><label class="switch"><input type="checkbox" aria-label="关闭压缩音频硬件卸载" id="offload-toggle" role="switch" aria-describedby="offload-state" disabled><span aria-hidden="true"></span></label></div>
+    <p>仅在需要时关闭硬件卸载。可能增加耗电，不强制所有内容使用头追。</p>
   </article>
   <article class="card">
     <div class="row"><h2>应用白名单</h2><span class="badge" id="app-state">待查询</span></div>
@@ -84,7 +81,7 @@
     <div class="actions"><button type="button" id="apps-load">读取已安装应用</button><button type="button" id="app-add">添加</button><button type="button" id="app-remove">移除</button><button type="button" id="apps-clear">清除自定名单</button></div>
     <pre id="allowed-apps" tabindex="0">暂无自定应用。</pre>
   </article>
-  <article class="card"><h2>恢复原配置</h2><p>保留头追模块与配对信息，仅撤回以上兼容改动；下次开机恢复系统原有配置。</p><button type="button" id="compat-reset">撤回所有兼容配置</button></article>
+  <details class="card"><summary>管理配置</summary><div class="actions"><button type="button" id="compat-refresh">刷新状态</button><button type="button" id="compat-reset">全部撤回</button></div><p>恢复系统原有配置，不影响配对与头追模块。</p></details>
 </section>
 <section id="diagnostic" class="panel" hidden>
   <article class="card">
@@ -93,8 +90,8 @@
     <div class="actions"><button type="button" id="route">检查空间音频能力</button><button type="button" id="probe">探测姿态连接</button><button type="button" id="capture">30 秒仅采集</button></div>
   </article>
   <article class="card">
-    <h2>模块报告</h2><p id="log-state">待查询留存设置。</p>
-    <div class="actions"><button type="button" id="log-on">开启本地留存</button><button type="button" id="log-off">停止留存</button><button type="button" id="log-clear">清除留存</button><button type="button" id="log-read">查看留存</button><button type="button" id="copy-report">复制脱敏报告</button></div>
+    <div class="setting first"><div><h2>报告留存</h2><small id="log-state">待查询</small></div><label class="switch"><input type="checkbox" aria-label="本地报告留存" id="log-toggle" role="switch" aria-describedby="log-state" disabled><span aria-hidden="true"></span></label></div>
+    <div class="actions"><button type="button" id="log-clear">清除留存</button><button type="button" id="log-read">查看留存</button><button type="button" id="copy-report">复制脱敏报告</button></div>
     <pre id="out" tabindex="0">等待模块报告。</pre>
   </article>
 </section>

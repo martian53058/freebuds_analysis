@@ -1,6 +1,6 @@
 id=freebuds_hvs_headtracker
 name=FreeBuds Pro 3 HVS Head Tracker
-version=0.5.0-rc1
-versionCode=15
+version=0.5.1-rc1
+versionCode=16
 author=FreeBuds Analysis contributors
-description=FreeBuds Pro 3 HVS to native Android head tracking on PJZ110. No APK; opt-in boot service with bounded recovery. Optional systemless audio and app compatibility are opt-in.
+description=FreeBuds Pro 3 HVS to native Android head tracking on PJZ110. No APK; opt-in boot service with bounded recovery. Scoped spatializer rates default on; offload and app allowlist are optional.

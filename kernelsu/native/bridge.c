@@ -143,9 +143,11 @@ int main(int argc, char **argv) {
     uint8_t packet[14], state = 0;
     size_t used = 0;
     int result = 0;
-    /* Allow setup, then fail closed when actual poses stop. Never fabricate or
-       replay held samples to satisfy the HID inter-frame cadence. */
-    uint64_t last = now_ms(), limit = 4500;
+    /* Give the SensorService/Spatializer discovery callbacks time to settle.
+       The device stays enumerated during a short gap but emits no repeated or
+       synthetic pose. Fresh input remains gated by the producer. */
+    uint64_t last = now_ms();
+    const uint64_t limit = 8000;
     bool first_sent = false;
     while (!stop_requested) {
         uint64_t now = now_ms();
@@ -176,7 +178,6 @@ int main(int argc, char **argv) {
             fprintf(stderr, "invalid pose report\n"); result = 7; break;
         }
         last = now_ms();
-        limit = 500;
         if ((state & 3) != 3) continue;
         memset(&evt, 0, sizeof evt);
         evt.type = UHID_INPUT2;

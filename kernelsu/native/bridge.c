@@ -147,7 +147,7 @@ int main(int argc, char **argv) {
        The device stays enumerated during a short gap but emits no repeated or
        synthetic pose. Fresh input remains gated by the producer. */
     uint64_t last = now_ms();
-    const uint64_t limit = 8000;
+    const uint64_t limit = 30000;
     bool first_sent = false;
     while (!stop_requested) {
         uint64_t now = now_ms();

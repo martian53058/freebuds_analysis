@@ -436,3 +436,15 @@ Full Python regression: 31 modules, 99 cases passed.
 
 ## 2026-12-10 — first native HVS real-device success (superseding pending HVS status)
 The owner's v0.3 paired-device log confirms native start ACK 0, 887 real quaternion frames (886 active, 1 post-stop request), 29.6 Hz observed, no active sequence gaps, duplicates or reordering, max relative rotation 102.5°, followed by stop ACK candidate 0. Android Spatializer was disabled at query. Real control and pose are supported; audible earbud rendering and system-level integration are not yet verified. See research/2026-12-10-hvs-v03-real-device-result.md.
+
+## 2026-12-10 — Route A listening result and renderer boundary (superseding audio status)
+Owner confirms music played but heard no difference with HVS off/on in v0.3.
+The physical pose stream remains validated; audible spatial tracking was not
+demonstrated. The official Huawei product distinction (Pro 3: HD spatial audio
+on compatible Huawei devices, not listed for independent Unlimited mode) and
+static ANC-context/Histen/L2HC evidence narrow the problem to an unproven
+render/coordination path. ANCHT naming is not proof of that path. The actual
+codec and audio-effect location remain unknown. See
+research/2026-12-10-route-a-audio-render-boundary.md and
+analysis/component04/hvs-render-boundary.json. Host regression 32 modules /
+102 cases passed. No new headset writes.

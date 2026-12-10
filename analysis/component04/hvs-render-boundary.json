@@ -1,0 +1,131 @@
+{
+  "scope": "read-only lexical and descriptor evidence; no runtime or audio pipeline proof",
+  "arm_module_descriptors": {
+    "audio_fx_ancht_cs": {
+      "descriptor_payload_offset": "0x5b360",
+      "entry_count": 5
+    },
+    "audio_fx_ancht_scene_rec": {
+      "descriptor_payload_offset": "0x5b384",
+      "entry_count": 1
+    },
+    "audio_fx_histen": {
+      "descriptor_payload_offset": "0x5b874",
+      "entry_count": 4
+    },
+    "audio_fx_ancht_hal": {
+      "descriptor_payload_offset": "0x5bf70",
+      "entry_count": 11
+    }
+  },
+  "arm_anc_context": {
+    "anc_parameter": [
+      "0x65ca2"
+    ],
+    "wind_microphone": [
+      "0x65d20"
+    ],
+    "anc_control": [
+      "0x65561"
+    ]
+  },
+  "arm_marker_payload_offsets": {
+    "spatial=%d": [
+      "0x5fc1f"
+    ],
+    "begin_play_binaural_ts_diff": [
+      "0x63404"
+    ],
+    "l2hc_dec": [
+      "0x64c40"
+    ],
+    "A2DP:L2HC": [
+      "0x65831",
+      "0x6583b",
+      "0x65849",
+      "0x65856",
+      "0x6587f",
+      "0x6588c"
+    ],
+    "A2DP:L2HC_V3": [
+      "0x6587f",
+      "0x6588c"
+    ]
+  },
+  "dsp_marker_payload_offsets": {
+    "Histen Mini Version": [
+      "0x67e90"
+    ],
+    "L2HC3.0": [
+      "0x12c790"
+    ],
+    "l2hc_hybrid_v3/lossless/decoder/audio_decoder.c": [
+      "0x133da4"
+    ],
+    "l2hc_hybrid_v3/hybrid/decoder/audio_hybrid_dec_api.c": [
+      "0x133f4c"
+    ]
+  },
+  "dsp_named_literal_candidates": {
+    "module_histen_tws": [
+      {
+        "payload_offset": "0x6fe28",
+        "mapped_address_candidate": "0xe80f7398",
+        "literal_payload_offsets": [
+          "0x33264"
+        ]
+      }
+    ],
+    "module_histen_mini": [
+      {
+        "payload_offset": "0x6feec",
+        "mapped_address_candidate": "0xe80f745c",
+        "literal_payload_offsets": [
+          "0x353f8"
+        ]
+      }
+    ],
+    "module_histen_mini_command": [
+      {
+        "payload_offset": "0x6ff00",
+        "mapped_address_candidate": "0xe80f7470",
+        "literal_payload_offsets": [
+          "0x35310"
+        ]
+      }
+    ],
+    "module_ancht": [
+      {
+        "payload_offset": "0x6fe3c",
+        "mapped_address_candidate": "0xe80f73ac",
+        "literal_payload_offsets": [
+          "0x34190"
+        ]
+      }
+    ],
+    "audio_binaural_sync": [
+      {
+        "payload_offset": "0x6c540",
+        "mapped_address_candidate": "0xe80f3ab0",
+        "literal_payload_offsets": [
+          "0x1167c"
+        ]
+      }
+    ],
+    "sink_binaural_sync": [
+      {
+        "payload_offset": "0x6c7d0",
+        "mapped_address_candidate": "0xe80f3d40",
+        "literal_payload_offsets": [
+          "0x181a4"
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Histen and L2HC presence does not establish spatial renderer placement or activation",
+    "candidate literal references are not established call sites",
+    "binaural synchronization is not evidence of HRTF rendering",
+    "absence of a marker does not prove absence of code"
+  ]
+}

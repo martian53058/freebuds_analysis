@@ -1574,6 +1574,26 @@
     "pose_stream_verified": true,
     "observed_stop_supported": true,
     "audio_rendering_verified": false,
-    "owner_reported": true
+    "owner_reported": true,
+    "owner_audio_observation": "music played; no audible difference before versus after HVS activation"
+  },
+  "hvs_route_a_audio_boundary": {
+    "report": "research/2026-12-10-route-a-audio-render-boundary.md",
+    "evidence": "analysis/component04/hvs-render-boundary.json",
+    "native_pose_supported": true,
+    "audible_tracking_demonstrated": false,
+    "actual_codec": null,
+    "render_partition": null,
+    "official_product_reference": "https://consumer.huawei.com/ca/support/content/en-us15902980/",
+    "static_inference": "ANCHT strongly ANC-related; Histen and L2HC separately present, neither proves spatial rendering",
+    "next": "read current negotiated codec and official spatial mode availability; compatible Huawei reference comparison if available",
+    "functional_regression": {
+      "modules_passed": 32,
+      "cases_passed": 102,
+      "failed": 0,
+      "timed_out": 0,
+      "not_run": 0
+    },
+    "device_writes_added": false
   }
 }

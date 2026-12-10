@@ -429,3 +429,15 @@ debug APK assembly and Android/independent JVM protocol tests. Artifact
 
 ### HVS-ANDROID-028 — real-device native HVS start/pose/observed stop
 CONFIRMED_RUNTIME (owner-reported paired-device v0.3 log): ACK 0 at +40 ms, first pose at +57 ms, 887 frames including one after stop request, 29.6 Hz during active interval, no active sequence gap/duplicate/reorder; max relative angle 102.5°. Stop ACK candidate 0 at +41 ms and no later frames in the supplied log. Earbud spatial audio rendering and calibrated axes UNKNOWN. research/2026-12-10-hvs-v03-real-device-result.md (aggregate only; no private raw data).
+
+### HVS-RENDER-001..005 — rendering boundary
+CONFIRMED_RUNTIME (owner listening report): music playback continued; HVS off/on
+produced no perceived difference in the trial. No subjective/acoustic positive
+rendering evidence. CONFIRMED_STATIC: Component05 separate ANCHT/ANC and Histen
+descriptors; Component04 Histen/L2HC markers and candidate named literal
+references; Component05 spatial status marker. INFERRED: ANCHT is strongly
+ANC-related and should not be treated as a proven spatial render control.
+Official product documentation places Pro 3 in HD spatial audio, not in the
+listed independent stereo-rendering Unlimited mode. Actual render location,
+codec and additional state unknown. Evidence, offsets, limitations, reproducible
+extractor and tests: research/2026-12-10-route-a-audio-render-boundary.md.

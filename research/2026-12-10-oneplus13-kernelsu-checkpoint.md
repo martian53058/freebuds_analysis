@@ -5,3 +5,16 @@ On the owner-authorized PJZ110 (Android 17, API 37, arm64), the existing KernelS
 The supplied Sony module uses a native HID-capable headset; it is not a FreeBuds RFCOMM-pose converter. This work does not reuse or redistribute its binaries, overlays, or permissions.
 
 Still unverified: audio-route association with the actual paired FreeBuds, HID report subscription, calibrated real pose forwarding, the actual system tracking mode, listening/latency, and reboot/rollback. Enumeration alone is not completion.
+
+## Native bridge binary and module
+
+[Module CI (aa5ab56)](https://github.com/martian53058/freebuds_analysis/actions/runs/48535628117)
+built the arm64 bridge with the pinned NDK and produced byte-identical valid ZIPs.
+The artifact digest was checked before a disposable copy of the actual CI binary
+was exercised on the phone. SensorService enumerated `FreeBuds HVS Bridge` as
+dynamic type 37, independently of the earlier platform-tool probe, and the
+sensor disappeared after the process exited. No module was installed or
+privileged setting changed by this test. The active FreeBuds A2DP route was
+present, but system spatial audio and actual tracking were off; no audio
+effect or live pose propagation is asserted. No identifiers or raw logs are
+published.

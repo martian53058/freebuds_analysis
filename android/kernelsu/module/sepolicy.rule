@@ -1,0 +1,4 @@
+# AOSP Dynamic Sensor HAL must be able to read/write HID feature and input reports.
+# Restrict access to the sensor HAL domain and hidraw character devices only.
+allow hal_sensors_default device:dir { getattr open read search };
+allow hal_sensors_default hidraw_device:chr_file { getattr open read write ioctl };

@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.bluetooth.*;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.media.Spatializer;
@@ -27,6 +28,7 @@ public final class MainActivity extends Activity {
     private Connection current;
     private SessionLog log=new SessionLog(180_000);
     private boolean destroyed;
+    private boolean handoffToAudio;
 
     private static final class Connection {
         volatile BluetoothSocket socket;
@@ -47,7 +49,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);LinearLayout layout=new LinearLayout(this);
         layout.setOrientation(1);layout.setPadding(24,48,24,32);scroll.addView(layout);setContentView(scroll);
         TextView title=text(layout,"FreeBuds Pro 3 · 原生头部追踪实验");title.setTextSize(24);
-        text(layout,"仅测试 HVS。固件静态证据支持 2B58 启停及 2B59 姿态；真实传输、坐标和听感尚待真机确认。不会自动启动，不刷固件，不发送其他控制。");
+        text(layout,"HVS 启停与真实姿态流已在非华为 Android 真机验证；坐标轴和空间音频听感仍待验证。不会自动启动，不刷固件，不发送其他控制。");
         status=text(layout,"未连接");picker=new Spinner(this);layout.addView(picker);
         button(layout,"加载已配对 FreeBuds Pro 3",this::refresh);
         connect=button(layout,"连接耳机（SPP）",this::connect);
@@ -58,6 +60,7 @@ public final class MainActivity extends Activity {
         result=text(layout,"尚无实验数据");lastPose=text(layout,"尚未收到真实 HVS 姿态");
         audio=text(layout,"Android 系统空间音频状态：未查询");
         button(layout,"查询 Android 系统空间音频 / 头部跟踪能力",this::checkSpatializer);
+        button(layout,"打开本应用头部追踪音频实验",this::openHeadTrackedAudio);
         button(layout,"复制 HVS 实验日志（文本）",()->{
             android.content.ClipboardManager clip=getSystemService(android.content.ClipboardManager.class);
             if(clip!=null){clip.setPrimaryClip(android.content.ClipData.newPlainText("FreeBuds HVS trial",log.snapshot()+"\n"+result.getText()+"\n"+audio.getText()));Toast.makeText(this,"已复制。请先查看日志再分享。",Toast.LENGTH_SHORT).show();}
@@ -109,7 +112,7 @@ public final class MainActivity extends Activity {
                         c.log.add(now,false,event.frame,event.frame.length);
                         post(c,()->{
                             if(event.ack!=null){status.setText(c.trial.ack(event.ack));}
-                            else {c.trial.pose(event.pose,now);
+                            else {c.trial.pose(event.pose,now);HeadPoseBus.publish(event.pose.values,SystemClock.elapsedRealtimeNanos());
                                 lastPose.setText("真实接收 2B59 · seq="+event.pose.seq()+"\nwxyz="+Arrays.toString(event.pose.values)+"\n坐标轴仍待验证");}
                             render(c);buttons();
                         });
@@ -123,12 +126,12 @@ public final class MainActivity extends Activity {
     private void confirmStart(){
         Connection c=current;if(c==null||!c.connected||c.trial.phase!=HvsSession.Phase.IDLE||c.closing)return;
         new AlertDialog.Builder(this).setTitle("真机启停实验")
-            .setMessage("将通过已配对 SPP 向你选择的 FreeBuds Pro 3 发送固件逆向得到的 HVS 开关 2B58=1。尚未验证外部传输；30 秒后尝试 2B58=0。连接中断时不能保证已关闭。仅在确认使用自己的耳机、同意本次实验时启动。")
+            .setMessage("将通过已配对 SPP 向你选择的 FreeBuds Pro 3 发送已在先前真机试验中验证的 HVS 开关 2B58=1；本次仍需明确授权。30 秒后尝试发送 2B58=0。连接中断或进程异常时不能保证已关闭。仅在确认使用自己的耳机、同意本次实验时启动。")
             .setNegativeButton("取消",null).setPositiveButton("同意并启动",(d,w)->begin(c)).show();
     }
     private void begin(Connection c){
         if(current!=c||!c.connected||c.closing||c.trial.phase!=HvsSession.Phase.IDLE)return;
-        c.trial.begin();c.started=SystemClock.elapsedRealtime();status.setText("启动请求排队；等待 2B58 ACK / 2B59");buttons();render(c);
+        HeadPoseBus.clear();c.trial.begin();c.started=SystemClock.elapsedRealtime();status.setText("启动请求排队；等待 2B58 ACK / 2B59");buttons();render(c);
         transmit(c,true);
         ui.postDelayed(()->{if(current==c&&!c.stopQueued)stopTrial(c,false);},TRIAL_MS);
     }
@@ -166,7 +169,7 @@ public final class MainActivity extends Activity {
     private void finish(Connection c,String message){
         if(current!=c)return;
         if(c.trial.active()||c.trial.phase==HvsSession.Phase.STOP_REQUESTED)c.trial.uncertain();
-        c.close();render(c);current=null;status.setText(message);buttons();
+        c.close();HeadPoseBus.clear();render(c);current=null;status.setText(message);buttons();
     }
     private void render(Connection c){
         HvsSession t=c.trial;
@@ -178,6 +181,16 @@ public final class MainActivity extends Activity {
             +"\n旋转数据变化证据："+(t.motionObserved()?"已观察到；仍需与动作对应":"不足")
             +"\n不代表空间音频已实现。");
     }
+    private void openHeadTrackedAudio(){
+        Connection c=current;HeadPoseBus.Snapshot pose=HeadPoseBus.latest();
+        if(c==null||!c.connected||c.trial.phase!=HvsSession.Phase.OBSERVING||pose==null
+            ||SystemClock.elapsedRealtimeNanos()-pose.timestampNanos>500_000_000L){
+            status.setText("需要先连接耳机、手动启动 HVS，并收到新鲜的真实姿态数据");return;
+        }
+        handoffToAudio=true;
+        try{startActivity(new Intent(this,HeadTrackedAudioActivity.class));}
+        catch(RuntimeException e){handoffToAudio=false;status.setText("无法打开音频实验："+e.getClass().getSimpleName());}
+    }
     private void checkSpatializer(){
         if(Build.VERSION.SDK_INT<32){audio.setText("Android 系统 Spatializer API 不可用");return;}
         try{AudioManager m=getSystemService(AudioManager.class);Spatializer s=m.getSpatializer();
@@ -186,6 +199,7 @@ public final class MainActivity extends Activity {
         }catch(RuntimeException e){audio.setText("系统空间音频查询失败："+e.getClass().getSimpleName());}
     }
     private void post(Connection c,Runnable r){ui.post(()->{if(!destroyed&&current==c)r.run();});}
-    @Override protected void onStop(){super.onStop();Connection c=current;if(c!=null)stopTrial(c,true);}
+    @Override protected void onResume(){super.onResume();handoffToAudio=false;}
+    @Override protected void onStop(){super.onStop();Connection c=current;if(c!=null&&!handoffToAudio)stopTrial(c,true);}
     @Override protected void onDestroy(){super.onDestroy();destroyed=true;Connection c=current;if(c!=null){stopTrial(c,true);ui.postDelayed(c::close,3500);}writer.shutdown();readers.shutdown();}
 }

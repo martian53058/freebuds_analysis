@@ -293,3 +293,11 @@ v0.2 diagnostics separate live connection, battery, ANC and pose from simulation
 - Recorded owner-reported LDAC and absence of spatial modes in AI Life.
 - Excluded AI Life from further research by owner request.
 - Recorded independent LDAC/L2HC static codec markers; no renderer inference or new device writes.
+
+
+## 2026-12-10 — Android-native app-local head-tracked audio v0.4
+- Added a process-local bridge from validated live 2B59 quaternion samples to the audio prototype.
+- Added a native PCM16 stereo WAV reader and AudioTrack player; stale pose data stops playback.
+- Added a calibrated yaw-axis/sign two-speaker stereo-stage renderer and JVM tests.
+- Explicitly documented that ordinary APKs cannot inject SPP poses into Android's system Spatializer/Sensor HAL and that this prototype only renders audio selected within the app.
+- Preserved explicit HVS consent and the 30-second trial limit; no new headset commands or firmware changes.

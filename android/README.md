@@ -39,3 +39,26 @@ connection, no retry flood. A positive 2B58 ACK is handler acceptance, not
 motion evidence. Advancing 2B59 sequence and changing quaternion are necessary
 but not sufficient for full spatial rendering. Coordinate mapping and native
 audio path require further evidence.
+
+
+## v0.4 app-local head-tracked audio prototype
+
+After the real HVS trial is active and fresh 2B59 poses are arriving, open
+"本应用头部追踪音频实验". Select a local PCM16 stereo WAV, then explicitly
+choose the yaw axis and sign from physical calibration. There is intentionally
+no guessed axis default. Route Android media output to FreeBuds Pro 3.
+
+This prototype uses Android's native AudioTrack and only processes the selected
+file inside this app. It does not inject a sensor into Android's system
+Spatializer, and it cannot spatialize Spotify, YouTube, games, calls or other
+apps. The first renderer is a diagnostic two-speaker stage model (+/-30 degrees,
+equal-power panning, up to 0.65 ms interaural delay); it is not a full HRTF
+renderer or commercial spatial audio implementation. PCM WAV parsing rejects
+other codecs, channels and unsupported formats. If the HVS stream becomes
+older than 500 ms, playback stops instead of using stale or synthetic pose.
+
+The existing HVS trial remains one explicit, bounded 30-second session per
+connection. Host unit tests validate parser and renderer mathematics only;
+the owner's phone is still required to calibrate axes and judge the sound.
+See ../research/2026-12-10-android-native-rendering-route.md for architecture
+and system-level limitations.

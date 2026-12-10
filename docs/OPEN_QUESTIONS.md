@@ -346,3 +346,17 @@ The supplied 101-byte RX-only capture has six CRC-valid frames but no 2B58/2B59/
 - [x] Remove AI Life from future analysis, implementation and experimental prerequisites.
 - [ ] Determine independently whether the existing earbud audio pipeline supports
   codec-independent head-tracked rendering; ordinary supported interfaces only.
+
+
+## P0 — ordinary Android app-local audio path (2026-12-10)
+- [x] Confirm native Pro 3 HVS start/pose stream on a non-Huawei Android phone.
+- [x] Establish that public Spatializer API does not expose app-level external pose injection.
+- [x] Select native AudioTrack app-local rendering instead of root/HAL spoofing.
+- [x] Add a bounded PCM16 stereo WAV input and diagnostic virtual stereo-stage renderer.
+- [ ] Run v0.4 on the owner's ordinary Android phone and verify the app routes audio to Pro 3.
+- [ ] Calibrate which WXYZ rotation component corresponds to physical yaw and determine sign.
+- [ ] Measure pose-to-AudioTrack-to-Bluetooth end-to-end latency and tune buffering.
+- [ ] Compare anchored-stage motion against a fixed-head reference using known test tones.
+- [ ] Replace the simple panner/ITD prototype with a licensed SOFA/HRTF implementation after calibration.
+- [ ] If system-wide third-party app support is still required, pursue OEM/ROM Sensor HAL + standard HID integration; do not claim an ordinary APK can provide this.
+- [ ] Preserve the 30-second HVS trial boundary until a longer bounded session is explicitly designed and validated.

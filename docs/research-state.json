@@ -1597,5 +1597,26 @@
     "device_writes_added": false,
     "ai_life_scope": "Excluded from analysis and implementation by owner; no spatial modes in target app",
     "owner_codec_report": "research/2026-12-10-route-a-ldac-owner-observation.md"
+  },
+  "android_native_app_local_audio_v04": {
+    "report": "research/2026-12-10-android-native-rendering-route.md",
+    "implementation": [
+      "android/app/src/main/java/org/freebuds/research/HeadPoseBus.java",
+      "android/app/src/main/java/org/freebuds/research/HeadTrackedStereoRenderer.java",
+      "android/app/src/main/java/org/freebuds/research/WavPcm16Reader.java",
+      "android/app/src/main/java/org/freebuds/research/HeadTrackedWavPlayer.java",
+      "android/app/src/main/java/org/freebuds/research/HeadTrackedAudioActivity.java"
+    ],
+    "android_system_spatializer_injection": false,
+    "app_local_audio_only": true,
+    "audio_input": "PCM16 stereo RIFF/WAVE",
+    "renderer": "two virtual speakers +/-30 degrees; equal-power pan; max 0.65 ms ITD; 35 ms smoothing",
+    "coordinate_axis_and_sign": "user-calibrated; no defaults",
+    "pose_stale_timeout_ms": 500,
+    "hvs_trial_limit_ms": 30000,
+    "full_hrtf": false,
+    "third_party_app_audio": false,
+    "hardware_audio_verified": false,
+    "next": "calibrate yaw axis/sign on ordinary Android hardware, measure audio latency and listening result, then evaluate licensed SOFA/HRTF"
   }
 }

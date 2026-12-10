@@ -448,3 +448,27 @@ does not expose spatial audio modes. No timestamped codec record from the
 earlier trial. CONFIRMED_STATIC: distinct LDAC and L2HC name/compiler markers
 in Component04/05. Neither implies a particular codec enables native spatial
 rendering. See research/2026-12-10-route-a-ldac-owner-observation.md.
+
+
+### HVS-ANDROID-029 — Android system sensor injection boundary
+CONFIRMED_PUBLIC_API (Android/AOSP documentation): Spatializer exposes
+capability/state and head-tracker-availability queries; AOSP system head
+tracking requires OEM-configured dynamic TYPE_HEAD_TRACKER sensors and a
+standard HID head-tracker transport. Ordinary apps have no public API to
+register an arbitrary SPP-backed sensor with the system Sensor HAL. This is
+an API/platform boundary, not a claim that every OEM firmware behaves
+identically. References: https://source.android.com/docs/core/audio/spatial,
+https://source.android.com/docs/core/interaction/sensors/head-tracker-hid-protocol,
+https://developer.android.com/reference/android/media/Spatializer.
+
+### HVS-ANDROID-030 — app-local AudioTrack proof-of-concept
+IMPLEMENTED_HOST_TESTED (source + JVM tests; hardware audio not yet tested):
+native Java client publishes validated live 2B59 WXYZ samples to
+android/app/src/main/java/org/freebuds/research/HeadPoseBus.java. A separate
+Activity plays user-selected PCM16 stereo WAV through AudioTrack and applies
+an explicitly calibrated yaw axis/sign to a simple two-speaker virtual stage.
+Renderer uses equal-power panning, up to 0.65 ms interaural delay and 35 ms
+smoothing. This is not a full HRTF, not a system sensor, and not system-wide
+audio. The WAV parser rejects unsupported format/channels. Hardware axis,
+audio latency and listening acceptance remain UNKNOWN. See
+research/2026-12-10-android-native-rendering-route.md.

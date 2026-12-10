@@ -130,3 +130,21 @@ Component04 ANCHT name and literal reference plus generic Xtensa L32R/store sequ
 - Python functional CI run 48350148332: success. DSP local tests: 2/2 passed.
 - APK is a research client, NOT a completed headset head-tracking solution: documented battery/ANC read probes, SPP connect/receive, candidate HVS parser, offline enable/disable simulation, local capture export. Actual HVS Bluetooth service, activation, coordinates, timing, audio/spatializer and end-to-end testing remain unverified (no headset/capture). No undocumented write issued; no claim of hardware success.
 - Stop treating source custody as a gate; use current repository sources directly. Current next research task is external HVS transport/activation/axis semantics and DSP cross-core route, followed by paired-device experiments.
+
+
+## 2026-12-10 — Android-native app-local head-tracked audio route
+
+The owner-reported real-device HVS result confirms about 29.6 Hz quaternion
+data from FreeBuds Pro 3 on a non-Huawei Android phone. The owner also reported
+no audible HVS off/on difference during ordinary music playback. Android's
+public Spatializer API exposes capability/state queries, while AOSP system
+head tracking requires OEM-configured dynamic TYPE_HEAD_TRACKER sensors and
+a standard HID transport. An ordinary APK cannot inject the Pro 3 SPP stream
+into that system HAL.
+
+The selected unprivileged route is app-local audio: the native Java client
+publishes real HVS poses to an in-process bus; a new AudioTrack player renders
+a selected PCM16 stereo WAV using a calibrated yaw axis/sign and a simple
+virtual stereo-stage model. It is explicitly not system-wide audio and not
+yet a full HRTF renderer. See
+[Android-native rendering route](research/2026-12-10-android-native-rendering-route.md).

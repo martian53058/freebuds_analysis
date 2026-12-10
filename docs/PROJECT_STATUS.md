@@ -456,3 +456,27 @@ Component04 contain distinct LDAC and L2HC codec markers. The prior negative
 listening test remains; exact codec at the earlier log timestamps and native
 render partition not independently established. See
 research/2026-12-10-route-a-ldac-owner-observation.md.
+
+
+## 2026-12-10 — Android-native app-local audio prototype v0.4
+
+Decision: ordinary unprivileged Android apps cannot inject a proprietary SPP
+quaternion into the system Sensor HAL / Spatializer. AOSP system head tracking
+uses OEM-configured dynamic TYPE_HEAD_TRACKER sensors and a standard HID
+transport. Do not attempt root-only sensor injection or AI Life internals.
+
+Added an app-local native Java path: CRC-valid live 2B59 poses are published
+to an in-process HeadPoseBus; a separate native Activity accepts a user-picked
+PCM16 stereo WAV and streams a yaw-calibrated virtual stereo-stage render via
+AudioTrack. User must choose axis and sign; no firmware coordinate defaults
+are assumed. The simple renderer uses two virtual speakers at +/-30 degrees,
+equal-power panning, 0.65 ms maximum interaural delay and 35 ms smoothing.
+It is a diagnostic proof of coupling, not full HRTF, not system-wide audio and
+not processing for third-party apps. Stale pose (>500 ms) stops playback.
+
+HVS remains explicitly user-started and bounded to 30 seconds. No new headset
+commands, firmware writes, Root requirement, pairing bypass or AI Life
+analysis. Added JVM tests for renderer math and PCM16 WAV parsing. Android
+CI must pass before the prototype is considered build-verified; real-phone
+axis calibration, audio latency and listening tests remain outstanding.
+See research/2026-12-10-android-native-rendering-route.md.

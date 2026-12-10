@@ -60,6 +60,12 @@ This optional path is separate from the app-local renderer:
    101 consecutive real packets at >=50 Hz with no inter-packet gap above 40 ms.
    It removes the device if the source drops below the threshold or no fresh
    sample arrives for 500 ms. Stop the bridge or stop HVS to destroy the device.
+6. The module grants the Sensor HAL only the hidraw directory/device access
+   needed for dynamic HID sensors. After starting the bridge, run
+   `su -c /system/bin/freebuds-headtracker-diagnose` to check `/dev/hidraw*`,
+   Dynamic Sensor HAL properties and `android.sensor.head_tracker(37)`
+   registration. The ROM must already include `CONFIG_HIDRAW=y` and the
+   Dynamic Sensor HAL; the module cannot add a missing vendor HAL.
 
 **Important current blocker:** the last reported real-device HVS stream was
 about 29.6 Hz, below AOSP's 50 Hz minimum. With that stream, the KernelSU
@@ -70,10 +76,18 @@ arrival times; coalesced frames with indistinguishable arrival times are
 skipped.
 
 The HID descriptor uses a zero persistent UUID (standalone) and does not
-spoof the FreeBuds Bluetooth identity. Even if UHID appears, ColorOS must still
-support dynamic HID sensor discovery and route association. The APK cannot
-inject a sensor into ColorOS's proprietary Sensor HAL or force system
-Spatializer activation. A passing CI build proves only compilation and tests,
+spoof the FreeBuds Bluetooth identity. AOSP permits a standalone tracker to be
+manually associated with an audio device, but ColorOS must still support
+dynamic HID sensor discovery. The APK cannot inject a sensor into ColorOS's
+proprietary Sensor HAL or force system Spatializer activation.
+
+The supplied Sony ULT OP13 module was also inspected. It connects a real
+Sony headset through Android's hidden Bluetooth HID Host profile and checks
+whether SensorService registered type 37; it does not generate HID reports or
+convert SPP quaternions. Its transferable pieces are the narrow
+`hal_sensors_default` hidraw SELinux permission and diagnostic approach. The
+Pro 3's own SHID descriptor is mouse/consumer control, not a head tracker.
+See `research/2026-12-10-sony-ult-headtracker-op13-analysis.md`. A passing CI build proves only compilation and tests,
 not system-wide audio behavior.
 
 See `kernelsu/README.md` and `kernelsu/README-CAVEATS.md` for the module's

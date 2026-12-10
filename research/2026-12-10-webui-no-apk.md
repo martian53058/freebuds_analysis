@@ -328,3 +328,11 @@ reports and a maximum bridge interval of 78 ms. This demonstrates live
 operation and early retry, not recovery on every stall or a firmware fix.
 The verified candidate was staged without rebooting. SHA-256:
 df77d14406f678f2bbf6de9e52981f8f3df479425ef999fe03b99b1ce5b3db90.
+
+### v0.4.6-rc1: authorized cold-boot retest on OnePlus 13
+
+- ADB verified a new boot, v0.4.6-rc1 and hashes of seven active module files. The boot service initialized while the KernelSU Manager was not running and waited for the first normal unlock. The same bound FreeBuds media route was detected after unlock.
+- The first automated connection received `start_ack=0` but no real pose packets, including the two fast SPP reopen attempts. No sensor was fabricated.
+- The next automatic attempt overlapped a muted diagnostic AudioTrack routed to those same FreeBuds. Android reported that the device supported and enabled head tracking, marked the tracker available and entered actual `RELATIVE_WORLD`. The manager was absent. The module initialized neutral, received 1,528 live samples at 30.1 Hz and emitted 1,500 reports, with 59 ms maximum raw and 72 ms maximum report gaps during the live run.
+- Near the end of the diagnostic window, the raw stream stalled (2,003 ms). The in-session reopen kept the existing sensor on the first retry but did not restore real packets; Android subsequently marked the tracker unavailable. The snapshot continued to show `RELATIVE_WORLD` briefly, so the mode field alone is not a valid success criterion. The diagnostic process and temporary file were removed; no preferences or data were changed.
+- Result: boot deployment, manager independence and native routing are verified. Reliable idle start, resumption after loss of headset packets and physical alignment remain unverified. The overlap with test playback does not establish that playback is required by the headset.

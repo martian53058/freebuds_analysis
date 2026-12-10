@@ -9,7 +9,10 @@ synthesize/replay pose samples.
 
 - An AOSP Android Head Tracker 1.0 HID descriptor, including Feature Report 1
   (reporting state, power state, interval) and Feature Report 2 (protocol
-  description and optional persistent UUID).
+  description and optional persistent UUID). The descriptor's interval logical
+  values [0..63] map to physical [20..100] ms; logical zero is 20 ms, not a
+  disabled interval. Reporting is disabled through the host's reporting/power
+  state bits.
 - A native arm64 UHID daemon with GET_REPORT / SET_REPORT handling and
   host-open/report-state/power-state gating.
 - A root-only daemon launched on explicit user action from the Android app.

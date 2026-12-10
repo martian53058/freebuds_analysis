@@ -158,7 +158,7 @@ public final class MainActivity extends Activity {
     private void begin(Connection c){
         if(current!=c||!c.connected||c.closing||c.trial.phase!=HvsSession.Phase.IDLE)return;
         HeadPoseBus.clear();c.hvsAccepted=false;c.hvsStopIssued=false;
-        HeadPoseBus.clear();c.trial.begin();c.started=SystemClock.elapsedRealtime();status.setText("启动请求排队；等待 2B58 ACK / 2B59");buttons();render(c);
+        c.trial.begin();c.started=SystemClock.elapsedRealtime();status.setText("启动请求排队；等待 2B58 ACK / 2B59");buttons();render(c);
         transmit(c,true);
         ui.postDelayed(()->{if(current==c&&!c.stopQueued)stopTrial(c,false);},TRIAL_MS);
     }
@@ -307,5 +307,5 @@ public final class MainActivity extends Activity {
     private void post(Connection c,Runnable r){ui.post(()->{if(!destroyed&&current==c)r.run();});}
     @Override protected void onResume(){super.onResume();handoffToAudio=false;}
     @Override protected void onStop(){super.onStop();Connection c=current;if(c!=null&&!handoffToAudio)stopTrial(c,true);}
-    @Override protected void onDestroy(){super.onDestroy();destroyed=true;Connection c=current;if(c!=null){stopTrial(c,true);ui.postDelayed(c::close,3500);}writer.shutdown();readers.shutdown();}
+    @Override protected void onDestroy(){super.onDestroy();destroyed=true;Connection c=current;if(c!=null){stopTrial(c,true);ui.postDelayed(c::close,3500);}stopHidBridge();bridgeWorker.shutdown();writer.shutdown();readers.shutdown();}
 }

@@ -45,10 +45,21 @@ public final class WebBackend {
     BluetoothDevice dev=adapter.getRemoteDevice(a[1]);
     String name=dev.getName();
     if(dev.getBondState()!=BluetoothDevice.BOND_BONDED||name==null||!name.toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3")) throw new IllegalStateException("Not a bonded FreeBuds Pro 3");
+    String identityAddress = null;
+    try {
+      Object value=BluetoothDevice.class.getMethod("getIdentityAddress").invoke(dev);
+      if(value instanceof String && NativePoseReport.validAddress((String)value)
+          && !((String)value).equals("00:00:00:00:00:00")) {
+        identityAddress=(String)value;
+      }
+    } catch (ReflectiveOperationException identityError) {
+      System.out.println("identity_lookup_error="+identityError.getClass().getSimpleName());
+    }
     if(identify) {
-      String identity=(String)BluetoothDevice.class.getMethod("getIdentityAddress").invoke(dev);
-      System.out.println("identity_present="+NativePoseReport.validAddress(identity)+
-          " identity_matches_paired="+a[1].equalsIgnoreCase(identity));
+      System.out.println("audio_route_address="+a[1]);
+      System.out.println("identity_address="+(identityAddress==null?"unavailable":identityAddress));
+      System.out.println("identity_matches_route="+(identityAddress!=null&&a[1].equalsIgnoreCase(identityAddress)));
+      if(identityAddress==null) throw new IllegalStateException("Bluetooth identity address unavailable; refusing to guess the HID UUID");
       return;
     }
     if(reconnect) {
@@ -72,6 +83,13 @@ public final class WebBackend {
         }
       }
       return;
+    }
+    if(!probe&&!capture&&identityAddress==null)
+      throw new IllegalStateException("Bluetooth identity address unavailable; cannot associate the HID tracker with the active audio route safely");
+    if(identityAddress!=null) {
+      System.out.println("audio_route_address="+a[1]);
+      System.out.println("head_tracker_identity_address="+identityAddress);
+      System.out.println("identity_matches_route="+a[1].equalsIgnoreCase(identityAddress));
     }
     ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r);t.setDaemon(true);return t;});
     try(BluetoothSocket sock=dev.createRfcommSocketToServiceRecord(SPP)) {
@@ -105,7 +123,7 @@ public final class WebBackend {
                     if(report!=null) {
                       Process bridge=bridgeRef.get();
                       if(bridge==null) {
-                        bridge=new ProcessBuilder(a[6],a[1]).redirectErrorStream(true).start();
+                        bridge=new ProcessBuilder(a[6],identityAddress).redirectErrorStream(true).start();
                         bridgeRef.set(bridge);
                         copyBridgeDiagnostics(bridge);
                       }

@@ -59,6 +59,14 @@ public final class HvsSession {
     static boolean freshReceipt(long startedNanos,long receiptNanos,long nowNanos){
         return receiptNanos>=startedNanos&&nowNanos>=receiptNanos&&nowNanos-receiptNanos<=500_000_000L;
     }
+    // A CRC-valid raw frame need not advance the calibrated native input stream.
+    public static String watchdog(long now,long initialDeadline,long lastRaw,long lastReport,long maxGap) {
+        if(lastRaw!=0&&now-lastRaw>=maxGap)return "raw_stream_stalled";
+        if(lastReport!=0&&now-lastReport>=maxGap)return "bridge_input_stalled";
+        if(lastReport==0&&now>=initialDeadline)
+            return lastRaw==0?"no_initial_raw_pose":"no_initial_bridge_report";
+        return null;
+    }
     public double rate(){return lastMs>firstMs?advancing*1000.0/(lastMs-firstMs):0;}
     public boolean motionObserved(){return advancing>=4&&maxAngle>=10;}
 }

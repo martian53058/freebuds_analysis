@@ -336,3 +336,27 @@ df77d14406f678f2bbf6de9e52981f8f3df479425ef999fe03b99b1ce5b3db90.
 - The next automatic attempt overlapped a muted diagnostic AudioTrack routed to those same FreeBuds. Android reported that the device supported and enabled head tracking, marked the tracker available and entered actual `RELATIVE_WORLD`. The manager was absent. The module initialized neutral, received 1,528 live samples at 30.1 Hz and emitted 1,500 reports, with 59 ms maximum raw and 72 ms maximum report gaps during the live run.
 - Near the end of the diagnostic window, the raw stream stalled (2,003 ms). The in-session reopen kept the existing sensor on the first retry but did not restore real packets; Android subsequently marked the tracker unavailable. The snapshot continued to show `RELATIVE_WORLD` briefly, so the mode field alone is not a valid success criterion. The diagnostic process and temporary file were removed; no preferences or data were changed.
 - Result: boot deployment, manager independence and native routing are verified. Reliable idle start, resumption after loss of headset packets and physical alignment remain unverified. The overlap with test playback does not establish that playback is required by the headset.
+
+### v0.4.7-rc1: same-route retry and liveness
+
+After the v0.4.6-rc1 cold-boot failure, the enrolled media route was still
+selected and normal user playback had started, but the watcher remained in
+`waiting_for_reconnect_after_no_poses`. A separate, manually started
+300-second session received genuine frames while the same media was playing.
+The observer verified the session provenance rather than crediting it to the
+automatic watcher.
+
+The watcher now uses bounded backoff and attempts the same enrolled media
+route again without needing to disconnect, while honoring stop, opt-out,
+unpin, module disable and route changes. A mocked Android watcher exercised
+unchanged-route attempts at 0, 15, 40, 75 and 110 seconds. The backend
+distinguishes absent raw frames, raw stalls, and native report stalls, and
+logs aggregate counts/ages during streaming. No audio is played by the module,
+no archived or synthetic pose is sent, and no user Android audio preference
+is changed automatically. A registered tracker, fresh live input, and active
+Android effect mode are treated as independent signals.
+
+The no-APK candidate compiled against Android SDK 35 and passed the
+same-route mocked retry and Java liveness tests; KernelSU staged it on the
+OnePlus 13. Hardware cold-boot acceptance without playback remains open.
+Package SHA-256: 3cde4e9d1337b8c735c07bf11eb5da66ec9ccda8aaa11c514a7543fa71f9c078.

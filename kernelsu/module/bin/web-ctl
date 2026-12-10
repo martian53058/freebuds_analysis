@@ -43,18 +43,15 @@ case "${1:-}" in
     case "$5" in direct|inverse) ;; *) exit 2;; esac ;;
   *) exit 2 ;;
 esac
-legacy_route() {
-  dumpsys media.audio_policy | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | sort -u
-}
 media_route() {
   # Read Android's selected media strategy, not the list of connected devices.
-  dumpsys media.audio_policy | awk '
+  dumpsys -t 2 media.audio_policy | awk '
     /-STRATEGY_MEDIA \(id:/ { media=1; next }
     media && /Selected Device:/ { print; exit }
     media && /-STRATEGY_/ { exit }
   '
 }
-route=$(legacy_route)
+route=$(media_route | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | tr 'a-f' 'A-F')
 if ! printf '%s\n' "$route" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$' || [ "$(printf '%s\n' "$route" | wc -l)" -ne 1 ]; then
   case "$(media_route)" in
     *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) echo 'session_phase=paused_communication';;
@@ -97,10 +94,15 @@ elif [ "$1" = listen ]; then
   # move audio, turn off SCO, change preferences, or reuse stale pose reports.
   monotonic_seconds() { read -r uptime rest </proc/uptime; printf '%s\n' "${uptime%%.*}"; }
   is_original_media() {
-    case "$1" in
-      *"Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:$route}"*) return 0 ;;
+    incoming=$(printf '%s\n' "$1" | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | tr 'a-f' 'A-F')
+    case "$incoming" in
+      "$route") return 0 ;;
       *) return 1 ;;
     esac
+  }
+  cancelled() {
+    [ -e "$MODDIR/disable" ] || [ -e "$MODDIR/remove" ] || [ -f "$STATE/stop" ] ||
+      { [ -n "${auto_route:-}" ] && { [ -f "$STATE/auto-snooze" ] || [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ]; }; }
   }
   wall_limit=300
   transport_duration=300
@@ -116,12 +118,15 @@ elif [ "$1" = listen ]; then
     if [ "$1" != "$phase" ]; then
       phase=$1
       printf 'session_phase=%s\n' "$phase" >>"$STATE/last.log"
+      if [ -n "${auto_route:-}" ] && [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" = "$auto_route" ]; then
+        printf '%s\n' "$phase" >"$STATE/auto-status"
+      fi
     fi
   }
   printf "profile=freebuds-pro-3-provisional duration_seconds=%s\n" "$wall_limit" >"$STATE/last.log"
   failures=0
-  while [ ! -f "$STATE/stop" ] && [ "$(monotonic_seconds)" -lt "$deadline" ]; do
-    if [ -n "${auto_route:-}" ] && [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ]; then break; fi
+  recent_real_poses=false
+  while ! cancelled && [ "$(monotonic_seconds)" -lt "$deadline" ]; do
     selected=$(media_route)
     if ! is_original_media "$selected"; then
       if [ -n "${auto_route:-}" ]; then break; fi
@@ -134,13 +139,13 @@ elif [ "$1" = listen ]; then
     fi
     log_phase starting
     rm -f "$STATE/attempt-stop"
-    started=$(monotonic_seconds)
+    recent_real_poses=false
+    attempt_line=$(($(wc -l <"$STATE/last.log") + 1))
     timeout "$((wall_limit + 15))" app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" 1 2 3 direct "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" "$transport_duration" >>"$STATE/last.log" 2>&1 &
     child=$!
     paused=false
     while kill -0 "$child" 2>/dev/null; do
-      if [ -f "$STATE/stop" ] || [ "$(monotonic_seconds)" -ge "$deadline" ] ||
-         { [ -n "${auto_route:-}" ] && [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ]; }; then
+      if cancelled || [ "$(monotonic_seconds)" -ge "$deadline" ]; then
         touch "$STATE/attempt-stop"
         break
       fi
@@ -154,28 +159,40 @@ elif [ "$1" = listen ]; then
         esac
         break
       fi
+      if [ "$phase" = starting ] || [ "$phase" = sensor_ready_waiting_host ]; then
+        if tail -n "+$attempt_line" "$STATE/last.log" | grep -qF "first live pose delivered"; then
+          log_phase forwarding_real_poses
+        elif [ "$phase" = starting ] && tail -n "+$attempt_line" "$STATE/last.log" | grep -qF "virtual head tracker created"; then
+          log_phase sensor_ready_waiting_host
+        fi
+      fi
       sleep 2
     done
     rc=0
     wait "$child" || rc=$?
     rm -f "$STATE/attempt-stop"
-    if [ -f "$STATE/stop" ] || [ "$(monotonic_seconds)" -ge "$deadline" ]; then break; fi
+    if cancelled || [ "$(monotonic_seconds)" -ge "$deadline" ]; then break; fi
     if [ "$paused" = true ]; then
       if [ -n "${auto_route:-}" ]; then break; fi
       failures=0; continue
     fi
-    if [ "$(($(monotonic_seconds) - started))" -ge 30 ]; then failures=0; fi
-    failures=$((failures + 1))
+    if tail -n "+$attempt_line" "$STATE/last.log" | grep -Eq '^hvs_frames=.* reports_to_bridge=(2[5-9][0-9]|[3-9][0-9][0-9]|[1-9][0-9]{3,})$'; then
+      failures=0
+      recent_real_poses=true
+    else
+      failures=$((failures + 1))
+    fi
     printf 'session_attempt_end=%s retry=%s\n' "$rc" "$failures" >>"$STATE/last.log"
     if [ "$failures" -ge 3 ]; then log_phase pose_unavailable; break; fi
     log_phase retrying_real_poses
-    sleep 3
+    for delay in 1 2 3; do cancelled && break; sleep 1; done
   done
   if [ "$(monotonic_seconds)" -ge "$deadline" ] &&
       tail -n 8 "$STATE/last.log" | grep -Eq 'last_bridge_age_ms=([0-9]{1,2}|1[01][0-9])$' &&
       grep -q 'first live pose delivered' "$STATE/last.log"; then
     echo 'session_verified_live=true' >>"$STATE/last.log"
   fi
+  echo "session_recent_real_poses=$recent_real_poses" >>"$STATE/last.log"
   log_phase ended
   tail -n 18 "$STATE/last.log"
   exit 0
@@ -188,3 +205,4 @@ else
   tail -n 14 "$STATE/last.log"
   exit "${rc:-0}"
 fi
+

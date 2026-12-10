@@ -215,18 +215,24 @@ public final class WebBackend {
           }catch(Throwable e){readerProblem.set(e);}
         });
         boolean attempted=false;
+        long nextLiveness=begin+TimeUnit.SECONDS.toNanos(10);
         try {
           if(stopRequested(stopFile))return false;
           attempted=true;out.write(Protocol.hvsControl(true));out.flush();
           while(System.nanoTime()<deadline&&!stopRequested(stopFile)&&!reader.isDone()&&(bridgeRef.get()==null||bridgeRef.get().isAlive())) {
             synchronized(trial){if(trial.phase==HvsSession.Phase.REJECTED)break;}
             long now=System.nanoTime(), raw=lastRaw.get();
-            if(!capture && raw!=0 && now-raw>=RAW_GAP_NANOS){
-              System.out.println("hvs_recovery=raw_stream_stalled");
-              recover=true; break;
+            if(!capture&&now>=nextLiveness){
+              nextLiveness=now+TimeUnit.SECONDS.toNanos(10);
+              System.out.println("hvs_live_raw="+rawPose.get()+" reports_to_bridge="+forwarded.get()+
+                  " report_filter_drops="+dropped.get()+
+                  " last_raw_age_ms="+ageMillis(now,raw)+
+                  " last_bridge_age_ms="+ageMillis(now,lastReport.get()));
             }
-            if(!capture && forwarded.get()==0 && now>=initialPoseDeadline) {
-              System.out.println("hvs_recovery=no_initial_live_pose");
+            String reason=capture?null:HvsSession.watchdog(now,initialPoseDeadline,
+                raw,lastReport.get(),RAW_GAP_NANOS);
+            if(reason!=null) {
+              System.out.println("hvs_recovery="+reason);
               recover=true; break;
             }
             Thread.sleep(75);

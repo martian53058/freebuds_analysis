@@ -18,6 +18,7 @@ target() {
   valid_address "$val" || return 1
   printf '%s\n' "$val"
 }
+monotonic_seconds() { read -r uptime rest </proc/uptime; printf '%s\n' "${uptime%%.*}"; }
 phase() { printf '%s\n' "$1" >"$STATE/auto-status"; }
 case "${1:-}" in
  pin)
@@ -49,34 +50,36 @@ case "${1:-}" in
    [ "$#" -eq 1 ] || exit 2
    if grep -qE '^[0-9]+:[^:]*:/apps(/|$)' /proc/self/cgroup; then exit 3; fi
    attempts=0
+   cooldown=0
    while [ ! -e "$M/disable" ] && [ ! -e "$M/remove" ]; do
      addr=$(target) || { phase off; exit 0; }
-     if [ -f "$STATE/auto-reset" ]; then attempts=0; rm -f "$STATE/auto-reset"; fi
+     if [ -f "$STATE/auto-reset" ]; then attempts=0; cooldown=0; rm -f "$STATE/auto-reset"; fi
      if [ "$(getprop sys.boot_completed)" != 1 ] || [ "$(getprop sys.user.0.ce_available)" != true ]; then
-       phase waiting_for_unlock; sleep 8; continue
+       phase waiting_for_unlock; sleep 5; continue
      fi
      if [ "$(media_address)" != "$addr" ]; then
-       phase waiting_for_bound_media; attempts=0; rm -f "$STATE/auto-snooze"; sleep 5; continue
+       phase waiting_for_bound_media; attempts=0; cooldown=0; rm -f "$STATE/auto-snooze"; sleep 3; continue
      fi
-     if [ -f "$STATE/auto-snooze" ]; then phase paused_by_user; sleep 5; continue; fi
-     if [ -d "$STATE/lock" ]; then phase waiting_for_existing_session; sleep 5; continue; fi
-     if [ "$attempts" -ge 3 ]; then phase waiting_for_reconnect_after_no_poses; sleep 8; continue; fi
-     sleep 3
-     if [ "$(target || true)" != "$addr" ] || [ "$(media_address)" != "$addr" ] || [ -f "$STATE/auto-snooze" ]; then
+     if [ -f "$STATE/auto-snooze" ]; then phase paused_by_user; sleep 1; continue; fi
+     if [ -d "$STATE/lock" ]; then phase waiting_for_existing_session; sleep 1; continue; fi
+
+     now=$(monotonic_seconds)
+     if [ "$now" -lt "$cooldown" ]; then phase waiting_before_retry; remaining=$((cooldown-now)); if [ "$remaining" -gt 3 ]; then remaining=3; fi; sleep "$remaining"; continue; fi
+     if [ -e "$M/disable" ] || [ -e "$M/remove" ] || [ "$(target || true)" != "$addr" ] || [ "$(media_address)" != "$addr" ] || [ -f "$STATE/auto-snooze" ]; then
        continue
      fi
      phase starting
-     if "$M/bin/web-ctl" auto-listen "$addr" >/dev/null 2>&1 &&
-        grep -q 'session_verified_live=true' "$STATE/last.log"; then
+     result=$("$M/bin/web-ctl" auto-listen "$addr" 2>&1) || true
+     if printf '%s\n' "$result" | grep -qE '^session_(verified_live|recent_real_poses)=true$'; then
        attempts=0
-     elif grep -qE '^session_phase=(paused_communication|waiting_original_media)$' "$STATE/last.log"; then
+     elif printf '%s\n' "$result" | grep -qE '^session_phase=(paused_communication|waiting_original_media)$'; then
        attempts=0
      else
-       attempts=$((attempts + 1))
+       if [ "$attempts" -lt 3 ]; then attempts=$((attempts + 1)); fi
      fi
-     phase waiting_before_retry
-     sleep "$((5 + attempts * 10))"
+     cooldown=$(($(monotonic_seconds) + 5 + attempts * 10))
    done
+   phase off
    ;;
  *) exit 2 ;;
 esac

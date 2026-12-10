@@ -113,7 +113,7 @@ class PackageTest(unittest.TestCase):
             # The fake app_process honours the per-attempt stop file, not
             # the outer session's user-stop file.
             fixtures = {
-                "dumpsys": '#!/bin/sh\ncase "$1" in media.audio_policy) cat "$MOCK_ROUTE";; esac\n',
+                "dumpsys": '#!/bin/sh\nfor arg do if [ "$arg" = media.audio_policy ]; then cat "$MOCK_ROUTE"; break; fi; done\n',
                 "timeout": '#!/bin/sh\nshift\nexec "$@"\n',
                 "app_process": '#!/bin/sh\nprintf "start %s\\n" "$5" >>"$MOCK_EVENTS"\n'
                                'while [ ! -f "${11}" ]; do sleep .05; done\n'

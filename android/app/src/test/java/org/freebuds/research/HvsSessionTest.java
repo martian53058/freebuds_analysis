@@ -30,6 +30,14 @@ public class HvsSessionTest {
         assertTrue(HvsSession.freshReceipt(10,11,500_000_011));
         assertFalse(HvsSession.freshReceipt(10,11,500_000_012));
     }
+    @Test public void watchdogDistinguishesUpstreamAndBridgeProgress(){
+        assertNull(HvsSession.watchdog(99,100,0,0,40));
+        assertEquals("no_initial_raw_pose",HvsSession.watchdog(100,100,0,0,40));
+        assertEquals("no_initial_bridge_report",HvsSession.watchdog(100,100,99,0,40));
+        assertEquals("raw_stream_stalled",HvsSession.watchdog(150,100,110,115,40));
+        assertEquals("bridge_input_stalled",HvsSession.watchdog(150,100,149,110,40));
+        assertNull(HvsSession.watchdog(150,100,149,111,40));
+    }
     @Test public void commandBytes(){
         assertEquals("5A0006002B580101014209",Protocol.hex(Protocol.hvsControl(true)));
         assertEquals("5A0006002B580101005228",Protocol.hex(Protocol.hvsControl(false)));

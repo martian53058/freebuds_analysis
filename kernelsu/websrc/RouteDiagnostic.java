@@ -29,6 +29,15 @@ public final class RouteDiagnostic {
       if(args.length==2){
         playSilent(args[0]); return;
       }
+      try {
+        Class<?> ac=Class.forName("android.media.AudioDeviceAttributes");
+        Object target=ac.getConstructor(int.class,int.class,String.class).newInstance(2,AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,args[0]);
+        Object has=Spatializer.class.getMethod("hasHeadTracker",ac).invoke(s,target);
+        Object enabled=Spatializer.class.getMethod("isHeadTrackerEnabled",ac).invoke(s,target);
+        System.out.println("route_has_tracker="+has+" route_tracker_enabled="+enabled);
+      }catch(ReflectiveOperationException denied) {
+        Throwable cause=denied.getCause();System.out.println("route_query_unavailable="+(cause==null?denied:cause).getClass().getSimpleName());
+      }
       SensorManager manager=context.getSystemService(SensorManager.class);
       UUID expected=new UUID(0,0x4254000000000000L|Long.parseLong(args[0].replace(":",""),16));
       int count=0;

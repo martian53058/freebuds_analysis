@@ -28,7 +28,7 @@ public final class KernelSuBridge implements AutoCloseable {
         int appUid = context.getApplicationInfo().uid;
         if (appUid <= 0) throw new IOException("invalid application UID");
 
-        String command = "/system/bin/freebuds-headtracker --uid " + appUid;
+        String command = "DAEMON=$(cat /data/adb/freebuds-headtracker/daemon.path 2>/dev/null) && [ -x \"$DAEMON\" ] && exec \"$DAEMON\" --uid " + appUid;
         try {
             rootProcess = new ProcessBuilder("su", "-c", command)
                 .redirectErrorStream(true)

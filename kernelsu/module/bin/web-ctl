@@ -66,7 +66,7 @@ case "${1:-}" in
     # Fixed-size, allowlisted module diagnostics only; omit system/media logs.
     if [ -f "$STATE/last.log" ]; then
       tail -n 90 "$STATE/last.log" |
-        grep -E '^(profile=|session_phase=|auto_state=|hvs_|spp_connected=|neutral_|bridge: (virtual head tracker created|first live pose delivered|native reporting (on|off)))' |
+        grep -E '^(profile=|session_phase=|auto_state=|hvs_|spp_connected=|neutral_|bridge: (virtual head tracker created|first live pose delivered|native reporting (on|off)|native (host_(open|close|stop)|delivery|end) ))' |
         redact || true
     fi
     exit 0 ;;

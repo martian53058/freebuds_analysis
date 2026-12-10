@@ -45,16 +45,17 @@ public final class WebBackend {
     BluetoothDevice dev=adapter.getRemoteDevice(a[1]);
     String name=dev.getName();
     if(dev.getBondState()!=BluetoothDevice.BOND_BONDED||name==null||!name.toLowerCase(java.util.Locale.ROOT).contains("freebuds pro 3")) throw new IllegalStateException("Not a bonded FreeBuds Pro 3");
-    String identityAddress = null;
+    String identityCandidate = null;
     try {
       Object value=BluetoothDevice.class.getMethod("getIdentityAddress").invoke(dev);
       if(value instanceof String && NativePoseReport.validAddress((String)value)
           && !((String)value).equals("00:00:00:00:00:00")) {
-        identityAddress=(String)value;
+        identityCandidate=(String)value;
       }
     } catch (ReflectiveOperationException identityError) {
       System.out.println("identity_lookup_error="+identityError.getClass().getSimpleName());
     }
+    final String identityAddress = identityCandidate;
     if(identify) {
       System.out.println("audio_route_address="+a[1]);
       System.out.println("identity_address="+(identityAddress==null?"unavailable":identityAddress));

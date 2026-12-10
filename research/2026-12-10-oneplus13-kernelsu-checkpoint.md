@@ -35,3 +35,7 @@ or successful spatial audio.
 After a separately approved reboot, the phone returned online and Android reported boot complete. The bridge executable was present in KernelSU's active module directory and no disable or removal marker was set. The passive module was enabled, but the live pose-to-system-audio path was not tested after reboot.
 
 The owner-authorized companion installation was confirmed on PJZ110: package `org.freebuds.research.ksu`, version `0.5-kernelsu-experimental`, and the app's main screen opened. KernelSU authorization for the app was not changed or verified. No live system audio acceptance was performed.
+
+## First post-install audio-route check
+
+The owner reported granting companion Root. The companion showed an SPP connection to the paired FreeBuds, and the system later reported spatialization level 1 on the active FreeBuds A2DP route. In a bounded no-pose check with the installed executable, SensorService registered the address-associated type-37 bridge, but the audio service did not select a head sensor (handle -1, head tracker unavailable, desired and actual modes disabled). An isolated no-pose standalone probe also registered without being selected. Both short-lived devices were removed after the tests. No fake motion was supplied, no live calibrated pose trial was observed, and the cause of failed selection is not established. This result does not test the minimum HVS rate.

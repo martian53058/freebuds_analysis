@@ -13,9 +13,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: android-actions/setup-android@v3
       - name: Install NDK
-        run: sdkmanager "ndk;27.2.12479018"
+        run: yes | sdkmanager --licenses >/dev/null && sdkmanager "ndk;27.2.12479018"
       - name: Compile arm64 daemon
         run: |
           NDK="$ANDROID_HOME/ndk/27.2.12479018"

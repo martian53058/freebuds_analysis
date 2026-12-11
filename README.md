@@ -6,7 +6,7 @@ Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focu
 
 ## 研究总结与模块下载
 
-> **安装前必读：**Melody 版需要同时安装 KernelSU ZIP 和启用配套的 LSPosed 模块 **HuaweiMelodyCompat 2.7.23**（`com.oai.huaweimelodycompat`，版本代码 61）。只刷 ZIP 不会有头追。APK 的公开下载状态和签名要求见 [Release 安装说明](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.7-melody-rc1)。
+> **安装前必读：**Melody 版需要同时安装 KernelSU ZIP 和启用配套的 LSPosed 模块 **HuaweiMelodyCompat 2.7.23**（`com.oai.huaweimelodycompat`，版本代码 61）。只刷 ZIP 不会有头追。[下载必装 LSPosed APK（未签名）](https://github.com/martian53058/freebuds_analysis/releases/download/v0.5.7-melody-rc1/HuaweiMelodyCompat-2.7.23-headtracking-unsigned.apk)，签名和安装步骤见 [Release 安装说明](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.7-melody-rc1)。
 
 - [技术总结：从固件逆向到 Android 原生头部跟踪](docs/FREEBUDS_HEAD_TRACKING_RESEARCH.md) — 串联固件证据、蓝牙姿态实测、Android HID 接入、断流修复和真机验收。
 - [跨 ColorOS / Android ROM 移植教程](docs/FREEBUDS_HEAD_TRACKING_PORTING.md) — 适配路径、各厂商验证边界及真机验收清单。

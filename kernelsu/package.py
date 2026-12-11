@@ -59,7 +59,7 @@ def verify_release(archive_path, dex_bytes, elf_bytes):
         raise ValueError("invalid DEX header, length, signature, or checksum")
     namespace = b"Lorg/freebuds/research/"
     if any(namespace + name + b";" not in dex_bytes for name in
-           (b"WebBackend", b"RouteDiagnostic", b"NativePoseReport", b"PoseRelayClient")):
+           (b"WebBackend", b"RouteDiagnostic", b"NativePoseReport", b"PoseRelayClient", b"PlaybackDemand", b"RouteWake")):
         raise ValueError("WebUI entry classes missing from DEX")
     phoff = int.from_bytes(elf_bytes[32:40], "little")
     entsize = int.from_bytes(elf_bytes[54:56], "little")

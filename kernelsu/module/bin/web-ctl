@@ -506,7 +506,7 @@ elif [ "$1" = listen ]; then
       # Do not infer Android is consuming reports simply because HVS sends them.
       transport=$(tail -n 40 "$STATE/last.log" | grep '^hvs_transport=' | tail -n 1)
       case "$transport" in
-        hvs_transport=standby_relay_waiting|hvs_transport=standby_spatial_off|hvs_transport=standby_fixed|hvs_transport=standby_unverified|hvs_transport=pose_output_unavailable|hvs_transport=waiting_original_media|hvs_transport=paused_communication)
+        hvs_transport=standby_relay_waiting|hvs_transport=standby_spatial_off|hvs_transport=standby_fixed|hvs_transport=standby_unverified|hvs_transport=standby_no_spatial_track|hvs_transport=standby_playback_unverified|hvs_transport=pose_output_unavailable|hvs_transport=waiting_original_media|hvs_transport=paused_communication)
           log_phase "${transport#hvs_transport=}" ;;
         hvs_transport=receiving_real_poses)
           host=$(tail -n 40 "$STATE/last.log" | grep '^bridge: native reporting ' | tail -n 1)

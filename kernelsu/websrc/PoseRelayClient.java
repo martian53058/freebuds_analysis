@@ -33,7 +33,7 @@ public final class PoseRelayClient implements Closeable {
   private final DataOutputStream output;
   private final PoseRelayProtocol.Consumer state;
   private final PoseRelayProtocol.Frame startFrame;
-  private final AtomicReference<PoseRelayProtocol.Frame> newest=new AtomicReference<>();
+  private final OwnerMailbox mailbox=new OwnerMailbox();
   private final AtomicReference<Exception> readerFailure=new AtomicReference<>();
   private final CountDownLatch stopAck=new CountDownLatch(1);
   private boolean requestedStart;
@@ -162,10 +162,10 @@ public final class PoseRelayClient implements Closeable {
             break;
           }
           if(f.kind!=PoseRelayProtocol.POSE)throw new IOException("Unexpected relay response");
-          if(!closing&&state.acceptPose(f,SystemClock.elapsedRealtimeNanos()))newest.set(f);
+          if(!closing&&state.acceptPose(f,SystemClock.elapsedRealtimeNanos()))mailbox.offer(f);
         }
       }
-    } catch(IOException|RuntimeException e) {if(!closing)readerFailure.compareAndSet(null,e);}
+    } catch(IOException|RuntimeException e) {if(!closing)rememberFailure(e);}
     finally {stopAck.countDown();}
   }
 
@@ -210,21 +210,62 @@ public final class PoseRelayClient implements Closeable {
     } catch(InterruptedException stopped) {
       Thread.currentThread().interrupt();
     } catch(IOException|RuntimeException problem) {
-      if(!closing){readerFailure.compareAndSet(null,problem);quietClose(socket);}
+      if(!closing){rememberFailure(problem);quietClose(socket);}
+    }
+  }
+
+  private void rememberFailure(Exception problem) {
+    readerFailure.compareAndSet(null,problem);
+    mailbox.terminate();
+  }
+
+  /** Single owner: return for a pose, a terminal failure/close, or timeout. */
+  public void awaitWork(long maxMillis) throws InterruptedException {
+    mailbox.await(maxMillis);
+  }
+
+  static final class OwnerMailbox {
+    private PoseRelayProtocol.Frame newest;
+    private boolean terminal;
+
+    synchronized void offer(PoseRelayProtocol.Frame frame) {
+      if(terminal)return;
+      newest=frame;
+      notifyAll();
+    }
+    synchronized PoseRelayProtocol.Frame take() {
+      PoseRelayProtocol.Frame result=newest;
+      newest=null;
+      return result;
+    }
+    synchronized void terminate() {
+      terminal=true;
+      newest=null;
+      notifyAll();
+    }
+    synchronized void await(long maxMillis) throws InterruptedException {
+      if(maxMillis<=0)return;
+      long budget=TimeUnit.MILLISECONDS.toNanos(maxMillis);
+      long began=System.nanoTime();
+      while(newest==null&&!terminal) {
+        long left=budget-(System.nanoTime()-began);
+        if(left<=0)return;
+        TimeUnit.NANOSECONDS.timedWait(this,left);
+      }
     }
   }
 
   /** Latest-only mailbox: never accumulate old posture if the bridge is busy. */
   public PoseRelayProtocol.Frame takeLatest() {
     if(!running||closed)return null;
-    PoseRelayProtocol.Frame frame=newest.getAndSet(null);
+    PoseRelayProtocol.Frame frame=mailbox.take();
     return frame!=null&&PoseRelayProtocol.fresh(frame.elapsedNanos,SystemClock.elapsedRealtimeNanos())?frame:null;
   }
 
   @Override public void close() {
     if(closed)return;
     closed=true;
-    closing=true;newest.set(null);
+    closing=true;mailbox.terminate();
     Thread renew=renewer;
     if(renew!=null)renew.interrupt();
     try {

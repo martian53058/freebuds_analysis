@@ -53,6 +53,62 @@ target() {
 }
 monotonic_seconds() { read -r uptime rest </proc/uptime; printf '%s\n' "${uptime%%.*}"; }
 phase() { printf '%s\n' "$1" >"$STATE/auto-status"; }
+# Wake hints never authorize an active session. The normal shell launch
+# checks exact A2DP again, and the live Java controller remains authoritative.
+watch_still_enrolled() {
+  [ ! -e "$M/disable" ] && [ ! -e "$M/remove" ] && [ ! -e "$STATE/auto-reset" ] &&
+    [ -s "$STATE/auto-target" ] && read -r wake_bound <"$STATE/auto-target" &&
+    [ "$wake_bound" = "$wake_target" ]
+}
+increase_wake_delay() {
+  if [ "$wake_delay" -lt 24 ]; then
+    wake_delay=$((wake_delay*2))
+    if [ "$wake_delay" -gt 24 ]; then wake_delay=24; fi
+  fi
+}
+wait_for_route() {
+  local wake_target=$1 wake_direction=$2 wake_rc wake_now wake_until wake_finished
+  if [ "$wake_direction" != "$wake_previous_direction" ]; then
+    wake_previous_direction=$wake_direction
+    wake_guard_until=0
+    wake_delay=4
+  fi
+  while watch_still_enrolled; do
+    wake_now=$(monotonic_seconds)
+    if [ "$wake_now" -lt "$wake_guard_until" ]; then
+      # A Binder hint did not agree with the exact prelaunch probe. Wait
+      # before trying the same direction again, instead of busy-looping.
+      sleep 2
+      continue
+    fi
+    if [ "$wake_now" -ge "$wake_disabled_until" ] && [ -s "$M/lib/web-backend.jar" ]; then
+      wake_rc=0
+      CLASSPATH="$M/lib/web-backend.jar" timeout 50 app_process /system/bin \
+          --nice-name=freebuds_route_wake org.freebuds.research.RouteWake \
+          "$wake_target" "$M" "$STATE" "$wake_direction" >/dev/null 2>&1 || wake_rc=$?
+      wake_finished=$(monotonic_seconds)
+      case "$wake_rc" in
+        0)
+          wake_guard_until=$((wake_finished+wake_delay))
+          increase_wake_delay
+          return 0 ;; # immediate confirmation, never permission to start on its own
+        5)
+          # A normal quiet window runs 45s; a fast unexpected software exit
+          # goes to slower fallback instead of spawning ART in a loop.
+          if [ "$((wake_finished-wake_now))" -ge 40 ]; then continue; fi ;;
+        7)
+          if ! watch_still_enrolled; then return 0; fi ;;
+      esac
+      wake_disabled_until=$((wake_finished+120))
+    fi
+    # Older/broken vendors: only a bounded adaptive full probe, with quick
+    # local cancellation checks. Do not spin app_process after repeated errors.
+    wake_until=$(($(monotonic_seconds)+wake_delay))
+    while watch_still_enrolled && [ "$(monotonic_seconds)" -lt "$wake_until" ]; do sleep 2; done
+    increase_wake_delay
+    return 0
+  done
+}
 case "${1:-}" in
  pin)
    [ "$#" -eq 1 ] || exit 2
@@ -84,6 +140,10 @@ case "${1:-}" in
    if grep -qE '^[0-9]+:[^:]*:/apps(/|$)' /proc/self/cgroup; then exit 3; fi
    attempts=0
    cooldown=0
+   wake_delay=4
+   wake_disabled_until=0
+   wake_guard_until=0
+   wake_previous_direction=
    while [ ! -e "$M/disable" ] && [ ! -e "$M/remove" ]; do
      addr=$(target) || { phase off; exit 0; }
      if [ -f "$STATE/auto-reset" ]; then attempts=0; cooldown=0; rm -f "$STATE/auto-reset"; fi
@@ -91,19 +151,28 @@ case "${1:-}" in
        phase waiting_for_unlock; sleep 5; continue
      fi
      if ! selected=$(media_snapshot); then
-       phase waiting_for_bound_media; sleep 3; continue
+       phase waiting_for_bound_media; wait_for_route "$addr" enter; continue
      fi
      if [ "$selected" != "$addr" ]; then
-       phase waiting_for_bound_media; attempts=0; cooldown=0; rm -f "$STATE/auto-snooze"; sleep 3; continue
+       phase waiting_for_bound_media; attempts=0; cooldown=0; rm -f "$STATE/auto-snooze"
+       wait_for_route "$addr" enter; continue
      fi
-     if [ -f "$STATE/auto-snooze" ]; then phase paused_by_user; sleep 1; continue; fi
+     if [ -f "$STATE/auto-snooze" ]; then
+       phase paused_by_user; wait_for_route "$addr" leave; continue
+     fi
      if session_busy; then phase waiting_for_existing_session; sleep 1; continue; fi
 
      now=$(monotonic_seconds)
      if [ "$now" -lt "$cooldown" ]; then phase waiting_before_retry; remaining=$((cooldown-now)); if [ "$remaining" -gt 3 ]; then remaining=3; fi; sleep "$remaining"; continue; fi
-     if [ -e "$M/disable" ] || [ -e "$M/remove" ] || [ "$(target || true)" != "$addr" ] || [ "$(media_snapshot || true)" != "$addr" ] || [ -f "$STATE/auto-snooze" ]; then
+     if [ -e "$M/disable" ] || [ -e "$M/remove" ] || [ "$(target || true)" != "$addr" ] || [ -f "$STATE/auto-snooze" ]; then
        continue
      fi
+     if [ "$(media_snapshot || true)" != "$addr" ]; then
+       phase waiting_for_bound_media; wait_for_route "$addr" enter; continue
+     fi
+     wake_delay=4
+     wake_guard_until=0
+     wake_previous_direction=
      phase starting
      result=$("$M/bin/web-ctl" auto-listen "$addr" 2>&1) || true
      if printf '%s\n' "$result" | grep -qE '^session_(verified_live|recent_real_poses)=true$'; then

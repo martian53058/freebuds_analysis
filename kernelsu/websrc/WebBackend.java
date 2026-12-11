@@ -288,9 +288,10 @@ public final class WebBackend {
     String state="";
     long count=0,converted=0,conversionDrops=0,nextLog=0;
     MelodyRecovery retry=new MelodyRecovery();
-    try {
+    try(PlaybackDemand demand=new PlaybackDemand(context,route)) {
       while(bridge.isAlive()&&!stopRequested(stopFile)) {
         long now=relayNow();
+        long wake=demand.generation();
         sink.check(now);
         if(!gate.confirmActivation(stopFile)) {
           retry.reset();
@@ -298,7 +299,15 @@ public final class WebBackend {
             state=gate.mode.label;reportTransport(state);
           }
           if(stopRequested(stopFile))break;
-          Thread.sleep(250);
+          demand.awaitAfter(wake,500);
+          continue;
+        }
+        PlaybackDemand.State wanted=demand.refresh();
+        if(wanted!=PlaybackDemand.State.YES) {
+          retry.reset();
+          String phase=wanted==PlaybackDemand.State.NO?"standby_no_spatial_track":"standby_playback_unverified";
+          if(!phase.equals(state)){state=phase;reportTransport(state);}
+          demand.awaitChange(500);
           continue;
         }
         consumeReconnect(reconnectFile); // opening a fresh provider already fulfills the request
@@ -308,10 +317,10 @@ public final class WebBackend {
         converter.resetAfterTransportGap();
         MelodyRecovery.Attempt attempt=null;
         String loss="hello_error";
-        boolean ownerReset=false;
+        boolean ownerReset=false,demandEnded=false;
         try(PoseRelayClient relay=PoseRelayClient.hello(context,route)) {
           loss="start_error";
-          if(!relay.begin(!stopRequested(stopFile)&&gate.refresh(true))) {
+          if(!relay.begin(!stopRequested(stopFile)&&gate.refresh(true)&&demand.refreshNow()==PlaybackDemand.State.YES)) {
             loss="start_rejected";
           } else {
             loss=null;
@@ -319,6 +328,7 @@ public final class WebBackend {
             long lastWritten=sink.written;
             long lastOutput=relayNow();
             boolean paused=false;
+            PlaybackDemand.Gate demandGate=new PlaybackDemand.Gate();
             while(bridge.isAlive()&&!stopRequested(stopFile)&&gate.refreshForRelay()) {
               now=relayNow();
               sink.check(now);
@@ -327,12 +337,16 @@ public final class WebBackend {
               if(!relay.tick(true,true))break;
               loss=null;
               PoseRelayProtocol.Frame frame=relay.takeLatest();
-              if(!gate.active()) {
+              PlaybackDemand.State evidence=demand.refresh();
+              if(!demandGate.keep(evidence,now)){demandEnded=true;break;}
+              if(!gate.active()||evidence!=PlaybackDemand.State.YES) {
                 // Unknown is not authorization to publish. Keep only the leased
                 // transport while checking again; drain rather than queue poses.
                 if(!paused) {
                   paused=true;
-                  state=gate.mode.label;reportTransport(state);
+                  state=!gate.active()?gate.mode.label:evidence==PlaybackDemand.State.NO
+                      ?"standby_no_spatial_track":"standby_playback_unverified";
+                  reportTransport(state);
                 }
               } else {
                 if(paused) {
@@ -372,7 +386,7 @@ public final class WebBackend {
                     " sink_busy_drops="+sink.busyDrops+" last_raw_age_ms="+age);
                 nextLog=now+TimeUnit.SECONDS.toNanos(10);
               }
-              Thread.sleep(10);
+              relay.awaitWork(100);
             }
           }
         } catch(MelodySinkFailure local) {
@@ -383,8 +397,9 @@ public final class WebBackend {
           if(loss==null)loss="ipc_transport_error";
         }
         if(stopRequested(stopFile)||!bridge.isAlive())break;
+        if(demandEnded){System.out.println("hvs_demand=relay_paused");retry.reset();continue;}
         if(ownerReset){retry.reset();continue;}
-        if(!gate.refresh(true)){retry.reset();continue;}
+        if(!gate.refresh(true)||demand.refresh()!=PlaybackDemand.State.YES){retry.reset();continue;}
         if(loss==null)loss="ipc_transport_end";
         long delay=retry.afterLoss(attempt!=null&&attempt.isHealthy());
         System.out.println("hvs_relay_outcome="+loss+
@@ -394,7 +409,7 @@ public final class WebBackend {
         state="waiting_in_backoff";
         reportTransport(state);
         long until=relayNow()+TimeUnit.MILLISECONDS.toNanos(delay);
-        while(!stopRequested(stopFile)&&bridge.isAlive()&&gate.refresh(false)) {
+        while(!stopRequested(stopFile)&&bridge.isAlive()&&gate.refresh(false)&&demand.refresh()==PlaybackDemand.State.YES) {
           if(reconnectFile.isFile())break; // next iteration consumes it at open
           long remaining=until-relayNow();
           if(remaining<=0)break;

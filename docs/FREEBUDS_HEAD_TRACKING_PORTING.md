@@ -76,11 +76,11 @@ adb shell dumpsys -t 4 media.audio_flinger
 
 从 [候选版源码标签](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1) 开独立开发分支，不要改已发布 ZIP。按下面顺序修改，提交中附上目标构建的脱敏验收记录：
 
-1. **输入适配**：[姿态中继客户端](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1/kernelsu/websrc/PoseRelayClient.java)负责现有 Melody 连接；其他 ROM 的 provider 与它并列，不修改姿态转换器去补偿连接故障。单独测帧序、时间戳、切换连接和停止。
-2. **路由与模式**：[RouteDiagnostic](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1/kernelsu/websrc/RouteDiagnostic.java)定位媒体路由身份，[WebBackend](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1/kernelsu/websrc/WebBackend.java)分离用户选择、路由未知、正在渲染和显式停止。新增针对该 ROM 的读取方式和测试；不确定时暂停上报，不一次失败就重建虚拟设备。
-3. **传感器与标定**：[原生 UHID 桥](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1/kernelsu/native/bridge.c)与 [姿态转换器](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1/android/app/src/main/java/org/freebuds/research/NativePoseReport.java)分开调试。持手机不动，做正负 yaw、pitch、roll 和回中，分别检查方向、参考和漂移。RC1 可消费实测约 30 Hz 的真数据，不宣称满足 AOSP 设备支持至少 50 Hz 的要求，也不通过补造帧来达标。
-4. **最后收紧安装范围**：[安装脚本](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1/kernelsu/module/customize.sh)现在只允许已知组合；在新 ROM 通过 A–E 后加入针对该构建的可识别配置。采样率、白名单和 offload 保留为可独立关闭的 ROM 专用功能。
-5. **复建安装包**：候选标签提供 Windows [构建脚本](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1/kernelsu/build-release.ps1)，其中有 JDK 17、Android SDK 35、D8 和 NDK r27d 的路径约定。用 `powershell` 或 `pwsh` 执行（按本机工具链目录传 `-Toolchain`，输出目录须是新路径）。脚本运行 JVM 与 WebUI 回归、独立编译两遍、比对 DEX 和 ZIP；`round-1/module.zip` 是待验收安装包。离线构建成功后才去测试机安装，不把构建通过记成 ROM 通过。
+1. **输入适配**：[姿态中继客户端](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/websrc/PoseRelayClient.java)负责现有 Melody 连接；其他 ROM 的 provider 与它并列，不修改姿态转换器去补偿连接故障。单独测帧序、时间戳、切换连接和停止。
+2. **路由与模式**：[RouteDiagnostic](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/websrc/RouteDiagnostic.java)定位媒体路由身份，[WebBackend](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/websrc/WebBackend.java)分离用户选择、路由未知、正在渲染和显式停止。新增针对该 ROM 的读取方式和测试；不确定时暂停上报，不一次失败就重建虚拟设备。
+3. **传感器与标定**：[原生 UHID 桥](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/native/bridge.c)与 [姿态转换器](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/android/app/src/main/java/org/freebuds/research/NativePoseReport.java)分开调试。持手机不动，做正负 yaw、pitch、roll 和回中，分别检查方向、参考和漂移。RC1 可消费实测约 30 Hz 的真数据，不宣称满足 AOSP 设备支持至少 50 Hz 的要求，也不通过补造帧来达标。
+4. **最后收紧安装范围**：[安装脚本](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/module/customize.sh)现在只允许已知组合；在新 ROM 通过 A–E 后加入针对该构建的可识别配置。采样率、白名单和 offload 保留为可独立关闭的 ROM 专用功能。
+5. **复建安装包**：候选标签提供 Windows [构建脚本](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/build-release.ps1)，其中有 JDK 17、Android SDK 35、D8 和 NDK r27d 的路径约定。用 `powershell` 或 `pwsh` 执行（按本机工具链目录传 `-Toolchain`，输出目录须是新路径）。脚本运行 JVM 与 WebUI 回归、独立编译两遍、比对 DEX 和 ZIP；`round-1/module.zip` 是待验收安装包。离线构建成功后才去测试机安装，不把构建通过记成 ROM 通过。
 
 ## 5. 验收记录与回滚
 

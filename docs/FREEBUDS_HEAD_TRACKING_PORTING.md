@@ -1,10 +1,10 @@
 # FreeBuds Pro 3 原生头追：ColorOS 与其他 Android ROM 移植教程
 
-**面向模块开发者。** 这是移植和验收流程，不是跨品牌通刷说明。当前公开安装包只针对 **一加 13 PJZ110、Android 17 / SDK 37、ARM64、KernelSU**。早期 `v0.5.5-melody-rc3` 在这一组合完成过真机验证；`v0.5.6-melody-rc1` 通过离线回归和重复构建，仍待真机长时间复测。其他机型、ColorOS 构建、HyperOS、OriginOS／Funtouch OS、One UI 和 Pixel ROM 均未做本项目真机验收。不要通过删除安装检查，把这个 ZIP 装到别的手机上。
+**面向模块开发者。** 这是移植和验收流程，不是跨品牌通刷说明。当前公开安装包只针对 **一加 13 PJZ110、Android 17 / SDK 37、ARM64、KernelSU**。0.5.5 是默认稳定版；0.5.7 RC1 已在相同目标验证重启、暂停／续播和固定／头部跟踪切换，长期稳定性和实测节电幅度仍待验证。其他机型、ColorOS 构建、HyperOS、OriginOS／Funtouch OS、One UI 和 Pixel ROM 均未做本项目真机验收。不要通过删除安装检查，把这个 ZIP 装到别的手机上。
 
 - [技术研究过程](FREEBUDS_HEAD_TRACKING_RESEARCH.md)
-- [0.5.6 候选发布](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.6-melody-rc1)
-- [已真机验收的 0.5.5 发布](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.5-melody-rc3)
+- [0.5.7 RC1 预发布及安装说明](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.7-melody-rc1)：必须同时安装 KernelSU ZIP，并在 LSPosed 启用[配套 2.7.23 APK（未签名）](https://github.com/martian53058/freebuds_analysis/releases/download/v0.5.7-melody-rc1/HuaweiMelodyCompat-2.7.23-headtracking-unsigned.apk)。
+- [默认稳定版 0.5.5 发布](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.5-melody-rc3)
 
 ## 1. 先分清要移植的三层
 
@@ -74,7 +74,7 @@ adb shell dumpsys -t 4 media.audio_flinger
 
 ## 源码改动入口与构建
 
-从 [候选版源码标签](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1) 开独立开发分支，不要改已发布 ZIP。按下面顺序修改，提交中附上目标构建的脱敏验收记录：
+以下以历史 [v0.5.6 RC1 源码标签](https://github.com/martian53058/freebuds_analysis/tree/v0.5.6-melody-rc1) 举例；实际移植请从所选发布标签开独立开发分支，不要改已发布 ZIP。按下面顺序修改，提交中附上目标构建的脱敏验收记录：
 
 1. **输入适配**：[姿态中继客户端](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/websrc/PoseRelayClient.java)负责现有 Melody 连接；其他 ROM 的 provider 与它并列，不修改姿态转换器去补偿连接故障。单独测帧序、时间戳、切换连接和停止。
 2. **路由与模式**：[RouteDiagnostic](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/websrc/RouteDiagnostic.java)定位媒体路由身份，[WebBackend](https://github.com/martian53058/freebuds_analysis/blob/v0.5.6-melody-rc1/kernelsu/websrc/WebBackend.java)分离用户选择、路由未知、正在渲染和显式停止。新增针对该 ROM 的读取方式和测试；不确定时暂停上报，不一次失败就重建虚拟设备。

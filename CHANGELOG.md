@@ -1,3 +1,19 @@
+# 版本记录 / Changelog
+
+## 2026-12-11 · [v0.5.7-melody-rc1](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.7-melody-rc1)（预发布）
+
+- 以绑定路由上的实际空间化音轨为准启停真实姿态流。保留动态 Head Tracker 注册和系统头追选择；不要求重新配对。
+- 空闲时优先等待音频设备变化通知；姿态处理改为新帧到达时唤醒。不降低姿态更新频率，不产生模拟姿态。
+- 一加 13 PJZ110 / Android 17 真机通过：重启后自动关联、暂停停止姿态流、续播恢复、固定与头追切换复用同一追踪器；同时保留既有音频兼容配置。仍需专项实测活跃但未空间化的播放、长播和电量。
+- 发布包与装机验收包一致，源码标签对应此候选。默认稳定下载仍为 [v0.5.5-melody-rc3](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.5-melody-rc3)。
+
+## 2026-12-11 · 0.5.6 Melody 系列
+
+- [RC2](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.6-melody-rc2)：流式解析大体积音频策略报告，修复重启后误判路由、未注册追踪器的问题；在一加 13 真机验证已保存头追模式恢复。
+- [RC1](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.6-melody-rc1)：区分路由查询失败与明确切换，分离姿态会话续约与输出，修复部分短时跳帧与 WebUI 姿态重连。
+
+## 早期固件研究记录
+
 ## 2026-12-09 — control and mailbox path
 
 - Recovered internal 0x58 command handler and HVS control event8 (task37), status response tag2.

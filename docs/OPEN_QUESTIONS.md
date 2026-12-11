@@ -1,5 +1,13 @@
 # Open questions and investigation plan
 
+## Android 模块维护（2026-12-11，v0.5.7 Melody RC1）
+
+- [ ] **P0｜定位间歇姿态停顿。** 有真机样本在同一空间音频音轨仍活跃时，短时间未收到新姿态，重试后恢复。分别记录同一次会话的耳机输入、Melody 收包／转发和 KernelSU 接收／UHID 写入的计数及单调时间，不记录原始姿态或蓝牙地址；区分数据未到、转发停顿和输出受阻。
+- [ ] **P1｜补齐省电状态的真机矩阵。** 同路由用一条明确未空间化、但正在播放的音轨验证姿态停流，并验证返回合格音轨能自动恢复。同条件对比手机与耳机在待机／播放时的能耗；未测量前不承诺节电比例。
+- [ ] **P2｜跨 ROM 验收。** 按[移植教程](FREEBUDS_HEAD_TRACKING_PORTING.md)对每个构建单独验证，不把当前 ZIP 标成通刷包。
+
+以下为历史固件研究条目，不代表当前手机端功能状态。
+
 ## Current priority (2026-12-09; supersedes earlier task-entry checkboxes)
 - [x] Identify lower HVS device-class lookup and indirect send callback.
 - [x] Recover strongly supported class3 initializer/callback candidate (0x002A4F98 / 0x101C29A0).

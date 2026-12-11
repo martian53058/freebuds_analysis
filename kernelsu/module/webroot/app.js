@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const backend='/data/adb/modules/freebuds_hvs_headtracker/bin/web-ctl';
 let nonce=0,inFlight=false,changing=false,snapshot={},route={},poseProfile={},compat={};
 const shortCommands=new Set(['accessory-status','accessory-refresh','formats','audio-status','apps-list','apps-system','apps-labels','apps-installed','apps-clear','compat-reset','audio-rate on','audio-rate off','audio-offload on','audio-offload off','status','route','profile','request-listen','stop','recenter','auto-on','auto-off','request-reconnect','enable','disable-tracking','probe','capture','log-status','log-on','log-off','log-clear','log-read','report','profile-reset']);
-const standbyLabels={standby_spatial_off:'空间音频已关闭',standby_fixed:'未选择头部追踪',standby_unverified:'等待确认系统模式'};
+const standbyLabels={standby_relay_waiting:"等待无线耳机 App",standby_spatial_off:'空间音频已关闭',standby_fixed:'未选择头部追踪',standby_unverified:'等待确认系统模式'};
 const phases={...standbyLabels,waiting_for_unlock:'等待首次解锁',waiting_for_bound_media:'等待已绑定耳机',waiting_for_existing_session:'已有会话',paused_by_user:'已暂停',retrying_real_poses:'重试姿态',waiting_before_retry:'退避重试',sensor_ready_waiting_host:'已注册，等待系统',forwarding_real_poses:'已送入系统',starting:'启动中',off:'未开启',pose_unavailable:'姿态暂不可用'};
 const transportLabels={...standbyLabels,connecting:'正在连接',waiting_for_real_pose:'等待真实姿态',receiving_real_poses:'收到真实姿态',waiting_in_backoff:'暂未收到，正在重试',socket_closed_or_stopping:'连接中断 / 正在恢复',ended:'会话已结束'};
 function validProfile(p){const axes=p[0].split(',');return axes.length===3&&axes.every(n=>/^-?[123]$/.test(n))&&new Set(axes.map(n=>Math.abs(Number(n)))).size===3&&/^(direct|inverse)$/.test(p[1]);}
@@ -64,7 +64,7 @@ function paintAccessory(matched){
   eq.disabled=!ready||!presetList.length;
 }
 async function runAccessory(cmd,quiet=false){
-  if(accReading||!hasAccessoryRoute())return;
+  if($('accessory-section').hidden||accReading||!hasAccessoryRoute())return;
   accReading=true;paintAccessory(true);
   if(!quiet)put('accessory-status','正在等耳机回读…');
   try{
@@ -120,8 +120,8 @@ function paint(){
   $('reconnect').disabled||=!enrolled||!selected||!yes(s.service_ready);
   $('probe').disabled||=!selected;$('capture').disabled||=!selected||session;
   $('profile-save').disabled||=!matched;$('start').disabled||=session||!selected;
-  paintAccessory(matched);
-  if(matched!==accMatch){accMatch=matched;accSnapshot={};if(matched)void runAccessory('accessory-status',true);}
+  $("accessory-section").hidden=true;
+  if(matched!==accMatch){accMatch=matched;accSnapshot={};}
 }
 async function refresh(){
   if(document.hidden||inFlight||changing)return;

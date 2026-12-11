@@ -189,6 +189,17 @@ public final class RouteDiagnostic {
           System.out.println("recenter_skipped=not_actively_tracking_this_freebuds_route");
           System.exit(4);
         }
+        if(!FreshPoseCheck.isFreshNow()) {
+          System.out.println("recenter_skipped=waiting_for_fresh_head_pose");
+          System.exit(4);
+        }
+        int latestMode=actualTrackingMode(spatializer);
+        if(!matchesCurrentMedia(audio,attributesClass,route) || audio.getMode()!=AudioManager.MODE_NORMAL
+            || !spatializer.isEnabled() || !spatializer.isHeadTrackerAvailable()
+            || (latestMode!=1 && latestMode!=2)) {
+          System.out.println("recenter_skipped=tracking_route_changed");
+          System.exit(4);
+        }
         Spatializer.class.getMethod("recenterHeadTracker").invoke(spatializer);
         System.out.println("recenter_request_sent=true");
       }

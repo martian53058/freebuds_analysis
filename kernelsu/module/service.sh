@@ -12,6 +12,7 @@ STATE=/data/adb/freebuds_hvs_webui
 [ ! -L "$STATE" ] || exit 4
 mkdir -p "$STATE"
 chmod 700 "$STATE"
+: > "$STATE/melody-relay" || exit 4
 BOOT=$(cat /proc/sys/kernel/random/boot_id)
 [ -n "$BOOT" ] || exit 4
 # Clear only this module's abandoned lock from a previous boot.

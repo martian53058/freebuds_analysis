@@ -57,7 +57,8 @@ public final class WebBackend {
     boolean selection=a.length==2&&a[0].equals("selection");
     boolean reconnect=a.length==2&&a[0].equals("reconnect");
     boolean capture=a.length==3&&a[0].equals("capture");
-    boolean managedPresence=a.length==10&&a[0].equals("start")&&a[9].equals("--managed-presence");
+    boolean melodyRelay=a.length==10&&a[0].equals("start")&&a[9].equals("--melody-relay");
+    boolean managedPresence=melodyRelay||(a.length==10&&a[0].equals("start")&&a[9].equals("--managed-presence"));
     boolean start=(a.length==8||a.length==9||managedPresence)&&a[0].equals("start");
     if((!probe&&!identify&&!selection&&!accessory&&!reconnect&&!capture&&!start)||!NativePoseReport.validAddress(a[1])) throw new IllegalArgumentException();
     int durationSeconds=a.length>=9?Integer.parseInt(a[8]):30;
@@ -96,6 +97,12 @@ public final class WebBackend {
       return;
     }
     File stateDir=new File(AccessoryTransport.STATE);
+    java.nio.file.Path relayOpt=stateDir.toPath().resolve("melody-relay");
+    boolean relayConfigured=java.nio.file.Files.isRegularFile(relayOpt,java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    if(relayConfigured!=melodyRelay) {
+      System.out.println("hvs_error="+(relayConfigured?"wireless_earphones_owns_connection":"relay_not_enabled"));
+      return;
+    }
     try(AccessoryTransport.RadioLease radio=new AccessoryTransport.RadioLease(stateDir)) {
     if(!radio.acquired()) {
       System.out.println("transport_owner=busy");
@@ -142,6 +149,11 @@ public final class WebBackend {
       System.out.println("identity_matches_route="+a[1].equalsIgnoreCase(identityAddress));
     }
     ModeGate gate=start||capture||probe ? new ModeGate(new AndroidSelection(a[1],selectionContext)) : null;
+    if(melodyRelay) {
+      if(!a[1].equalsIgnoreCase(identityAddress))throw new IllegalStateException("Unverified relay route");
+      runMelodyRelayOnly(selectionContext,a[1],a[6],new File(a[7]),converter,gate);
+      return; // no direct RFCOMM or accessory mailbox in relay mode
+    }
     if(gate!=null&&!managedPresence&&!gate.confirmActivation(null)) {
       reportTransport(gate.mode.label);
       throw new SelectionRequired();
@@ -263,6 +275,144 @@ public final class WebBackend {
         bridge.destroy();
       }
     }
+    }
+  }
+
+  private static void runMelodyRelayOnly(Context context,String route,String bridgePath,File stopFile,
+      NativePoseReport converter,ModeGate gate) throws Exception {
+    if(stopRequested(stopFile))return;
+    Process bridge=new ProcessBuilder(bridgePath,route,"--managed-presence").redirectErrorStream(true).start();
+    copyBridgeDiagnostics(bridge);
+    OutputStream nativeInput=bridge.getOutputStream();
+    String state="";
+    long count=0,written=0,nextLog=0;
+    MelodyRecovery retry=new MelodyRecovery();
+    try {
+      while(bridge.isAlive()&&!stopRequested(stopFile)) {
+        if(!gate.confirmActivation(stopFile)) {
+          retry.reset();
+          if(!state.equals(gate.mode.label)) {
+            state=gate.mode.label;reportTransport(state);
+          }
+          if(stopRequested(stopFile))break;
+          Thread.sleep(250);
+          continue;
+        }
+        state="standby_relay_waiting";
+        reportTransport(state);
+        // Discard previous timing/sequence, not the known neutral or native HID registration.
+        converter.resetAfterTransportGap();
+        MelodyRecovery.Attempt attempt=null;
+        String loss="hello_error";
+        try(PoseRelayClient relay=PoseRelayClient.hello(context,route)) {
+          loss="start_error";
+          if(!relay.begin(!stopRequested(stopFile)&&gate.refresh(true))) {
+            loss="start_rejected";
+          } else {
+            loss=null;
+            attempt=new MelodyRecovery.Attempt(relayNow());
+            while(bridge.isAlive()&&!stopRequested(stopFile)&&gate.refresh(false)) {
+              loss="ipc_transport_error";
+              if(!relay.tick(true,true))break;
+              loss=null;
+              // Drain any newest valid pose before applying a liveness deadline.
+              long now=relayNow();
+              PoseRelayProtocol.Frame frame=relay.takeLatest();
+              if(frame!=null) {
+                attempt.fresh(now);count++;
+                byte[] report=converter.update(frame.quaternion(),frame.sequence,frame.elapsedNanos);
+                if(report!=null) {
+                  try {nativeInput.write(report);nativeInput.flush();}
+                  catch(java.io.IOException error){throw new MelodySinkFailure(error);}
+                  written++;
+                  if(!"receiving_real_poses".equals(state)){
+                    state="receiving_real_poses";reportTransport(state);
+                  }
+                }
+                if(now>=nextLog) {
+                  System.out.println("hvs_relay_real="+count+" reports_to_bridge="+written+
+                      " last_raw_age_ms="+TimeUnit.NANOSECONDS.toMillis(Math.max(0,now-frame.elapsedNanos)));
+                  nextLog=now+TimeUnit.SECONDS.toNanos(10);
+                }
+              }
+              loss=attempt.timeout(now);
+              if(loss!=null)break;
+              Thread.sleep(10);
+            }
+          }
+        } catch(MelodySinkFailure local) {
+          // A dead UHID pipe is not an IPC/HVS loss. Do not run START retries
+          // when the native sink fundamentally cannot accept a report.
+          System.out.println("hvs_relay_outcome=bridge_output_error");
+          throw local;
+        } catch(java.io.IOException unavailable) {
+          // No raw-RFCOMM fallback even if authentication or policy rejects.
+          if(loss==null)loss="ipc_transport_error";
+        }
+        if(stopRequested(stopFile)||!bridge.isAlive())break;
+        if(!gate.refresh(true)){retry.reset();continue;}
+        if(loss==null)loss="ipc_transport_end";
+        long delay=retry.afterLoss(attempt!=null&&attempt.isHealthy());
+        System.out.println("hvs_relay_outcome="+loss+
+            " attempt_frames="+(attempt==null?0:attempt.frames)+
+            " gap_ms="+(attempt==null?-1:attempt.ageMillis(relayNow()))+
+            " retry_ms="+delay);
+        state="waiting_in_backoff";
+        reportTransport(state);
+        long until=relayNow()+TimeUnit.MILLISECONDS.toNanos(delay);
+        while(!stopRequested(stopFile)&&bridge.isAlive()&&gate.refresh(false)) {
+          long remaining=until-relayNow();
+          if(remaining<=0)break;
+          Thread.sleep(Math.min(125,Math.max(1,TimeUnit.NANOSECONDS.toMillis(remaining))));
+        }
+      }
+    } finally {
+      try{nativeInput.close();}catch(java.io.IOException ignored){}
+      if(!bridge.waitFor(350,TimeUnit.MILLISECONDS))bridge.destroy();
+    }
+  }
+
+  private static long relayNow(){return android.os.SystemClock.elapsedRealtimeNanos();}
+
+  private static final class MelodySinkFailure extends java.io.IOException {
+    MelodySinkFailure(java.io.IOException cause){super(cause);}
+  }
+
+  /** Consumer retry policy: distinguish a radio pose drought from a dead IPC.
+      Repeated short/empty attempts cannot repeatedly reset the retry budget. */
+  static final class MelodyRecovery {
+    private static final long[] DELAYS_MS={120,450,1100,2500,5000,8000};
+    static final long STARTUP_NS=TimeUnit.MILLISECONDS.toNanos(1600);
+    static final long STREAM_GAP_NS=TimeUnit.MILLISECONDS.toNanos(1150);
+    private static final long HEALTHY_NS=TimeUnit.MILLISECONDS.toNanos(3000);
+    private static final long HEALTHY_GAP_NS=TimeUnit.MILLISECONDS.toNanos(400);
+    private static final int HEALTHY_FRAMES=30;
+    private int failures;
+    long afterLoss(boolean healthyBeforeLoss) {
+      if(healthyBeforeLoss)reset();
+      long next=DELAYS_MS[failures];
+      if(failures<DELAYS_MS.length-1)failures++;
+      return next;
+    }
+    void reset(){failures=0;}
+
+    static final class Attempt {
+      final long began;
+      long last,streakStart;
+      int frames,streakFrames;
+      boolean healthy;
+      Attempt(long now){began=now;}
+      void fresh(long now) {
+        if(frames==0||now-last>HEALTHY_GAP_NS){streakStart=now;streakFrames=0;}
+        last=now;frames++;streakFrames++;
+        if(streakFrames>=HEALTHY_FRAMES&&now-streakStart>=HEALTHY_NS)healthy=true;
+      }
+      String timeout(long now) {
+        if(frames==0)return now-began>=STARTUP_NS?"startup_no_pose":null;
+        return now-last>=STREAM_GAP_NS?"stream_stalled":null;
+      }
+      boolean isHealthy(){return healthy;}
+      long ageMillis(long now){return TimeUnit.NANOSECONDS.toMillis(Math.max(0,now-(frames==0?began:last)));}
     }
   }
 

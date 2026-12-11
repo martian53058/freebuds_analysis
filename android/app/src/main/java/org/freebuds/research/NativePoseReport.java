@@ -33,10 +33,11 @@ final class NativePoseReport {
         determinant=d; invert=headToReference; this.stableStart=stableStart;
     }
     byte[] update(float[] sample, long sequence, long receivedNanos) {
+        if(sample==null || sample.length!=4) return null;
         double n=0;
         for(float v:sample) n+=(double)v*v;
         n=Math.sqrt(n);
-        if(sample.length!=4||!Double.isFinite(n)||n<.90||n>1.10) return null;
+        if(!Double.isFinite(n)||n<.90||n>1.10) return null;
         double[] q={sample[0]/n,sample[1]/n,sample[2]/n,sample[3]/n};
         if(invert) q=conjugate(q);
         if(reference==null) {
@@ -45,6 +46,8 @@ final class NativePoseReport {
         }
         double[] old=previous; long dt=receivedNanos-previousTime;
         long step=(sequence-previousSeq)&0xffffffffL;
+        // Reject stale observations before they can replace the velocity baseline.
+        if(old!=null && (receivedNanos<previousTime || step==0 || step>=0x80000000L)) return null;
         previous=q; previousTime=receivedNanos; previousSeq=sequence;
         // HVS has no source clock. Estimate velocity only from consecutive, separated host observations.
         // Skip burst siblings and timing outliers rather than inventing timing or a zero rate.

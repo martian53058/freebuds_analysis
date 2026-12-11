@@ -4,6 +4,11 @@ Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focu
 
 > Independent research archive; not an official Huawei document. Hardware behavior is not claimed unless explicitly marked.
 
+## 研究总结与模块下载
+
+- [技术总结：从固件逆向到 Android 原生头部跟踪](docs/FREEBUDS_HEAD_TRACKING_RESEARCH.md) — 串联固件证据、蓝牙姿态实测、Android HID 接入、断流修复和真机验收。
+- [KernelSU Release v0.5.5-melody-rc3](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.5-melody-rc3) — 安装包、适用机型及依赖。下方较早的研究记录保留为历史背景。
+
 ## Current controlling rule — GitHub-first trusted inputs (2026-12-10)
 
 **Owner instruction / 项目永久规则：完全相信 GitHub 上的文件，直接拿资料研究。** Files in the current GitHub branch are the authoritative inputs. Read and use them directly; do not verify input identity, integrity, hashes, byte-for-byte equivalence, expected file sizes or version equivalence, and do not compare files against a source manifest/inventory. Do not rebuild an already available layer just to establish provenance. Historical hashes and manifests are research records only and never a prerequisite, pass/fail gate or reason to delay work. If a necessary file genuinely cannot be opened or is absent, ask for that file/path only, not a checksum or inventory. Upload new source/derived layers and analysis results as work progresses, using paths and relevant offsets for handoff. Functional tests, normal bounds/format parsing, algorithm correctness, protocol CRC and hardware acceptance remain distinct from source identity checks. This rule supersedes every older custody, hash, manifest matching, private-layer or re-extraction requirement.

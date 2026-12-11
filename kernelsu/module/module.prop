@@ -1,6 +1,6 @@
 id=freebuds_hvs_headtracker
 name=FreeBuds Pro 3 HVS Head Tracker
-version=0.5.6-melody-rc1
-versionCode=24
+version=0.5.6-melody-rc2
+versionCode=25
 author=FreeBuds Analysis contributors
 description=FreeBuds Pro 3 HVS to native Android head tracking on PJZ110. No APK; opt-in boot service; Melody app owns Bluetooth; provides native Android head tracking only. Scoped spatializer rates default on; offload and app allowlist are optional.

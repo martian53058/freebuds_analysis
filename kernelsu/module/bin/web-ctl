@@ -142,19 +142,30 @@ case "${1:-}" in
     case "$5" in direct|inverse) ;; *) exit 2;; esac ;;
   *) exit 2 ;;
 esac
-media_route() {
-  # Don't turn a failed or timed out command into an empty, "different" route.
-  local policy
-  policy=$(dumpsys -t 2 media.audio_policy) || return 1
-  printf '%s\n' "$policy" | awk '
-    /-STRATEGY_MEDIA \(id:/ { media=1; next }
-    media && /Selected Device:/ { print; exit }
-    media && /-STRATEGY_/ { exit }
+media_route() (
+  # Stream dumpsys: an AudioPolicy dump can exceed Android's argv limit.
+  # Consume the entire stream so pipefail detects upstream errors, not our SIGPIPE.
+  set -o pipefail
+  dumpsys -t 2 media.audio_policy | LC_ALL=C awk '
+    /^[ \t]*-STRATEGY_MEDIA \(id:/ { media=1; next }
+    /^[ \t]*-STRATEGY_/ { media=0 }
+    media && /^[ \t]*Selected Device:/ {
+      v=$0
+      sub(/^[ \t]*/, "", v)
+      sub(/[ \t\r]*$/, "", v)
+      if(length(v)>512 || (line!="" && v!=line)) ambiguous=1
+      line=v
+    }
+    END { if(ambiguous || line=="") exit 4; print line }
   '
-}
-route=$(media_route | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | tr 'a-f' 'A-F')
+)
+if ! selected=$(media_route); then
+  echo 'media_route_query=unavailable_or_ambiguous'
+  exit 4
+fi
+route=$(printf '%s\n' "$selected" | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | tr 'a-f' 'A-F')
 if ! printf '%s\n' "$route" | grep -qE '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$' || [ "$(printf '%s\n' "$route" | wc -l)" -ne 1 ]; then
-  case "$(media_route)" in
+  case "$selected" in
     *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) echo 'session_phase=paused_communication';;
     *) echo 'No unique Bluetooth A2DP audio route';;
   esac

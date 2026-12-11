@@ -5,14 +5,26 @@ umask 077
 M=$(CDPATH= cd -- "${0%/*}/.." && pwd)
 STATE=/data/adb/freebuds_hvs_webui
 valid_address() { printf '%s\n' "$1" | grep -qEi '^([0-9a-f]{2}:){5}[0-9a-f]{2}$'; }
+media_route() (
+  # Stream dumpsys: an AudioPolicy dump can exceed Android's argv limit.
+  # Consume the entire stream so pipefail detects upstream errors, not our SIGPIPE.
+  set -o pipefail
+  dumpsys -t 2 media.audio_policy | LC_ALL=C awk '
+    /^[ \t]*-STRATEGY_MEDIA \(id:/ { media=1; next }
+    /^[ \t]*-STRATEGY_/ { media=0 }
+    media && /^[ \t]*Selected Device:/ {
+      v=$0
+      sub(/^[ \t]*/, "", v)
+      sub(/[ \t\r]*$/, "", v)
+      if(length(v)>512 || (line!="" && v!=line)) ambiguous=1
+      line=v
+    }
+    END { if(ambiguous || line=="") exit 4; print line }
+  '
+)
 media_snapshot() {
-  local policy line addr
-  policy=$(dumpsys -t 2 media.audio_policy) || return 1
-  line=$(printf '%s\n' "$policy" | awk '
-    /-STRATEGY_MEDIA \(id:/ { media=1; next }
-    media && /Selected Device:/ { print; exit }
-    media && /-STRATEGY_/ { exit }
-  ')
+  local line addr
+  line=$(media_route) || return 1
   case "$line" in
     *'Selected Device: {AUDIO_DEVICE_OUT_'*) ;;
     *) return 1 ;;

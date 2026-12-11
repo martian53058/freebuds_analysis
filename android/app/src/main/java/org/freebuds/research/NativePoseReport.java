@@ -49,9 +49,11 @@ final class NativePoseReport {
         // Reject stale observations before they can replace the velocity baseline.
         if(old!=null && (receivedNanos<previousTime || step==0 || step>=0x80000000L)) return null;
         previous=q; previousTime=receivedNanos; previousSeq=sequence;
-        // HVS has no source clock. Estimate velocity only from consecutive, separated host observations.
+        // Use the real interval between accepted producer observations; a latest-only
+        // reader may coalesce one or two intermediate samples. The angular rate
+        // is the measured average over that short interval, not interpolated poses.
         // Skip burst siblings and timing outliers rather than inventing timing or a zero rate.
-        if(old==null || step!=1 || dt<15_000_000L || dt>90_000_000L) return null;
+        if(old==null || step>3 || dt<15_000_000L || dt>90_000_000L) return null;
         double[] rotation=transform(rotvec(multiply(q,conjugate(reference))));
         double[] velocity=transform(rotvec(multiply(q,conjugate(old))));
         ByteBuffer b=ByteBuffer.allocate(14).order(ByteOrder.LITTLE_ENDIAN).put((byte)1);
@@ -73,7 +75,9 @@ final class NativePoseReport {
         }
         long step=(sequence-anchorSeq)&0xffffffffL;
         if(step==0 || step>=0x80000000L) return false;
-        if(step!=1) {
+        // Coalescing may hide one or two samples, but the observed stillness
+        // still needs seven independent times and at least 300 ms.
+        if(step>3 || (step>1 && now-anchorLast>90_000_000L)) {
             anchor=q; anchorTime=now; anchorLast=now; anchorSeq=sequence; anchorSamples=1;
             return false;
         }

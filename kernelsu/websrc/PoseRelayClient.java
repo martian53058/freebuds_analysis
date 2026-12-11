@@ -36,10 +36,14 @@ public final class PoseRelayClient implements Closeable {
   private final AtomicReference<PoseRelayProtocol.Frame> newest=new AtomicReference<>();
   private final AtomicReference<Exception> readerFailure=new AtomicReference<>();
   private final CountDownLatch stopAck=new CountDownLatch(1);
-  private boolean closed, requestedStart, running;
+  private boolean requestedStart;
+  private volatile boolean closed, running;
+  private final Object txLock=new Object();
   private volatile boolean closing;
   private volatile boolean confirmedStop;
-  private long nextRenew;
+  private volatile long ownerTickNanos;
+  private volatile Thread renewer;
+  private static final long OWNER_QUIET_NS=2*PoseRelayProtocol.RENEW_NANOS;
   private final Context context;
   private final String route;
 
@@ -132,10 +136,14 @@ public final class PoseRelayClient implements Closeable {
       synchronized(state){running=state.startConfirmed(PoseRelayProtocol.read(input));}
       if(!running)return false;
       socket.setSoTimeout(0); // one designated RX owner from here
-      nextRenew=SystemClock.elapsedRealtimeNanos()+PoseRelayProtocol.RENEW_NANOS;
+      ownerTickNanos=SystemClock.elapsedRealtimeNanos();
       Thread rx=new Thread(this::readLoop,"freebuds-relay-rx");
       rx.setDaemon(true);
       rx.start();
+      Thread renew=new Thread(this::renewLoop,"freebuds-relay-renew");
+      renew.setDaemon(true);
+      renewer=renew;
+      renew.start();
       ok=true;
       return true;
     } finally {
@@ -171,19 +179,39 @@ public final class PoseRelayClient implements Closeable {
     }
     Exception failure=readerFailure.get();
     if(failure!=null) {close();throw new IOException("Relay pose stream ended",failure);}
-    long now=SystemClock.elapsedRealtimeNanos();
-    if(now>=nextRenew) {
-      CountDownLatch finished=new CountDownLatch(1);
-      deadline(socket,finished,STOP_MS);
-      try {
-        PoseRelayProtocol.Frame renew;
-        synchronized(state){renew=state.renew();}
-        PoseRelayProtocol.write(output,renew);
-      } catch(IOException e) {close();throw e;}
-      finally {finished.countDown();}
-      nextRenew=now+PoseRelayProtocol.RENEW_NANOS;
-    }
+    ownerTickNanos=SystemClock.elapsedRealtimeNanos();
     return true;
+  }
+
+  static boolean ownerCurrent(long last,long now) {
+    return now>=last && now-last<OWNER_QUIET_NS;
+  }
+
+  private void renewLoop() {
+    try {
+      // The provider's initial deadline starts before it finishes START.
+      Thread.sleep(TimeUnit.NANOSECONDS.toMillis(PoseRelayProtocol.RENEW_NANOS)/2);
+      while(!closing) {
+        if(readerFailure.get()!=null){quietClose(socket);return;}
+        if(!ownerCurrent(ownerTickNanos,SystemClock.elapsedRealtimeNanos()))
+          throw new IOException("Relay control loop stopped advancing");
+        CountDownLatch finished=new CountDownLatch(1);
+        deadline(socket,finished,STOP_MS);
+        try {
+          synchronized(txLock) {
+            if(closing)return;
+            PoseRelayProtocol.Frame renew;
+            synchronized(state){renew=state.renew();}
+            PoseRelayProtocol.write(output,renew);
+          }
+        } finally {finished.countDown();}
+        Thread.sleep(TimeUnit.NANOSECONDS.toMillis(PoseRelayProtocol.RENEW_NANOS));
+      }
+    } catch(InterruptedException stopped) {
+      Thread.currentThread().interrupt();
+    } catch(IOException|RuntimeException problem) {
+      if(!closing){readerFailure.compareAndSet(null,problem);quietClose(socket);}
+    }
   }
 
   /** Latest-only mailbox: never accumulate old posture if the bridge is busy. */
@@ -197,6 +225,8 @@ public final class PoseRelayClient implements Closeable {
     if(closed)return;
     closed=true;
     closing=true;newest.set(null);
+    Thread renew=renewer;
+    if(renew!=null)renew.interrupt();
     try {
       if(running) {
         // Provider also stops on EOF/lease expiry; never let STOP-ACK hold the
@@ -204,9 +234,11 @@ public final class PoseRelayClient implements Closeable {
         CountDownLatch finished=new CountDownLatch(1);
         deadline(socket,finished,STOP_MS);
         try {
-          PoseRelayProtocol.Frame stop;
-          synchronized(state){stop=state.stop();}
-          PoseRelayProtocol.write(output,stop);
+          synchronized(txLock) {
+            PoseRelayProtocol.Frame stop;
+            synchronized(state){stop=state.stop();}
+            PoseRelayProtocol.write(output,stop);
+          }
           stopAck.await(STOP_MS,TimeUnit.MILLISECONDS);
         } finally {finished.countDown();}
       }

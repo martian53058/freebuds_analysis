@@ -51,8 +51,8 @@ public final class NativeSelectionTest {
       return WebBackend.NativeSelection.TRACKING;
     });
     check(stablePositive.confirmActivation(null)&&stableReads[0]==2,"cold activation requires confirmed selection");
-    check(stablePositive.confirmActivation(null)&&stableReads[0]==3,
-          "transport recovery in selected mode does not repeat activation debounce");
+    check(stablePositive.confirmActivation(null)&&stableReads[0]==2,
+          "verified selection uses the cache within the polling interval");
     System.out.println("NativeSelectionTest: 18 checks passed");
   }
 }

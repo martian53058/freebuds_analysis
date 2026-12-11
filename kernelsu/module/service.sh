@@ -36,7 +36,17 @@ chmod 600 "$FIFO"
   watcher=
   ensure_watch() {
     if [ -z "$watcher" ] || ! kill -0 "$watcher" 2>/dev/null; then
-      "$MODDIR/bin/auto-ctl" watch </dev/null >/dev/null 2>&1 3<&- &
+      (
+        # The supervisor only exists while enrolled. Restart a dead watcher
+        # on its own, without opening another recorder or polling app state.
+        delay=2
+        while [ -s "$STATE/auto-target" ] && [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ]; do
+          "$MODDIR/bin/auto-ctl" watch || true
+          [ -s "$STATE/auto-target" ] && [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] || break
+          sleep "$delay"
+          if [ "$delay" -lt 16 ]; then delay=$((delay*2)); fi
+        done
+      ) </dev/null >/dev/null 2>&1 3<&- &
       watcher=$!
     fi
   }
@@ -46,7 +56,8 @@ chmod 600 "$FIFO"
     case "$action" in
       watch) ensure_watch ;;
       listen)
-        [ ! -d "$STATE/lock" ] || continue
+        # The worker itself claims the stable lease and can reclaim an
+        # abandoned legacy lock directory, even on the same boot.
         "$MODDIR/bin/web-ctl" listen </dev/null >/dev/null 2>&1 3<&- &
         ;;
     esac

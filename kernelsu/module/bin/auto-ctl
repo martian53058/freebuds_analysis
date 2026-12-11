@@ -5,13 +5,34 @@ umask 077
 M=$(CDPATH= cd -- "${0%/*}/.." && pwd)
 STATE=/data/adb/freebuds_hvs_webui
 valid_address() { printf '%s\n' "$1" | grep -qEi '^([0-9a-f]{2}:){5}[0-9a-f]{2}$'; }
-media_address() {
-  dumpsys -t 2 media.audio_policy | awk '
+media_snapshot() {
+  local policy line addr
+  policy=$(dumpsys -t 2 media.audio_policy) || return 1
+  line=$(printf '%s\n' "$policy" | awk '
     /-STRATEGY_MEDIA \(id:/ { media=1; next }
     media && /Selected Device:/ { print; exit }
     media && /-STRATEGY_/ { exit }
-  ' | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | tr 'a-f' 'A-F'
+  ')
+  case "$line" in
+    *'Selected Device: {AUDIO_DEVICE_OUT_'*) ;;
+    *) return 1 ;;
+  esac
+  addr=$(printf '%s\n' "$line" | sed -n 's/.*Selected Device: {AUDIO_DEVICE_OUT_BLUETOOTH_A2DP, @:\([0-9A-Fa-f:]\{17\}\)}.*/\1/p' | tr 'a-f' 'A-F')
+  if valid_address "$addr"; then
+    printf '%s\n' "$addr"
+  else
+    case "$line" in
+      *AUDIO_DEVICE_OUT_BLUETOOTH_A2DP*) return 1 ;; # malformed/ambiguous A2DP text
+      *) printf '%s\n' confirmed_other ;;
+    esac
+  fi
 }
+session_busy() (
+  [ -L "$STATE/session.flock" ] && exit 0
+  [ -e "$STATE/session.flock" ] || exit 1
+  exec 8>>"$STATE/session.flock"
+  if flock -n 8 8>&8; then exit 1; else exit 0; fi
+)
 target() {
   [ -f "$STATE/auto-target" ] || return 1
   val=$(cat "$STATE/auto-target")
@@ -23,13 +44,13 @@ phase() { printf '%s\n' "$1" >"$STATE/auto-status"; }
 case "${1:-}" in
  pin)
    [ "$#" -eq 1 ] || exit 2
-   addr=$(media_address)
+   addr=$(media_snapshot) || addr=
    valid_address "$addr" || { echo 'auto_enable_skipped=no_a2dp_media'; exit 4; }
    # WebBackend verifies the paired device and product and reports its identity.
    result=$("$M/bin/web-ctl" identify) || { echo 'auto_enable_skipped=unverified_device'; exit 4; }
    if ! printf '%s\n' "$result" | grep -qiFx "audio_route_address=$addr" ||
       ! printf '%s\n' "$result" | grep -qFx 'identity_matches_route=true' ||
-      [ "$(media_address)" != "$addr" ]; then
+      [ "$(media_snapshot || true)" != "$addr" ]; then
      echo 'auto_enable_skipped=unverified_device'; exit 4
    fi
    tmp=$(mktemp "$STATE/auto-target.XXXXXXXX")
@@ -57,15 +78,18 @@ case "${1:-}" in
      if [ "$(getprop sys.boot_completed)" != 1 ] || [ "$(getprop sys.user.0.ce_available)" != true ]; then
        phase waiting_for_unlock; sleep 5; continue
      fi
-     if [ "$(media_address)" != "$addr" ]; then
+     if ! selected=$(media_snapshot); then
+       phase waiting_for_bound_media; sleep 3; continue
+     fi
+     if [ "$selected" != "$addr" ]; then
        phase waiting_for_bound_media; attempts=0; cooldown=0; rm -f "$STATE/auto-snooze"; sleep 3; continue
      fi
      if [ -f "$STATE/auto-snooze" ]; then phase paused_by_user; sleep 1; continue; fi
-     if [ -d "$STATE/lock" ]; then phase waiting_for_existing_session; sleep 1; continue; fi
+     if session_busy; then phase waiting_for_existing_session; sleep 1; continue; fi
 
      now=$(monotonic_seconds)
      if [ "$now" -lt "$cooldown" ]; then phase waiting_before_retry; remaining=$((cooldown-now)); if [ "$remaining" -gt 3 ]; then remaining=3; fi; sleep "$remaining"; continue; fi
-     if [ -e "$M/disable" ] || [ -e "$M/remove" ] || [ "$(target || true)" != "$addr" ] || [ "$(media_address)" != "$addr" ] || [ -f "$STATE/auto-snooze" ]; then
+     if [ -e "$M/disable" ] || [ -e "$M/remove" ] || [ "$(target || true)" != "$addr" ] || [ "$(media_snapshot || true)" != "$addr" ] || [ -f "$STATE/auto-snooze" ]; then
        continue
      fi
      phase starting

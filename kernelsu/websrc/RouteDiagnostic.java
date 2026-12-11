@@ -69,13 +69,24 @@ public final class RouteDiagnostic {
     return mode!=-1 ? mode : invokeIntIfPresent(spatializer,"getActualHeadTrackingMode");
   }
 
-  static boolean matchesCurrentMedia(AudioManager audio,Class<?> deviceClass,String target) throws Exception {
+  enum MediaRoute { MATCHED, OTHER, UNKNOWN }
+
+  static MediaRoute observeMedia(AudioManager audio,Class<?> deviceClass,String target) throws Exception {
     AudioAttributes media=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
     Object devices=AudioManager.class.getMethod("getDevicesForAttributes",AudioAttributes.class).invoke(audio,media);
-    if(!(devices instanceof List)||((List<?>)devices).isEmpty()) return false;
+    if(!(devices instanceof List)||((List<?>)devices).isEmpty())return MediaRoute.UNKNOWN;
     Object first=((List<?>)devices).get(0);
-    return ((Integer)deviceClass.getMethod("getType").invoke(first))==AudioDeviceInfo.TYPE_BLUETOOTH_A2DP &&
-        target.equalsIgnoreCase((String)deviceClass.getMethod("getAddress").invoke(first));
+    if(first==null)return MediaRoute.UNKNOWN;
+    int type=(Integer)deviceClass.getMethod("getType").invoke(first);
+    if(type==AudioDeviceInfo.TYPE_UNKNOWN)return MediaRoute.UNKNOWN;
+    if(type!=AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)return MediaRoute.OTHER;
+    String address=(String)deviceClass.getMethod("getAddress").invoke(first);
+    if(!NativePoseReport.validAddress(address)||"00:00:00:00:00:00".equals(address))return MediaRoute.UNKNOWN;
+    return target.equalsIgnoreCase(address)?MediaRoute.MATCHED:MediaRoute.OTHER;
+  }
+
+  static boolean matchesCurrentMedia(AudioManager audio,Class<?> deviceClass,String target) throws Exception {
+    return observeMedia(audio,deviceClass,target)==MediaRoute.MATCHED;
   }
 
   private static void listAppLabels() throws Exception {

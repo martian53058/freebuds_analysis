@@ -1,5 +1,6 @@
 """Build the passive KernelSU ZIP from a pinned Android NDK."""
 import argparse
+import hashlib
 import io
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import platform
 import subprocess
 import tempfile
 import zipfile
+import zlib
 
 HERE = Path(__file__).resolve().parent
 NDK_VERSION = "27.3.13750724"
@@ -47,11 +49,49 @@ def package(binary, output, dex=None):
             archive.writestr(item, data, compress_type=zipfile.ZIP_STORED)
 
 
+def verify_release(archive_path, dex_bytes, elf_bytes):
+    if (len(dex_bytes) < 112 or dex_bytes[:4] != b"dex\n" or not dex_bytes[4:7].isdigit()
+            or dex_bytes[7] or int.from_bytes(dex_bytes[32:36], "little") != len(dex_bytes)
+            or int.from_bytes(dex_bytes[36:40], "little") != 112
+            or dex_bytes[40:44] != b"\x78\x56\x34\x12"
+            or hashlib.sha1(dex_bytes[32:]).digest() != dex_bytes[12:32]
+            or zlib.adler32(dex_bytes[12:]) != int.from_bytes(dex_bytes[8:12], "little")):
+        raise ValueError("invalid DEX header, length, signature, or checksum")
+    namespace = b"Lorg/freebuds/research/"
+    if any(namespace + name + b";" not in dex_bytes for name in
+           (b"WebBackend", b"RouteDiagnostic", b"NativePoseReport", b"PoseRelayClient")):
+        raise ValueError("WebUI entry classes missing from DEX")
+    phoff = int.from_bytes(elf_bytes[32:40], "little")
+    entsize = int.from_bytes(elf_bytes[54:56], "little")
+    phnum = int.from_bytes(elf_bytes[56:58], "little")
+    entry = int.from_bytes(elf_bytes[24:32], "little")
+    if (not entry or entsize != 56 or not phnum or phoff < 64
+            or phoff + entsize * phnum > len(elf_bytes)
+            or not any(elf_bytes[i:i+4] == b"\1\0\0\0" and elf_bytes[i+4] & 1
+                       for i in range(phoff, phoff + entsize * phnum, entsize))):
+        raise ValueError("ELF executable load segments are missing or malformed")
+    expected = {"module.prop", "customize.sh", "skip_mount", "service.sh", "post-fs-data.sh",
+                "boot-completed.sh", "bin/freebuds-hid-bridge", "bin/auto-ctl", "bin/web-ctl",
+                "bin/compat-ctl", "bin/prepare-rates", "bin/prepare-apps", "lib/web-backend.jar",
+                "webroot/index.html", "webroot/app.js", "webroot/style.css"}
+    with zipfile.ZipFile(archive_path) as outer:
+        names = outer.namelist()
+        if len(names) != len(set(names)) or set(names) != expected or outer.testzip() is not None:
+            raise ValueError("unexpected ZIP layout or invalid member CRC")
+        if any(not outer.getinfo(name).file_size for name in expected - {"skip_mount"}):
+            raise ValueError("empty required ZIP member")
+        if (outer.read("bin/freebuds-hid-bridge") != elf_bytes or
+                outer.getinfo("bin/freebuds-hid-bridge").external_attr >> 16 & 0o111 != 0o111):
+            raise ValueError("packaged ELF contents or executable mode differ")
+        with zipfile.ZipFile(io.BytesIO(outer.read("lib/web-backend.jar"))) as jar:
+            if jar.namelist() != ["classes.dex"] or jar.testzip() or jar.read("classes.dex") != dex_bytes:
+                raise ValueError("packaged WebUI DEX differs from input")
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ndk", type=Path, default=os.getenv("ANDROID_NDK_HOME"))
     parser.add_argument("--output", type=Path, default=Path("dist/freebuds-hvs-headtracker.zip"))
-    parser.add_argument("--web-dex", type=Path, help="Compiled no-APK WebUI backend dex")
+    parser.add_argument("--web-dex", type=Path, required=True, help="Compiled no-APK WebUI backend dex")
     args = parser.parse_args()
     host = {"Linux": "linux-x86_64", "Darwin": "darwin-x86_64", "Windows": "windows-x86_64"}[platform.system()]
     if args.ndk is None:
@@ -68,7 +108,12 @@ def main():
         subprocess.run([str(tools / ("clang" + suffix)), "--target=aarch64-linux-android28", "-std=c11",
                         "-O2", "-Wall", "-Wextra", "-ffile-prefix-map=" + str(HERE) + "=kernelsu", "-Wl,--build-id=none",
                         str(HERE / "native/bridge.c"), "-lm", "-o", str(binary)], check=True)
-        package(binary, args.output, args.web_dex)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".release-", dir=args.output.parent) as stage:
+            candidate = Path(stage) / "module.zip"
+            package(binary, candidate, args.web_dex)
+            verify_release(candidate, args.web_dex.read_bytes(), binary.read_bytes())
+            candidate.replace(args.output)
 
 
 if __name__ == "__main__":

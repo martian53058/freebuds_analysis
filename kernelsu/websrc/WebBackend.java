@@ -283,12 +283,15 @@ public final class WebBackend {
     if(stopRequested(stopFile))return;
     Process bridge=new ProcessBuilder(bridgePath,route,"--managed-presence").redirectErrorStream(true).start();
     copyBridgeDiagnostics(bridge);
-    OutputStream nativeInput=bridge.getOutputStream();
+    RelayNativeSink sink=new RelayNativeSink(bridge.getOutputStream());
+    File reconnectFile=new File(stopFile.getParentFile(),"transport-reset");
     String state="";
-    long count=0,written=0,nextLog=0;
+    long count=0,converted=0,conversionDrops=0,nextLog=0;
     MelodyRecovery retry=new MelodyRecovery();
     try {
       while(bridge.isAlive()&&!stopRequested(stopFile)) {
+        long now=relayNow();
+        sink.check(now);
         if(!gate.confirmActivation(stopFile)) {
           retry.reset();
           if(!state.equals(gate.mode.label)) {
@@ -298,12 +301,14 @@ public final class WebBackend {
           Thread.sleep(250);
           continue;
         }
+        consumeReconnect(reconnectFile); // opening a fresh provider already fulfills the request
         state="standby_relay_waiting";
         reportTransport(state);
         // Discard previous timing/sequence, not the known neutral or native HID registration.
         converter.resetAfterTransportGap();
         MelodyRecovery.Attempt attempt=null;
         String loss="hello_error";
+        boolean ownerReset=false;
         try(PoseRelayClient relay=PoseRelayClient.hello(context,route)) {
           loss="start_error";
           if(!relay.begin(!stopRequested(stopFile)&&gate.refresh(true))) {
@@ -311,45 +316,74 @@ public final class WebBackend {
           } else {
             loss=null;
             attempt=new MelodyRecovery.Attempt(relayNow());
-            while(bridge.isAlive()&&!stopRequested(stopFile)&&gate.refresh(false)) {
+            long lastWritten=sink.written;
+            long lastOutput=relayNow();
+            boolean paused=false;
+            while(bridge.isAlive()&&!stopRequested(stopFile)&&gate.refreshForRelay()) {
+              now=relayNow();
+              sink.check(now);
+              if(consumeReconnect(reconnectFile)){ownerReset=true;break;}
               loss="ipc_transport_error";
               if(!relay.tick(true,true))break;
               loss=null;
-              // Drain any newest valid pose before applying a liveness deadline.
-              long now=relayNow();
               PoseRelayProtocol.Frame frame=relay.takeLatest();
-              if(frame!=null) {
-                attempt.fresh(now);count++;
-                byte[] report=converter.update(frame.quaternion(),frame.sequence,frame.elapsedNanos);
-                if(report!=null) {
-                  try {nativeInput.write(report);nativeInput.flush();}
-                  catch(java.io.IOException error){throw new MelodySinkFailure(error);}
-                  written++;
+              if(!gate.active()) {
+                // Unknown is not authorization to publish. Keep only the leased
+                // transport while checking again; drain rather than queue poses.
+                if(!paused) {
+                  paused=true;
+                  state=gate.mode.label;reportTransport(state);
+                }
+              } else {
+                if(paused) {
+                  paused=false;
+                  converter.resetAfterTransportGap();
+                  attempt=new MelodyRecovery.Attempt(now);
+                  lastOutput=now;
+                  lastWritten=sink.written;
+                }
+                if(frame!=null) {
+                  attempt.fresh(now);count++;
+                  byte[] report=converter.update(frame.quaternion(),frame.sequence,frame.elapsedNanos);
+                  if(report==null)conversionDrops++;
+                  else {
+                    converted++;
+                    sink.offer(report,now);
+                  }
+                }
+                if(sink.written>lastWritten) {
+                  lastWritten=sink.written;
+                  lastOutput=now;
                   if(!"receiving_real_poses".equals(state)){
                     state="receiving_real_poses";reportTransport(state);
                   }
                 }
-                if(now>=nextLog) {
-                  System.out.println("hvs_relay_real="+count+" reports_to_bridge="+written+
-                      " last_raw_age_ms="+TimeUnit.NANOSECONDS.toMillis(Math.max(0,now-frame.elapsedNanos)));
-                  nextLog=now+TimeUnit.SECONDS.toNanos(10);
+                loss=attempt.timeout(now);
+                if(loss!=null)break;
+                if(attempt.frames>0 && now-lastOutput>=MelodyRecovery.STREAM_GAP_NS &&
+                    !"pose_output_unavailable".equals(state)) {
+                  state="pose_output_unavailable";reportTransport(state);
                 }
               }
-              loss=attempt.timeout(now);
-              if(loss!=null)break;
+              if(now>=nextLog) {
+                long age=frame==null?-1:TimeUnit.NANOSECONDS.toMillis(Math.max(0,now-frame.elapsedNanos));
+                System.out.println("hvs_relay_real="+count+" reports_to_bridge="+sink.written+
+                    " converted="+converted+" conversion_drops="+conversionDrops+
+                    " sink_busy_drops="+sink.busyDrops+" last_raw_age_ms="+age);
+                nextLog=now+TimeUnit.SECONDS.toNanos(10);
+              }
               Thread.sleep(10);
             }
           }
         } catch(MelodySinkFailure local) {
-          // A dead UHID pipe is not an IPC/HVS loss. Do not run START retries
-          // when the native sink fundamentally cannot accept a report.
-          System.out.println("hvs_relay_outcome=bridge_output_error");
+          // A local blocked/dead pipe must not be misdiagnosed as radio data loss.
           throw local;
         } catch(java.io.IOException unavailable) {
           // No raw-RFCOMM fallback even if authentication or policy rejects.
           if(loss==null)loss="ipc_transport_error";
         }
         if(stopRequested(stopFile)||!bridge.isAlive())break;
+        if(ownerReset){retry.reset();continue;}
         if(!gate.refresh(true)){retry.reset();continue;}
         if(loss==null)loss="ipc_transport_end";
         long delay=retry.afterLoss(attempt!=null&&attempt.isHealthy());
@@ -361,21 +395,66 @@ public final class WebBackend {
         reportTransport(state);
         long until=relayNow()+TimeUnit.MILLISECONDS.toNanos(delay);
         while(!stopRequested(stopFile)&&bridge.isAlive()&&gate.refresh(false)) {
+          if(reconnectFile.isFile())break; // next iteration consumes it at open
           long remaining=until-relayNow();
           if(remaining<=0)break;
           Thread.sleep(Math.min(125,Math.max(1,TimeUnit.NANOSECONDS.toMillis(remaining))));
         }
       }
+    } catch(MelodySinkFailure failure) {
+      System.out.println("hvs_relay_outcome="+(failure.getCause()==null?"bridge_output_stalled":"bridge_output_error"));
+      throw failure;
     } finally {
-      try{nativeInput.close();}catch(java.io.IOException ignored){}
-      if(!bridge.waitFor(350,TimeUnit.MILLISECONDS))bridge.destroy();
+      System.out.println("hvs_relay_end_real="+count+" reports_to_bridge="+sink.written);
+      // A blocked Java pipe can hold its close monitor. Kill the child first
+      // when a write is stuck so no late frame or blocked writer survives.
+      if(sink.inFlight())bridge.destroyForcibly();
+      sink.shutdown();
+      if(!bridge.waitFor(350,TimeUnit.MILLISECONDS))bridge.destroyForcibly();
+    }
+  }
+
+  /** At most one in-flight HID write: no growing queue and no stale replay. */
+  static final class RelayNativeSink {
+    private static final long LIMIT_NS=TimeUnit.SECONDS.toNanos(1);
+    private final OutputStream output;
+    private final ExecutorService writer=Executors.newSingleThreadExecutor(task->{
+      Thread thread=new Thread(task,"freebuds-hid-writer");
+      thread.setDaemon(true);return thread;
+    });
+    private Future<?> pending;
+    private long offered;
+    volatile long written;
+    long busyDrops;
+    RelayNativeSink(OutputStream output){this.output=output;}
+    boolean inFlight(){return pending!=null&&!pending.isDone();}
+    void check(long now) throws MelodySinkFailure, InterruptedException {
+      if(pending==null)return;
+      if(!pending.isDone()){
+        if(now-offered>=LIMIT_NS)throw new MelodySinkFailure(null);
+        return;
+      }
+      try{pending.get();}
+      catch(ExecutionException failure){throw new MelodySinkFailure(failure.getCause());}
+      pending=null;
+    }
+    void offer(byte[] report,long now) {
+      if(pending!=null){busyDrops++;return;}
+      offered=now;
+      pending=writer.submit(()->{output.write(report);output.flush();written++;return null;});
+    }
+    void shutdown() {
+      writer.shutdownNow();
+      // If a write hasn't returned, its owner process is already being killed;
+      // don't try to take the stream lock from the supervisor.
+      if(!inFlight())try{output.close();}catch(java.io.IOException ignored){}
     }
   }
 
   private static long relayNow(){return android.os.SystemClock.elapsedRealtimeNanos();}
 
-  private static final class MelodySinkFailure extends java.io.IOException {
-    MelodySinkFailure(java.io.IOException cause){super(cause);}
+  static final class MelodySinkFailure extends java.io.IOException {
+    MelodySinkFailure(Throwable cause){super(cause);}
   }
 
   /** Consumer retry policy: distinguish a radio pose drought from a dead IPC.
@@ -424,6 +503,7 @@ public final class WebBackend {
 
   enum NativeSelection {
     TRACKING("tracking_selected"), OFF("standby_spatial_off"), FIXED("standby_fixed"),
+    OTHER_ROUTE("waiting_original_media"), COMMUNICATION("paused_communication"),
     UNKNOWN("standby_unverified");
     final String label;
     NativeSelection(String label) { this.label=label; }
@@ -450,20 +530,38 @@ public final class WebBackend {
     private final SelectionSource reader;
     volatile NativeSelection mode=NativeSelection.UNKNOWN;
     private static final long CONFIRM_MS=500;
-    private long nextRead;
-    private boolean activationConfirmed;
+    private static final long UNCERTAIN_RETRY=TimeUnit.MILLISECONDS.toNanos(250);
+    private static final long RETAIN_NS=TimeUnit.SECONDS.toNanos(2);
+    private long nextRead,unknownSince;
+    private boolean activationConfirmed, holdingUnknown;
     ModeGate(SelectionSource reader) { this.reader=reader; }
     boolean refresh(boolean force) { return refreshAt(System.nanoTime(),force); }
     boolean refreshAt(long now,boolean force) {
       if(!force&&nextRead!=0L&&now-nextRead<0)return active();
+      NativeSelection previous=mode;
       try { mode=reader.read(); }
       catch(Exception | LinkageError ignored) { mode=NativeSelection.UNKNOWN; }
-      if(!active())activationConfirmed=false;
-      nextRead=now+(active()?ACTIVE_INTERVAL:STANDBY_INTERVAL);
+      if(mode==NativeSelection.UNKNOWN&&activationConfirmed) {
+        if(previous!=NativeSelection.UNKNOWN){unknownSince=now;holdingUnknown=true;}
+        if(!retainRelayAt(now)){activationConfirmed=false;holdingUnknown=false;}
+      } else {
+        holdingUnknown=false;
+        if(!active())activationConfirmed=false;
+      }
+      nextRead=now+(active()?ACTIVE_INTERVAL:holdingUnknown?UNCERTAIN_RETRY:STANDBY_INTERVAL);
       return active();
     }
+    boolean refreshForRelay() {
+      long now=System.nanoTime();
+      refreshAt(now,false);
+      return retainRelayAt(now);
+    }
+    boolean retainRelayAt(long now) {
+      return active() || (mode==NativeSelection.UNKNOWN && activationConfirmed &&
+          holdingUnknown && now-unknownSince<RETAIN_NS);
+    }
     boolean confirmActivation(File stop) throws InterruptedException {
-      if(stopRequested(stop)||!refresh(true))return false;
+      if(stopRequested(stop)||!refresh(false))return false;
       if(!activationConfirmed) {
         // The Settings page writes global enable, route preference, then
         // desired mode separately. Do not wake HVS on the intermediate state.
@@ -510,7 +608,10 @@ public final class WebBackend {
     }
     @Override public NativeSelection read() throws Exception {
       if(audio==null)init();
-      if(!RouteDiagnostic.matchesCurrentMedia(audio,attr,route))return NativeSelection.UNKNOWN;
+      RouteDiagnostic.MediaRoute selection=RouteDiagnostic.observeMedia(audio,attr,route);
+      if(selection==RouteDiagnostic.MediaRoute.OTHER)return NativeSelection.OTHER_ROUTE;
+      if(selection!=RouteDiagnostic.MediaRoute.MATCHED)return NativeSelection.UNKNOWN;
+      if(audio.getMode()!=AudioManager.MODE_NORMAL)return NativeSelection.COMMUNICATION;
       if(!spatial.isEnabled())return NativeSelection.OFF;
       if(!Boolean.TRUE.equals(isDeviceEnabled.invoke(spatial,target)))return NativeSelection.FIXED;
       // Deliberately no isHeadTrackerAvailable/getActualHeadTrackingMode here:

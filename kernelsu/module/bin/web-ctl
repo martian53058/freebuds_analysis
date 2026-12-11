@@ -5,6 +5,24 @@ STATE=/data/adb/freebuds_hvs_webui
 umask 077
 [ ! -L "$STATE" ] || exit 4
 mkdir -p "$STATE"
+# An advisory lease (not the legacy empty directory) owns the name. Keep
+# its file inode stable across sessions. The backend inherits FD 8 so a
+# supervisor dying cannot overlap a still-alive backend.
+session_busy() (
+  [ -L "$STATE/session.flock" ] && exit 0
+  [ -e "$STATE/session.flock" ] || exit 1
+  exec 8>>"$STATE/session.flock"
+  if flock -n 8 8>&8; then exit 1; else exit 0; fi
+)
+claim_session() {
+  [ ! -L "$STATE/session.flock" ] && [ ! -L "$STATE/lock" ] || return 1
+  exec 8>>"$STATE/session.flock"
+  if ! flock -n 8 8>&8; then exec 8>&-; return 1; fi
+  if [ -d "$STATE/lock" ]; then
+    if ! rmdir "$STATE/lock"; then exec 8>&-; return 1; fi
+  fi
+  if ! mkdir "$STATE/lock"; then exec 8>&-; return 1; fi
+}
 valid_profile() {
   [ "$#" -eq 4 ] || return 1
   for value in "$1" "$2" "$3"; do
@@ -38,7 +56,7 @@ case "${1:-}" in
     if [ -p "$STATE/service.fifo" ] && [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" = "$(cat /proc/sys/kernel/random/boot_id)" ]; then
       echo 'service_ready=true'
     fi
-    test ! -d "$STATE/lock" || echo 'session_active=true'
+    ! session_busy || echo 'session_active=true'
     test ! -f "$STATE/auto-target" || echo 'auto_device_enabled=true'
     if [ -f "$STATE/auto-status" ]; then printf 'auto_state='; cat "$STATE/auto-status"; fi
     dumpsys audio | grep -E 'mSpatLevel:|mActualHeadTrackingMode:|headtracker available:' || true
@@ -84,7 +102,7 @@ case "${1:-}" in
     action=listen
     if [ "$1" = auto-on ]; then action=watch; fi
     test "$#" -eq 1
-    if [ "$action" = listen ] && [ -d "$STATE/lock" ]; then echo 'listen_request_skipped=already_active'; exit 3; fi
+    if [ "$action" = listen ] && session_busy; then echo 'listen_request_skipped=already_active'; exit 3; fi
     if [ ! -p "$STATE/service.fifo" ] ||
        [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" != "$(cat /proc/sys/kernel/random/boot_id)" ]; then
       echo 'listen_request_skipped=service_not_ready'; exit 4
@@ -95,7 +113,7 @@ case "${1:-}" in
     if [ "$action" = watch ]; then echo 'auto_watch_request_sent=true'; else echo 'listen_request_sent=true'; fi; exit 0 ;;
   stop)
     test ! -f "$STATE/auto-target" || touch "$STATE/auto-snooze"
-    test ! -d "$STATE/lock" || touch "$STATE/stop"; exit 0 ;;
+    ! session_busy || touch "$STATE/stop"; exit 0 ;;
   auto-listen)
     test "$#" -eq 2
     auto_route=$2
@@ -125,8 +143,10 @@ case "${1:-}" in
   *) exit 2 ;;
 esac
 media_route() {
-  # Read Android's selected media strategy, not the list of connected devices.
-  dumpsys -t 2 media.audio_policy | awk '
+  # Don't turn a failed or timed out command into an empty, "different" route.
+  local policy
+  policy=$(dumpsys -t 2 media.audio_policy) || return 1
+  printf '%s\n' "$policy" | awk '
     /-STRATEGY_MEDIA \(id:/ { media=1; next }
     media && /Selected Device:/ { print; exit }
     media && /-STRATEGY_/ { exit }
@@ -187,8 +207,8 @@ accessory_submit() {
   fi
   # A managed session may be creating the marker; do not race it with a socket.
   remaining=3
-  while [ ! -f "$STATE/accessory.owner" ]; do
-    if mkdir "$STATE/lock" 2>/dev/null; then oneshot=true; break; fi
+  while [ ! -f "$STATE/accessory.owner" ] || ! session_busy; do
+    if claim_session 2>/dev/null; then oneshot=true; break; fi
     if [ "$remaining" -le 0 ]; then echo accessory_error=busy; return 3; fi
     remaining=$((remaining - 1))
     sleep 1
@@ -209,7 +229,7 @@ accessory_submit() {
   mv -f "$request_tmp" "$STATE/accessory.request"
   request_tmp=
   if [ "$oneshot" = true ]; then
-    timeout 25 app_process /system/bin --nice-name=freebuds_accessory org.freebuds.research.WebBackend accessory-serve "$route" >/dev/null 2>&1 &
+    timeout 25 app_process /system/bin --nice-name=freebuds_accessory org.freebuds.research.WebBackend accessory-serve "$route" 8>&8 >/dev/null 2>&1 &
     worker=$!
   fi
   while [ "$(accessory_now_ms)" -lt "$deadline" ]; do
@@ -264,10 +284,10 @@ case "$1" in
     exit 0 ;;
   request-reconnect)
     [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" = "$route" ] || { echo 'reconnect_skipped=no_enrolled_current_route'; exit 4; }
-    if [ -f "$STATE/auto-active" ] && [ -d "$STATE/lock" ] && [ ! -f "$STATE/stop" ]; then
+    if [ -f "$STATE/auto-active" ] && session_busy && [ ! -f "$STATE/stop" ]; then
       touch "$STATE/transport-reset"
     else
-      if [ -d "$STATE/lock" ]; then echo 'reconnect_skipped=manual_session_running'; exit 4; fi
+      if session_busy; then echo 'reconnect_skipped=manual_session_running'; exit 4; fi
       [ -p "$STATE/service.fifo" ] && [ "$(cat "$STATE/service.boot" 2>/dev/null || true)" = "$(cat /proc/sys/kernel/random/boot_id)" ] ||
         { echo 'reconnect_skipped=service_not_ready'; exit 4; }
       rm -f "$STATE/auto-snooze"
@@ -285,7 +305,7 @@ case "$1" in
   selection)
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_check org.freebuds.research.WebBackend selection "$route" ;;
   recenter)
-    if [ ! -d "$STATE/lock" ] || [ -f "$STATE/stop" ] || [ -f "$STATE/attempt-stop" ]; then
+    if ! session_busy || [ -f "$STATE/stop" ] || [ -f "$STATE/attempt-stop" ]; then
       echo 'recenter_skipped=no_active_tracking_session'; exit 4
     fi
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_recenter org.freebuds.research.RouteDiagnostic recenter "$route" ;;
@@ -293,8 +313,23 @@ case "$1" in
     exec timeout 20 app_process /system/bin --nice-name=freebuds_route_enable org.freebuds.research.RouteDiagnostic "$1" "$route" ;;
 esac
 
-if ! mkdir "$STATE/lock" 2>/dev/null; then echo 'Session already active'; exit 3; fi
+if ! claim_session 2>/dev/null; then echo 'Session already active'; exit 3; fi
+child=
+stop_backend() {
+  [ -n "$child" ] || return 0
+  touch "$STATE/attempt-stop"
+  # A signaled wrapper must not abandon a still-running backend. Give the
+  # backend time to close its relay and native HID before escalating.
+  for step in 1 2 3; do
+    kill -0 "$child" 2>/dev/null || return 0
+    sleep 1
+  done
+  kill -TERM "$child" 2>/dev/null || true
+  sleep 1
+  if kill -0 "$child" 2>/dev/null; then kill -KILL "$child" 2>/dev/null || true; fi
+}
 finish_session() {
+  if [ -n "$child" ]; then stop_backend; wait "$child" || true; fi
   rm -f "$STATE/stop" "$STATE/attempt-stop" "$STATE/auto-active" "$STATE/transport-reset" "$STATE/accessory.owner"
   if [ -f "$STATE/report-enabled" ] && [ -f "$STATE/last.log" ]; then
     tmp=$(mktemp "$STATE/report.XXXXXXXX")
@@ -304,13 +339,14 @@ finish_session() {
   rmdir "$STATE/lock"
 }
 trap finish_session EXIT
+trap 'exit 130' HUP INT TERM
 rm -f "$STATE/stop"
 if [ -n "${auto_route:-}" ]; then
   if [ "$(cat "$STATE/auto-target" 2>/dev/null || true)" != "$auto_route" ] || [ -f "$STATE/auto-snooze" ]; then exit 4; fi
   touch "$STATE/auto-active"
 fi
 if [ "$1" = probe ]; then
-  timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend probe "$route"
+  timeout 20 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend probe "$route" 8>&8
 elif [ "$1" = listen ]; then
   # Match the exact original A2DP media route for the entire session. Do not
   # move audio, turn off SCO, change preferences, or reuse stale pose reports.
@@ -333,16 +369,51 @@ elif [ "$1" = listen ]; then
   load_profile
   wall_limit=300
   transport_duration=300
+  melody=false
   set --
   if [ -n "${auto_route:-}" ]; then
-    # Keep one native sensor/reference during the same connection instead of
-    # rebuilding it every five minutes. Route, disable and stop still win.
-    wall_limit=21600
+    # Managed work is demand-driven: no six-hour teardown of a healthy HID.
+    # Keep the manual diagnostic duration separate.
+    wall_limit=0
     transport_duration=0
     set -- --managed-presence
-    if [ -f "$STATE/melody-relay" ] && [ ! -L "$STATE/melody-relay" ]; then set -- --melody-relay; fi
+    if [ -f "$STATE/melody-relay" ] && [ ! -L "$STATE/melody-relay" ]; then
+      set -- --melody-relay
+      melody=true
+    fi
   fi
-  deadline=$(($(monotonic_seconds) + wall_limit))
+  deadline=0
+  if [ "$wall_limit" -gt 0 ]; then deadline=$(($(monotonic_seconds) + wall_limit)); fi
+  expired() { [ "$deadline" -gt 0 ] && [ "$1" -ge "$deadline" ]; }
+  start_backend() {
+    if [ "$wall_limit" -gt 0 ]; then
+      exec timeout "$((wall_limit + 15))" app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend "$@" 8>&8
+    fi
+    exec app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend "$@" 8>&8
+  }
+  has_recent_delivery() {
+    # Distinguish real frames/report throughput from successful radio/IPC open.
+    grep -Eq '^(hvs_frames=.* |hvs_live_raw=[0-9]+ |hvs_relay_(end_)?real=[0-9]+ )reports_to_bridge=(2[5-9][0-9]|[3-9][0-9][0-9]|[1-9][0-9]{3,})($| )'
+  }
+  attempt_has_recent_delivery() {
+    # Bounded scan, isolated from any previous process after the latest marker.
+    tail -n 60 "$STATE/last.log" | awk '
+      /^hvs_transport=preparing$/ { n=0; next }
+      { lines[++n]=$0 }
+      END { for (i=1; i<=n; i++) print lines[i] }
+    ' | has_recent_delivery
+  }
+  compact_log() {
+    # Copy-truncate is best-effort diagnostic retention only. The JVM
+    # writes with O_APPEND and is not restarted or signaled by this.
+    if [ "$(wc -c <"$STATE/last.log")" -gt 524288 ]; then
+      compact_tmp=$(mktemp "$STATE/log-reserve.XXXXXXXX") || return 0
+      if tail -n 240 "$STATE/last.log" >"$compact_tmp"; then
+        cat "$compact_tmp" >"$STATE/last.log" || true
+      fi
+      rm -f "$compact_tmp" || true
+    fi
+  }
   phase=
   log_phase() {
     if [ "$1" != "$phase" ]; then
@@ -356,8 +427,13 @@ elif [ "$1" = listen ]; then
   printf "profile=freebuds-pro-3 custom_profile=%s duration_seconds=%s\n" "$custom" "$wall_limit" >"$STATE/last.log"
   failures=0
   recent_real_poses=false
-  while ! cancelled && [ "$(monotonic_seconds)" -lt "$deadline" ]; do
-    selected=$(media_route)
+  while ! cancelled && ! expired "$(monotonic_seconds)"; do
+    selected=$(media_route) || selected=
+    if [ -z "$selected" ]; then
+      log_phase waiting_for_bound_media
+      sleep 2
+      continue
+    fi
     if ! is_original_media "$selected"; then
       if [ -n "${auto_route:-}" ]; then break; fi
       case "$selected" in
@@ -370,23 +446,32 @@ elif [ "$1" = listen ]; then
     log_phase starting
     rm -f "$STATE/attempt-stop"
     recent_real_poses=false
-    attempt_line=$(($(wc -l <"$STATE/last.log") + 1))
+    compact_log
     printf 'hvs_transport=preparing\n' >>"$STATE/last.log"
-    timeout "$((wall_limit + 15))" app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$x" "$y" "$z" "$direction" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" "$transport_duration" "$@" >>"$STATE/last.log" 2>&1 &
+    start_backend start "$route" "$x" "$y" "$z" "$direction" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/attempt-stop" "$transport_duration" "$@" 8>&8 >>"$STATE/last.log" 2>&1 &
     child=$!
     paused=false
+    mismatches=0
     next_route_check=0
     next_status_check=0
+    next_compact=0
     while kill -0 "$child" 2>/dev/null; do
       now=$(monotonic_seconds)
-      if cancelled || [ "$now" -ge "$deadline" ]; then
-        touch "$STATE/attempt-stop"
+      if cancelled || expired "$now"; then
+        stop_backend
         break
       fi
-      if [ "$now" -ge "$next_route_check" ]; then
-        selected=$(media_route)
-        if ! is_original_media "$selected"; then
-          touch "$STATE/attempt-stop"
+      # Melody's live Binder gate is authoritative. A slow/empty textual
+      # dumpsys must never tear down that HID or its active relay.
+      if [ "$melody" != true ] && [ "$now" -ge "$next_route_check" ]; then
+        selected=$(media_route) || selected=
+        case "$selected" in
+          *'Selected Device: {AUDIO_DEVICE_OUT_'*)
+            if is_original_media "$selected"; then mismatches=0; else mismatches=$((mismatches+1)); fi ;;
+          *) mismatches=0 ;; # unconfirmed: keep HID; Java still gates delivery
+        esac
+        if [ "$mismatches" -ge 2 ]; then
+          stop_backend
           paused=true
           case "$selected" in
             *AUDIO_DEVICE_OUT_BLUETOOTH_SCO*) log_phase paused_communication ;;
@@ -397,13 +482,20 @@ elif [ "$1" = listen ]; then
         case "$phase" in standby_*) next_route_check=$((now + 8)) ;; *) next_route_check=$((now + 2)) ;; esac
       fi
       if [ "$now" -lt "$next_status_check" ]; then sleep 1; continue; fi
+      if [ "$recent_real_poses" != true ] && attempt_has_recent_delivery; then
+        recent_real_poses=true
+      fi
+      if [ "$now" -ge "$next_compact" ]; then
+        next_compact=$((now+120))
+        compact_log
+      fi
       # Surface the latest mode instead of latching the first live frame for the
       # lifetime of the registered sensor. A recent, bounded tail is enough to
       # observe changes; when no transition is present retain the prior phase.
       # Do not infer Android is consuming reports simply because HVS sends them.
       transport=$(tail -n 40 "$STATE/last.log" | grep '^hvs_transport=' | tail -n 1)
       case "$transport" in
-        hvs_transport=standby_relay_waiting|hvs_transport=standby_spatial_off|hvs_transport=standby_fixed|hvs_transport=standby_unverified)
+        hvs_transport=standby_relay_waiting|hvs_transport=standby_spatial_off|hvs_transport=standby_fixed|hvs_transport=standby_unverified|hvs_transport=pose_output_unavailable|hvs_transport=waiting_original_media|hvs_transport=paused_communication)
           log_phase "${transport#hvs_transport=}" ;;
         hvs_transport=receiving_real_poses)
           host=$(tail -n 40 "$STATE/last.log" | grep '^bridge: native reporting ' | tail -n 1)
@@ -427,8 +519,9 @@ elif [ "$1" = listen ]; then
     done
     rc=0
     wait "$child" || rc=$?
+    child=
     rm -f "$STATE/attempt-stop"
-    if cancelled || [ "$(monotonic_seconds)" -ge "$deadline" ]; then break; fi
+    if cancelled || expired "$(monotonic_seconds)"; then break; fi
     if [ -z "${auto_route:-}" ] && [ "$rc" -eq 4 ] &&
        tail -n 30 "$STATE/last.log" | grep -qE '^hvs_transport=standby_(fixed|spatial_off|unverified)$'; then
       tail -n 14 "$STATE/last.log"
@@ -438,7 +531,7 @@ elif [ "$1" = listen ]; then
       if [ -n "${auto_route:-}" ]; then break; fi
       failures=0; continue
     fi
-    if tail -n "+$attempt_line" "$STATE/last.log" | grep -Eq '^hvs_frames=.* reports_to_bridge=(2[5-9][0-9]|[3-9][0-9][0-9]|[1-9][0-9]{3,})$'; then
+    if [ "$recent_real_poses" = true ] || attempt_has_recent_delivery; then
       failures=0
       recent_real_poses=true
     else
@@ -449,7 +542,7 @@ elif [ "$1" = listen ]; then
     log_phase retrying_real_poses
     for delay in 1 2 3; do cancelled && break; sleep 1; done
   done
-  if [ "$(monotonic_seconds)" -ge "$deadline" ] &&
+  if expired "$(monotonic_seconds)" &&
       tail -n 8 "$STATE/last.log" | grep -Eq 'last_bridge_age_ms=([0-9]{1,2}|1[01][0-9])$' &&
       grep -q 'first live pose delivered' "$STATE/last.log"; then
     echo 'session_verified_live=true' >>"$STATE/last.log"
@@ -459,11 +552,11 @@ elif [ "$1" = listen ]; then
   tail -n 18 "$STATE/last.log"
   exit 0
 elif [ "$1" = capture ]; then
-  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend capture "$route" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
+  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend capture "$route" "$STATE/stop" 8>&8 >"$STATE/last.log" 2>&1 || rc=$?
   tail -n 14 "$STATE/last.log"
   exit "${rc:-0}"
 else
-  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$2" "$3" "$4" "$5" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/stop" >"$STATE/last.log" 2>&1 || rc=$?
+  timeout 50 app_process /system/bin --nice-name=freebuds_hvs_web org.freebuds.research.WebBackend start "$route" "$2" "$3" "$4" "$5" "$MODDIR/bin/freebuds-hid-bridge" "$STATE/stop" 8>&8 >"$STATE/last.log" 2>&1 || rc=$?
   tail -n 14 "$STATE/last.log"
   exit "${rc:-0}"
 fi

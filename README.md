@@ -7,6 +7,8 @@ Reverse-engineering notes for the HUAWEI FreeBuds Pro 3 accessory firmware, focu
 ## 研究总结与模块下载
 
 - [技术总结：从固件逆向到 Android 原生头部跟踪](docs/FREEBUDS_HEAD_TRACKING_RESEARCH.md) — 串联固件证据、蓝牙姿态实测、Android HID 接入、断流修复和真机验收。
+- [跨 ColorOS / Android ROM 移植教程](docs/FREEBUDS_HEAD_TRACKING_PORTING.md) — 适配路径、各厂商验证边界及真机验收清单。
+- [0.5.6 Melody RC1 候选版](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.6-melody-rc1) — 修正姿态会话断流风险；通过离线验收，尚未通过真机长测。
 - [KernelSU Release v0.5.5-melody-rc3](https://github.com/martian53058/freebuds_analysis/releases/tag/v0.5.5-melody-rc3) — 安装包、适用机型及依赖。下方较早的研究记录保留为历史背景。
 
 ## Current controlling rule — GitHub-first trusted inputs (2026-12-10)
